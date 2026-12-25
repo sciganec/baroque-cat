@@ -289,10 +289,10 @@ async function createScene(): Promise<Scene> {
   thirdPersonCamera.maxCameraSpeed = 20;
   thirdPersonCamera.lowerRadiusLimit = 3;
   thirdPersonCamera.upperRadiusLimit = 12;
-  thirdPersonCamera.attachControl(canvas, true);
+  thirdPersonCamera.attachControl(true);
 
   scene.activeCamera = firstPersonCamera;
-  firstPersonCamera.attachControl(canvas, true);
+  firstPersonCamera.attachControl(true);
   activeCamera = firstPersonCamera;
 
   // Ground shadows and ambient occlusion are intentionally conservative for
@@ -308,8 +308,8 @@ function setCameraMode(mode: "first" | "third"): void {
   cameraMode = mode;
   activeCamera = mode === "first" ? firstPersonCamera : thirdPersonCamera;
   scene.activeCamera = activeCamera;
-  activeCamera.attachControl(canvas, true);
-  status.textContent = `Сцена активна · камера: ${mode === "first" ? "перша особа" : "третя особа"}`;
+  activeCamera.attachControl(true);
+  status!.textContent = `Сцена активна · камера: ${mode === "first" ? "перша особа" : "третя особа"}`;
 }
 
 function updatePlayer(deltaSeconds: number): void {
@@ -353,7 +353,7 @@ canvas.addEventListener("click", () => {
 async function boot(): Promise<void> {
   try {
     await createScene();
-    status.textContent = "Сцена активна · Havok Physics готовий";
+    status!.textContent = "Сцена активна · Havok Physics готовий";
     engine.runRenderLoop(() => {
       const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
       updatePlayer(dt);
@@ -364,9 +364,9 @@ async function boot(): Promise<void> {
     console.error(error);
     const message =
       error instanceof Error ? error.message : "Невідома помилка ініціалізації.";
-    errorPanel.hidden = false;
-    errorPanel.textContent = `Не вдалося запустити 3D-сцену: ${message}`;
-    status.textContent = "Помилка запуску";
+    errorPanel!.hidden = false;
+    errorPanel!.textContent = `Не вдалося запустити 3D-сцену: ${message}`;
+    status!.textContent = "Помилка запуску";
   }
 }
 
