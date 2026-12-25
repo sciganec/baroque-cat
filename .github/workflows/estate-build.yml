@@ -1,0 +1,44 @@
+name: Marquis Estate build
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "estate/**"
+      - ".github/workflows/estate-build.yml"
+  pull_request:
+    paths:
+      - "estate/**"
+      - ".github/workflows/estate-build.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Typecheck and production build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: estate
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+      - name: TypeScript check
+        run: npm run typecheck
+      - name: Production build
+        run: npm run build
+      - name: Upload production bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: marquis-estate-dist
+          path: estate/dist/
+          if-no-files-found: error
+          retention-days: 14
