@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17130f" />
+    <title>Maison de Kotsky — Marquis Estate</title>
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="renderCanvas" aria-label="3D-сцена маєтку Maison de Kotsky"></canvas>
+      <div class="topbar">
+        <div class="brand">
+          <span class="eyebrow">MAISON DE KOTSKY</span>
+          <strong>Marquis Estate</strong>
+        </div>
+        <div class="status" id="engineStatus">Ініціалізація 3D-сцени…</div>
+      </div>
+      <div class="help">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> рух</span>
+        <span><kbd>Миша</kbd> огляд</span>
+        <span><kbd>V</kbd> камера</span>
+        <span><kbd>Esc</kbd> звільнити курсор</span>
+      </div>
+      <div class="crosshair" aria-hidden="true">+</div>
+      <div class="error" id="errorPanel" hidden></div>
+    </div>
+    <script type="module" src="./src/main.ts"></script>
+  </body>
+</html>
