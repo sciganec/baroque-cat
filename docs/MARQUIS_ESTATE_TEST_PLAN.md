@@ -1,7 +1,7 @@
 # Marquis Estate — test and acceptance plan
 
 **Scope:** Sprint 01 technical prototype  
-**Status:** CI build checks are automated; browser runtime checks remain manual until a browser test harness is introduced.
+**Status:** Automated CI install, TypeScript check and production build passed. Browser runtime and target-machine offline checks remain manual.
 
 ## 1. Automated checks
 
@@ -73,11 +73,14 @@ Record browser/version, GPU, display resolution, average frame rate, 1% low fram
 | Source files committed | Complete | Git history on `main` |
 | CI dependency installation | Passed | GitHub Actions run #2 |
 | TypeScript check | Passed | GitHub Actions run #2 |
-| Production build | In progress at this revision | GitHub Actions run #2 |
+| Production build | Passed | GitHub Actions run #2, job completed successfully |
+| Production bundle artifact | Uploaded | `marquis-estate-dist`, artifact ID `17873477551` |
 | Local dependency installation in assistant environment | Not completed | Registry DNS unavailable in execution environment |
 | Browser runtime smoke tests | Not run here | Requires target browser/device |
 | Offline target-machine test | Not run | Requires local machine |
 
-The first CI run exposed outdated camera input calls and strict-null DOM typing errors. Both were corrected. The second run installed dependencies and passed the TypeScript check; its production-bundle step had not yet reported a final result when this document was updated.
+**CI verification:** GitHub Actions run [#2](https://github.com/sciganec/baroque-cat/actions/runs/51849494374), commit `4e0926662294194d519deb9c49c3a86a97aee809`, completed successfully. Dependency installation, TypeScript check, Vite production build and artifact upload all passed. The workflow produced the `marquis-estate-dist` artifact (approximately 2.4 MB); GitHub retains it until 2027-01-08.
+
+The first CI run exposed outdated camera input calls and strict-null DOM typing errors. Both were corrected before the successful second run.
 
 A green GitHub Actions run proves the automated install/typecheck/build path on the CI runner. It does not replace the browser and offline acceptance tests on the target Windows computers.
