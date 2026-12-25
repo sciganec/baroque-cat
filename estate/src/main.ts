@@ -135,9 +135,10 @@ async function createScene(): Promise<Scene> {
   );
   ground.material = groundMaterial;
   ground.checkCollisions = true;
+  ground.receiveShadows = true;
   new PhysicsAggregate(
     ground,
-    PhysicsShapeType.BOX,
+    PhysicsShapeType.MESH,
     { mass: 0, restitution: 0.05, friction: 0.9 },
     scene,
   );
@@ -149,12 +150,20 @@ async function createScene(): Promise<Scene> {
   );
   lawn.position = new Vector3(0, 0.015, 17);
   lawn.material = grassMaterial;
+  lawn.receiveShadows = true;
 
   // A first architectural massing study: central body, wings and roof.
+  // Keep a central entrance opening so the player can walk into the court.
   createEstateBlock(
-    "palace-main-volume",
-    new Vector3(0, 3.2, 0),
-    new Vector3(18, 6.4, 9),
+    "palace-main-left-volume",
+    new Vector3(-5.25, 3.2, 0),
+    new Vector3(7.5, 6.4, 9),
+    wallMaterial,
+  );
+  createEstateBlock(
+    "palace-main-right-volume",
+    new Vector3(5.25, 3.2, 0),
+    new Vector3(7.5, 6.4, 9),
     wallMaterial,
   );
   createEstateBlock(
@@ -246,15 +255,15 @@ async function createScene(): Promise<Scene> {
     { height: 1.8, radius: 0.35 },
     scene,
   );
-  player.position = new Vector3(0, 1.05, -13);
+  player.position = new Vector3(0, 0.9, -13);
   player.isVisible = false;
   player.checkCollisions = true;
   player.ellipsoid = new Vector3(0.35, 0.9, 0.35);
-  player.ellipsoidOffset = new Vector3(0, 0.9, 0);
+  player.ellipsoidOffset = Vector3.Zero();
 
   firstPersonCamera = new UniversalCamera(
     "first-person-camera",
-    new Vector3(0, 1.55, 0),
+    new Vector3(0, 0.65, 0),
     scene,
   );
   firstPersonCamera.parent = player;
@@ -310,7 +319,7 @@ function updatePlayer(deltaSeconds: number): void {
   forward.y = 0;
   forward.normalize();
 
-  const right = Vector3.Cross(forward, Vector3.Up()).normalize();
+  const right = Vector3.Cross(Vector3.Up(), forward).normalize();
   const direction = Vector3.Zero();
 
   if (pressed.has("KeyW")) direction.addInPlace(forward);
