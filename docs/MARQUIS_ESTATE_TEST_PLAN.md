@@ -71,10 +71,13 @@ Record browser/version, GPU, display resolution, average frame rate, 1% low fram
 | Check | Status | Evidence |
 |---|---|---|
 | Source files committed | Complete | Git history on `main` |
-| CI workflow added | Pending first run | GitHub Actions |
+| CI dependency installation | Passed | GitHub Actions run #2 |
+| TypeScript check | Passed | GitHub Actions run #2 |
+| Production build | In progress at this revision | GitHub Actions run #2 |
 | Local dependency installation in assistant environment | Not completed | Registry DNS unavailable in execution environment |
-| TypeScript build in assistant environment | Not run | Dependencies could not be installed |
 | Browser runtime smoke tests | Not run here | Requires target browser/device |
 | Offline target-machine test | Not run | Requires local machine |
+
+The first CI run exposed outdated camera input calls and strict-null DOM typing errors. Both were corrected. The second run installed dependencies and passed the TypeScript check; its production-bundle step had not yet reported a final result when this document was updated.
 
 A green GitHub Actions run proves the automated install/typecheck/build path on the CI runner. It does not replace the browser and offline acceptance tests on the target Windows computers.
