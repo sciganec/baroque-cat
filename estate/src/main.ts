@@ -2174,11 +2174,16 @@ engine.runRenderLoop(() => {
     // The observer framing eases radius back out when the view clears.
     const cx = camera.position.x, cz = camera.position.z;
     const mx = marquis.position.x, mz = marquis.position.z;
-    for (let i = 3; i <= 12; i++) {
+    // Walls only: tree crowns and hedges may brush the frame, that is
+    // cinema; a wall across the lens is not. Never closer than 6.
+    for (let i = 4; i <= 12; i++) {
       const f = i / 12;
-      if (blockedAt(mx + (cx - mx) * f, mz + (cz - mz) * f, 0.12)) {
+      const px = mx + (cx - mx) * f, pz = mz + (cz - mz) * f;
+      const inWall = colliders.some((c) =>
+        px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ);
+      if (inWall) {
         const clear = camera.radius * (i - 1) / 12;
-        if (clear >= 3.0) camera.radius = Math.max(3.0, clear * 0.94);
+        if (clear >= 6) camera.radius = Math.max(6, clear * 0.94);
         break;
       }
     }
