@@ -42,7 +42,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
   { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
   { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, face: -1.9, radius: 5.4 },
-  { cam: -2.05, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [10.5, 2.9]], dwell: 7, face: 0.8, radius: 5.4 },
+  { cam: -2.05, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [10.2, 2.6]], dwell: 7, face: 0.8, radius: 6.6 },
   { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
@@ -1287,7 +1287,7 @@ makeParticles();
     sphere("banner-diamond", side * 9.2, 3.9, -7.48, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
   const tree = new TransformNode("christmas-tree", scene);
-  tree.position.set(10.6, 0, 3.7);
+  tree.position.set(12.9, 0, -3.9);
   cylinder("tree-trunk", 0, 0.35, 0, 0.22, 0.7, wood, tree);
   const pine = material("pine-green", new Color3(0.08, 0.24, 0.13));
   for (let i = 0; i < 4; i++) cone("tree-tier", 0, 1.1 + i * 0.85, 0, 2.5 - i * 0.48, 1.5, pine, tree);
