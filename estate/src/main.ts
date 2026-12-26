@@ -1,4 +1,5 @@
 import "./styles.css";
+import { LIVING_PORTRAIT_POSTER, LIVING_PORTRAIT_VIDEO } from "./livingPortrait";
 import {
   ArcRotateCamera,
   Color3,
@@ -20,6 +21,7 @@ import {
   Texture,
   TransformNode,
   Vector3,
+  VideoTexture,
 } from "@babylonjs/core";
 import HavokPhysics from "@babylonjs/havok";
 
@@ -1943,6 +1945,31 @@ function makeInterior(): void {
     material("guest-rug", new Color3(0.1, 0.42, 0.3)));
   box("guest-rug-inner", 18.6, gy + 0.09, -2.2, 3.0, 0.03, 2.2,
     material("guest-rug-inner", new Color3(0.85, 0.78, 0.62)));
+  // Living portrait: the armillary micro-scene in a gilded frame on the
+  // library partition. It wakes only while the broadcast is in the
+  // grand salon or library; otherwise it rests as a still poster.
+  const portrait = new TransformNode("living-portrait", scene);
+  portrait.position.set(4.28, 0, -3.6); portrait.rotation.y = Math.PI / 2;
+  box("portrait-frame", 0, 2.75, 0, 1.72, 2.32, 0.14, gold, portrait);
+  box("portrait-frame-inner", 0, 2.75, 0.05, 1.56, 2.16, 0.08, wood, portrait);
+  sphere("portrait-crest", 0, 4.08, 0, 0.3, gold, portrait).scaling.y = 1.35;
+  const portraitTex = new VideoTexture(
+    "living-portrait-video",
+    [LIVING_PORTRAIT_VIDEO],
+    scene, true, true, Texture.TRILINEAR_SAMPLINGMODE,
+    { autoPlay: false, loop: true, muted: true,
+      poster: LIVING_PORTRAIT_POSTER },
+  );
+  const portraitMat = new StandardMaterial("living-portrait-mat", scene);
+  portraitMat.diffuseTexture = portraitTex;
+  portraitMat.emissiveColor = new Color3(0.55, 0.55, 0.55);
+  portraitMat.specularColor = new Color3(0, 0, 0);
+  const portraitPlane = MeshBuilder.CreatePlane(
+    "living-portrait-plane", { width: 1.44, height: 2.04 }, scene);
+  portraitPlane.position.set(0, 2.75, 0.11);
+  portraitPlane.parent = portrait;
+  portraitPlane.material = portraitMat;
+  livingPortraitVideo = portraitTex.video;
   makeHouseRooms();
 }
 
@@ -3290,6 +3317,8 @@ const wallMaterials: StandardMaterial[] = [];
   }
 }
 let wallAlpha = 1;
+let livingPortraitVideo: HTMLVideoElement | null = null;
+let portraitPlaying = false;
 let fpsAccum = 0;
 let smoothedDt = 1 / 60;
 let fpsFrames = 0;
@@ -3357,6 +3386,14 @@ engine.runRenderLoop(() => {
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
     m.disableDepthWrite = wallAlpha <= 0.6;
+  }
+  const portraitAwake = !document.hidden
+    && ["Великий салон", "Бібліотека. Earl Grey", "Сонячна пляма"]
+      .includes(DAY_SCENES[sceneIndex].title);
+  if (livingPortraitVideo && portraitAwake !== portraitPlaying) {
+    portraitPlaying = portraitAwake;
+    if (portraitAwake) void livingPortraitVideo.play().catch(() => undefined);
+    else livingPortraitVideo.pause();
   }
   updateEnvironment(dt, t);
   scene.render();
