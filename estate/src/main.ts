@@ -41,6 +41,8 @@ const DAY_SCENES: DayScene[] = [
   { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
   { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: 0.9, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-9.8, 0.8]], dwell: 7, face: -1.4, radius: 7 },
+  { cam: 2.4, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.6, 2.2]], dwell: 7, face: 0.9, radius: 7 },
   { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
@@ -663,6 +665,7 @@ const armillaryRings: Mesh[] = [];
 let armillarySpin = 0.25;
 let armillaryBoost = 0;
 const flameMeshes: Mesh[] = [];
+let grandDiamond: Mesh | undefined;
 let knightPiece: TransformNode;
 let knightHome = new Vector3();
 let knightMoved = false;
@@ -838,6 +841,90 @@ function makePiano(x: number, z: number): void {
   circles.push({ x, z, r: 2.2 });
 }
 
+function makeKitchen(): void {
+  // West end of the salon: copper, marble, and the canon tastes.
+  const copper = material("copper", new Color3(0.72, 0.38, 0.20));
+  box("kitchen-stove", -13.9, 0.75, 2.8, 1.4, 1.5, 3.4, marble, undefined, true);
+  box("stove-top", -13.9, 1.55, 2.8, 1.5, 0.1, 3.5, ebonyMat());
+  for (const dz of [1.9, 2.8, 3.7]) {
+    cylinder("copper-pot", -13.9, 1.85, dz, 0.62, 0.5, copper);
+    sphere("pot-lid", -13.9, 2.14, dz, 0.55, gold).scaling.y = 0.45;
+    flameMeshes.push(cone("stove-flame", -13.35, 1.68, dz, 0.22, 0.4, flameMat));
+  }
+  cylinder("stove-pipe", -14.3, 3.6, 2.8, 0.34, 3.6, copper);
+  // Marble work table with baguette, aged cheese, strawberries, peaches.
+  box("kitchen-table-top", -11.6, 1.02, 2.8, 2.6, 0.14, 1.5, lightStone, undefined, true);
+  for (const [dx, dz] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]] as const) {
+    cylinder("table-leg", -11.6 + dx, 0.5, 2.8 + dz, 0.12, 1.0, wood);
+  }
+  const baguette = cylinder("baguette", -12.2, 1.22, 2.45, 0.30, 1.5,
+    material("baguette-crust", new Color3(0.82, 0.58, 0.30)));
+  baguette.rotation.z = Math.PI / 2;
+  baguette.rotation.y = 0.4;
+  const cheese = cylinder("aged-cheese", -11.1, 1.28, 3.25, 0.85, 0.38,
+    material("cheese", new Color3(0.95, 0.78, 0.35)), undefined, 24);
+  cheese.rotation.y = 0.6;
+  cylinder("fruit-bowl", -10.7, 1.18, 2.35, 0.85, 0.22, porcelain);
+  for (let i = 0; i < 7; i++) {
+    const a = i / 7 * Math.PI * 2;
+    sphere("strawberry", -10.7 + Math.cos(a) * 0.24, 1.36, 2.35 + Math.sin(a) * 0.24, 0.17,
+      material("strawberry-red", new Color3(0.82, 0.12, 0.18)));
+    sphere("peach", -12.35 + Math.cos(a) * 0.2, 1.24, 3.35 + Math.sin(a) * 0.2, 0.24,
+      material("peach-skin", new Color3(0.98, 0.62, 0.42)));
+  }
+  // Shelves with jars and hanging herbs on the west wall.
+  for (const y of [2.6, 3.5]) {
+    box("kitchen-shelf", -14.35, y, 2.8, 0.5, 0.09, 3.6, woodLight);
+    for (let j = 0; j < 5; j++) {
+      cylinder("pantry-jar", -14.35, y + 0.32, 1.45 + j * 0.68, 0.34, 0.55,
+        j % 2 ? porcelain : glass);
+      cylinder("jar-lid", -14.35, y + 0.64, 1.45 + j * 0.68, 0.36, 0.08, gold);
+    }
+  }
+  for (let hI = 0; hI < 4; hI++) {
+    cone("hanging-herbs", -14.2, 4.35, 1.7 + hI * 0.75, 0.42, 0.9, hedgeMat).rotation.x = Math.PI;
+  }
+  const sign = plane("kitchen-sign", -14.52, 5.6, 2.8, 2.6, 0.8,
+    paintingMat("kitchen-sign-mat", "#3a2415", "#1c120a", false));
+  sign.rotation.y = Math.PI / 2;
+}
+function ebonyMat(): StandardMaterial {
+  return material("ebony-dark", new Color3(0.08, 0.08, 0.10));
+}
+
+function makeDiamondRoom(): void {
+  // East back corner: vitrines, velvet rope, one grand diamond turning.
+  const diamondMat = material("grand-diamond", new Color3(0.82, 0.93, 1), new Color3(0.35, 0.48, 0.62));
+  cylinder("diamond-pedestal", 12.2, 0.65, 4.2, 1.05, 1.3, marble, undefined, 24);
+  cylinder("pedestal-cap", 12.2, 1.36, 4.2, 1.25, 0.14, gold, undefined, 24);
+  grandDiamond = cone("grand-diamond", 12.2, 2.05, 4.2, 0.95, 1.15, diamondMat);
+  grandDiamond.rotation.x = Math.PI;
+  sphere("diamond-crown", 12.2, 2.68, 4.2, 0.62, diamondMat).scaling.y = 0.55;
+  circles.push({ x: 12.2, z: 4.2, r: 0.95 });
+  for (const dz of [2.6, 5.4]) {
+    box("vitrine-base", 13.9, 0.55, dz, 1.1, 1.1, 1.5, wood, undefined, true);
+    box("vitrine-glass", 13.9, 1.55, dz, 1.0, 0.95, 1.4, glass);
+    box("vitrine-top", 13.9, 2.08, dz, 1.15, 0.1, 1.55, gold);
+    for (let d = 0; d < 3; d++) {
+      const gem = cone("vitrine-diamond", 13.9, 1.45, dz - 0.42 + d * 0.42, 0.34, 0.5, diamondMat);
+      gem.rotation.x = Math.PI;
+    }
+  }
+  // Velvet rope on gold posts guarding the grand diamond.
+  for (const [x, z] of [[10.9, 3.1], [10.9, 5.3], [13.5, 3.1], [13.5, 5.3]] as const) {
+    cylinder("rope-post", x, 0.5, z, 0.09, 1.0, gold);
+    sphere("rope-post-ball", x, 1.06, z, 0.16, gold);
+  }
+  for (const z of [3.1, 5.3]) {
+    const rope = cylinder("velvet-rope", 12.2, 0.92, z, 0.07, 2.6, velvet);
+    rope.rotation.z = Math.PI / 2;
+  }
+  const glow = new PointLight("diamondGlow", new Vector3(12.2, 3.2, 4.2), scene);
+  glow.diffuse = new Color3(0.75, 0.88, 1);
+  glow.intensity = 0.9;
+  glow.range = 7;
+}
+
 function makeInterior(): void {
   const floor = box("salon-floor", 0, 0.06, 0, 29.4, 0.12, 12.4, parquetMat);
   floor.receiveShadows = true;
@@ -872,6 +959,8 @@ function makeInterior(): void {
   makeArmchair(-7.5, -2.9, Math.PI, velvet);
   makeArmchair(-7.5, 1.7, 0, velvetGreen);
   makePiano(-11.5, -3.6);
+  makeKitchen();
+  makeDiamondRoom();
 
   // Long salon sofa facing the fireplace axis.
   const sofa = new TransformNode("sofa", scene);
@@ -1928,6 +2017,7 @@ function updateEnvironment(dt: number, t: number): void {
   }
   cloudMat.alpha = lerp(0.35, 0.88, d);
 
+  if (grandDiamond) grandDiamond.rotation.y = t * 0.55;
   for (const cloud of clouds) {
     cloud.position.x += dt * 0.55;
     if (cloud.position.x > 95) cloud.position.x = -95;
