@@ -278,3 +278,4 @@ body.observing .joystick, body.observing .interact { display: none !important; }
 }
 .dayline button { border: 1px solid rgba(202,171,119,.5); }
 .dayline button.active { background: #c9a24d; box-shadow: 0 0 10px rgba(201,162,77,.8); }
+@media (min-width: 901px) { .dayline { bottom: 64px; } }
