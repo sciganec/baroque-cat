@@ -355,6 +355,10 @@ const sun = new DirectionalLight("sun", new Vector3(-0.5, -1, 0.35), scene);
 sun.position = new Vector3(35, 55, -25);
 sun.intensity = 1.35;
 const shadows = new ShadowGenerator(1024, sun);
+if (isMobileProfile) {
+  const shadowMap = shadows.getShadowMap();
+  if (shadowMap) shadowMap.refreshRate = 2;
+}
 shadows.useBlurExponentialShadowMap = true;
 shadows.blurKernel = 16;
 
@@ -2114,11 +2118,23 @@ camera.target.set(marquis.position.x, 1.35, marquis.position.z);
 showToast("Maison de Kotsky",
   "Маркіз починає свій день. Ми лише спостерігаємо: миша — огляд, WASD — узяти керування, P — спостереження.");
 
+// Freeze static geometry: only named animated pieces keep updating.
+// The Marquis, doors, flames, clouds, birds, leaves, armillary,
+// clepsydra, knight and grand diamond stay dynamic.
+{
+  const dynamic = /flame|cloud|bird|leaf|armillary|clepsydra|knight|grand-diamond|door|marquis|cat|tail|ear|eye|steam|water|spray|firefly|star/i;
+  for (const mesh of scene.meshes) {
+    if (!dynamic.test(mesh.name) && !mesh.parent) mesh.freezeWorldMatrix();
+  }
+}
 let fpsAccum = 0;
+let smoothedDt = 1 / 60;
 let fpsFrames = 0;
 let qualityLevel = 0;
 engine.runRenderLoop(() => {
+  if (document.hidden) return;
   const rawDt = engine.getDeltaTime() / 1000;
+  smoothedDt += (Math.min(rawDt, 0.1) - smoothedDt) * 0.12;
   const dt = Math.min(rawDt, 0.25);
   const t = performance.now() / 1000;
   // Substeps: slow devices keep real-time broadcast without tunneling
