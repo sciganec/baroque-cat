@@ -1319,6 +1319,7 @@ function makeInterior(): void {
   }
   // Jeweler's bench in the diamond room: balance scale, loupe, cushions.
   const bench = new TransformNode("jeweler-bench", scene);
+  const diamondMat = material("bench-diamond", new Color3(0.82, 0.93, 1), new Color3(0.35, 0.48, 0.62));
   bench.position.set(11.8, 0, 4.6);
   bench.rotation.y = -0.6;
   box("bench-top", 0, 0.95, 0, 2.2, 0.12, 1.0, wood, bench);
