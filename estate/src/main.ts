@@ -1399,6 +1399,48 @@ function makeInterior(): void {
   tubeEnd.rotation.z = 1.05;
   torus("scope-ring", 0.55, 2.08, 0, 0.37, 0.05, ebonyMat(), scope).rotation.y = Math.PI / 2 - 0.5;
   circles.push({ x: 2.8, z: 4.9, r: 0.8 });
+  // Marble statue of the Marquis on the avenue, carriage by the yard.
+  const statue = new TransformNode("marquis-statue", scene);
+  statue.position.set(7.5, 0, -18);
+  statue.rotation.y = -0.5;
+  box("statue-plinth", 0, 0.5, 0, 1.7, 1.0, 1.7, limestone, statue);
+  box("statue-cap", 0, 1.08, 0, 1.95, 0.18, 1.95, marble, statue);
+  cylinder("statue-body", 0, 1.95, 0, 0.85, 1.6, marble, statue, 16).scaling.z = 0.8;
+  sphere("statue-head", 0, 3.05, 0, 0.78, marble, statue);
+  for (const side of [-1, 1]) {
+    cone("statue-ear", side * 0.26, 3.48, 0, 0.3, 0.42, marble, statue);
+    cylinder("statue-paw", side * 0.3, 1.45, 0.42, 0.24, 0.75, marble, statue, 10);
+  }
+  torus("statue-tail", 0.55, 1.5, -0.2, 0.75, 0.13, marble, statue).rotation.y = 0.6;
+  sphere("statue-diamond", 0, 2.45, 0.42, 0.2, gold, statue).scaling.y = 1.4;
+  circles.push({ x: 7.5, z: -18, r: 1.2 });
+  const carriage = new TransformNode("carriage", scene);
+  carriage.position.set(-30, 0, -18);
+  carriage.rotation.y = 0.35;
+  const carriageBody = box("carriage-body", 0, 1.55, 0, 3.4, 1.7, 1.9,
+    material("carriage-blue", new Color3(0.10, 0.16, 0.42)), carriage);
+  box("carriage-roof", 0, 2.52, 0, 3.6, 0.22, 2.05, ebonyMat(), carriage);
+  box("carriage-trim", 0, 0.78, 0, 3.5, 0.16, 2.0, gold, carriage);
+  for (const side of [-1, 1]) {
+    box("carriage-window", -0.7, 1.85, side * 0.97, 1.1, 0.85, 0.06, glass, carriage);
+    box("carriage-door", 0.85, 1.45, side * 0.97, 0.95, 1.5, 0.06,
+      material("carriage-door", new Color3(0.13, 0.20, 0.50)), carriage);
+    sphere("carriage-crest", 0.85, 1.6, side * 1.02, 0.3, gold, carriage).scaling.z = 0.3;
+    for (const wx of [-1.25, 1.25]) {
+      const wheel = torus("carriage-wheel", wx, wx < 0 ? 0.62 : 0.85, side * 1.05,
+        wx < 0 ? 1.15 : 1.6, 0.09, wood, carriage);
+      for (let spoke = 0; spoke < 4; spoke++) {
+        const sp = box("wheel-spoke", wx, wx < 0 ? 0.62 : 0.85, side * 1.05,
+          wx < 0 ? 1.05 : 1.5, 0.07, 0.07, gold, carriage);
+        sp.rotation.z = spoke * Math.PI / 4;
+      }
+    }
+    cylinder("carriage-lamp", 1.85, 1.9, side * 0.85, 0.24, 0.42, gold, carriage, 10);
+    sphere("lamp-glow", 1.85, 1.9, side * 0.85, 0.17, lampGlass, carriage);
+  }
+  box("driver-bench", 2.15, 1.75, 0, 0.7, 0.18, 1.7, velvet, carriage);
+  cylinder("carriage-shaft", 3.1, 1.05, 0, 0.09, 2.4, wood, carriage, 8).rotation.z = Math.PI / 2 - 0.18;
+  circles.push({ x: -30, z: -18, r: 2.4 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
