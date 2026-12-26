@@ -880,7 +880,7 @@ function makeFireplace(): void {
 function makePiano(x: number, z: number): void {
   const piano = new TransformNode("piano", scene);
   piano.position.set(x, 0, z);
-  piano.rotation.y = 0.5;
+  piano.rotation.y = -2.2;
   box("piano-body", 0, 1.05, 0, 2.6, 0.42, 3.6, marble, piano);
   const lid = box("piano-lid", 0.35, 1.85, 0.25, 2.5, 0.09, 3.4, marble, piano);
   lid.rotation.z = -0.42;
