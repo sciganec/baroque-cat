@@ -54,6 +54,28 @@
       </div>
       <div class="error" id="errorPanel" hidden></div>
     </div>
+    <script>
+      // Surface load/runtime failures on screen instead of a black canvas.
+      window.addEventListener("error", function (event) {
+        var panel = document.getElementById("errorPanel");
+        var status = document.getElementById("engineStatus");
+        if (status) status.textContent = "MAISON DE KOTSKY · ПОМИЛКА ЗАВАНТАЖЕННЯ";
+        if (panel) {
+          panel.hidden = false;
+          panel.textContent = "Не вдалося запустити 3D-світ: " +
+            (event.message || "невідома помилка") +
+            ". Спробуйте оновити сторінку або інший браузер із WebGL 2.";
+        }
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var panel = document.getElementById("errorPanel");
+        if (panel) {
+          panel.hidden = false;
+          panel.textContent = "Не вдалося запустити 3D-світ: " +
+            String(event.reason && event.reason.message || event.reason || "невідома помилка");
+        }
+      });
+    </script>
     <script type="module" src="./src/main.ts"></script>
   </body>
 </html>

@@ -5,15 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#17130f" />
     <title>Maison de Kotsky — Marquis Estate</title>
-    <script type="module" crossorigin src="./assets/index-BWjmbZHL.js"></script>
-    <link rel="modulepreload" crossorigin href="./assets/babylon-5-hyvTNzxF.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-4-BeH6pNIJ.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-1-BNSByMb1.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-6-BetKX0ci.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-0-CDwOO1u6.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-2-BBz4ih4_.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-3-Cp0kMU8q.js">
-    <link rel="modulepreload" crossorigin href="./assets/babylon-7-_1f38kSm.js">
+    <script type="module" crossorigin src="./assets/index-CbpeYPR5.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/babylon-Daf1qtk3.js">
     <link rel="modulepreload" crossorigin href="./assets/havok-2Nsq598f.js">
     <link rel="stylesheet" crossorigin href="./assets/index-DDDQaqwM.css">
   </head>
@@ -65,5 +58,27 @@
       </div>
       <div class="error" id="errorPanel" hidden></div>
     </div>
+    <script>
+      // Surface load/runtime failures on screen instead of a black canvas.
+      window.addEventListener("error", function (event) {
+        var panel = document.getElementById("errorPanel");
+        var status = document.getElementById("engineStatus");
+        if (status) status.textContent = "MAISON DE KOTSKY · ПОМИЛКА ЗАВАНТАЖЕННЯ";
+        if (panel) {
+          panel.hidden = false;
+          panel.textContent = "Не вдалося запустити 3D-світ: " +
+            (event.message || "невідома помилка") +
+            ". Спробуйте оновити сторінку або інший браузер із WebGL 2.";
+        }
+      });
+      window.addEventListener("unhandledrejection", function (event) {
+        var panel = document.getElementById("errorPanel");
+        if (panel) {
+          panel.hidden = false;
+          panel.textContent = "Не вдалося запустити 3D-світ: " +
+            String(event.reason && event.reason.message || event.reason || "невідома помилка");
+        }
+      });
+    </script>
   </body>
 </html>

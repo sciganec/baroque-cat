@@ -16,11 +16,7 @@ export default defineConfig({
         // request-size limit) and browsers can cache vendor code.
         manualChunks(id: string) {
           if (id.includes("@babylonjs/havok")) return "havok";
-          if (id.includes("@babylonjs/core")) {
-            let hash = 0;
-            for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) >>> 0;
-            return `babylon-${hash % 8}`;
-          }
+          if (id.includes("@babylonjs/core")) return "babylon";
           return undefined;
         },
       },
