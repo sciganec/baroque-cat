@@ -92,7 +92,7 @@ const scene = new Scene(engine);
 scene.clearColor = new Color4(0.62, 0.74, 0.88, 1);
 scene.ambientColor = new Color3(0.32, 0.32, 0.32);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.0045;
+scene.fogDensity = 0.0036;
 scene.fogColor = new Color3(0.62, 0.74, 0.88);
 
 // ---------------------------------------------------------------- materials
@@ -104,8 +104,8 @@ function material(name: string, color: Color3, emissive?: Color3): StandardMater
   return m;
 }
 
-const limestone = material("warm-limestone", new Color3(0.78, 0.69, 0.54));
-const lightStone = material("light-stone", new Color3(0.91, 0.84, 0.70));
+const limestone = material("warm-limestone", new Color3(0.71, 0.61, 0.46));
+const lightStone = material("light-stone", new Color3(0.84, 0.76, 0.62));
 const interiorWall = material("salon-wall", new Color3(0.83, 0.74, 0.60));
 const wainscot = material("wainscot", new Color3(0.30, 0.19, 0.11));
 const roofMat = material("slate-roof", new Color3(0.19, 0.23, 0.27));
@@ -114,10 +114,10 @@ const gold = material("aged-brass", new Color3(0.72, 0.52, 0.20), new Color3(0.1
 const glass = material("blue-glass", new Color3(0.15, 0.29, 0.38));
 glass.alpha = 0.82;
 const windowGlow = material("window-glow", new Color3(0.20, 0.30, 0.38), new Color3(0.02, 0.03, 0.04));
-const lawn = material("estate-lawn", new Color3(0.19, 0.31, 0.16));
+const lawn = material("estate-lawn", new Color3(0.14, 0.27, 0.12));
 const hedgeMat = material("boxwood", new Color3(0.10, 0.22, 0.12));
 const autumnLeaf = material("autumn-leaf", new Color3(0.55, 0.30, 0.10));
-const pathMat = material("gravel", new Color3(0.62, 0.55, 0.43));
+const pathMat = material("gravel", new Color3(0.50, 0.44, 0.34));
 const waterMat = material("fountain-water", new Color3(0.20, 0.43, 0.52), new Color3(0.02, 0.05, 0.06));
 const wood = material("dark-oak", new Color3(0.24, 0.15, 0.09));
 const woodLight = material("oak-light", new Color3(0.45, 0.30, 0.17));
@@ -815,6 +815,15 @@ function makeMarquis(): void {
     material("brooch", new Color3(0.85, 0.95, 1), new Color3(0.3, 0.4, 0.5)), marquis).scaling.y = 1.6;
   const sash = torus("sash", 0, 1.05, 0, 0.72, 0.09, velvetGreen, marquis);
   sash.rotation.set(Math.PI / 2, 0, 0.5);
+  // Coat tails and a gold watch chain: one precise gesture, well dressed.
+  for (const side of [-1, 1]) {
+    const tailCoat = box("coat-tail", side * 0.18, 0.52, -0.34, 0.30, 0.62, 0.07, kamzol, marquis);
+    tailCoat.rotation.x = 0.22;
+    tailCoat.rotation.z = side * 0.08;
+  }
+  const chain = torus("watch-chain", 0.10, 1.02, 0.38, 0.20, 0.018, gold, marquis);
+  chain.rotation.set(0.35, 0.2, 0.5);
+  sphere("pocket-watch", 0.24, 0.88, 0.40, 0.10, gold, marquis).scaling.z = 0.45;
 
   const head = new TransformNode("marquis-head", scene);
   head.position.set(0, 1.62, 0);
@@ -854,6 +863,9 @@ function makeMarquis(): void {
     sphere("paw", side * 0.15, -0.66, 0.02, 0.22, whiteFur, arm);
     return arm;
   };
+  // Monocle on the right eye, gold rim.
+  const monocle = torus("monocle", 0.15, 0.16, 0.345, 0.105, 0.014, gold, head);
+  monocle.rotation.x = 0.08;
   marquisParts.armL = makeArm(-1);
   marquisParts.armR = makeArm(1);
 
@@ -1333,16 +1345,16 @@ camera.attachControl(canvas, true);
 const pipeline = new DefaultRenderingPipeline("estatePipeline", true, scene, [camera]);
 pipeline.bloomEnabled = true;
 pipeline.bloomThreshold = 0.72;
-pipeline.bloomWeight = 0.32;
+pipeline.bloomWeight = 0.24;
 pipeline.bloomKernel = 48;
 pipeline.imageProcessingEnabled = true;
 pipeline.imageProcessing.vignetteEnabled = true;
 pipeline.imageProcessing.vignetteWeight = 1.15;
 pipeline.imageProcessing.vignetteColor = new Color4(0.05, 0.03, 0.02, 0);
-pipeline.imageProcessing.contrast = 1.06;
-pipeline.imageProcessing.exposure = 1.04;
+pipeline.imageProcessing.contrast = 1.10;
+pipeline.imageProcessing.exposure = 0.93;
 pipeline.grainEnabled = true;
-pipeline.grain.intensity = 5;
+pipeline.grain.intensity = 3.5;
 pipeline.grain.animated = true;
 pipeline.chromaticAberrationEnabled = true;
 pipeline.chromaticAberration.aberrationAmount = 6;
@@ -1588,7 +1600,7 @@ function showToast(title: string, text: string): void {
   toastText.textContent = text;
   toastEl.classList.add("visible");
   window.clearTimeout(toastTimer);
-  toastTimer = window.setTimeout(() => toastEl.classList.remove("visible"), 5200);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove("visible"), 8500);
 }
 
 function interact(): void {
@@ -1617,12 +1629,26 @@ function setObserver(on: boolean): void {
     showToast("Керування", "Тепер ви ведете Маркіза: WASD, Shift — рись, Space — стрибок, E — взаємодія.");
   }
 }
+function syncDayline(): void {
+  document.querySelectorAll<HTMLButtonElement>("#dayline button").forEach((btn, i) => {
+    btn.classList.toggle("active", i === sceneIndex);
+  });
+}
+function jumpToScene(i: number): void {
+  sceneIndex = i;
+  pathIndex = 0;
+  dwellLeft = DAY_SCENES[sceneIndex].dwell;
+  sceneAnnounced = false;
+  if (!observerMode) setObserver(true);
+  syncDayline();
+}
 function nextScene(): void {
   sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
   pathIndex = 0;
   dwellLeft = DAY_SCENES[sceneIndex].dwell;
   sceneAnnounced = false;
   if (!observerMode) setObserver(true);
+  syncDayline();
 }
 function arriveScene(scene: DayScene): void {
   if (sceneAnnounced) return;
@@ -1649,6 +1675,7 @@ function observerMove(dt: number): Vector3 {
       pathIndex = 0;
       dwellLeft = DAY_SCENES[sceneIndex].dwell;
       sceneAnnounced = false;
+      syncDayline();
     }
     return Vector3.Zero();
   }
@@ -1664,6 +1691,20 @@ function observerMove(dt: number): Vector3 {
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
 syncObserveButton();
+{
+  const dayline = document.getElementById("dayline");
+  if (dayline) {
+    DAY_SCENES.forEach((scene, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.title = scene.title;
+      btn.setAttribute("aria-label", scene.title);
+      btn.addEventListener("click", () => jumpToScene(i));
+      dayline.appendChild(btn);
+    });
+    syncDayline();
+  }
+}
 
 // ---------------------------------------------------------------- movement
 let walkPhase = 0;
@@ -1789,10 +1830,10 @@ function updatePlayer(dt: number): void {
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Delirium-like drift: slow orbit, scene-framed radius.
-    camera.alpha += dt * 0.045;
+    camera.alpha += dt * 0.034;
     const wantRadius = DAY_SCENES[sceneIndex].radius;
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += (1.06 - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
@@ -1806,11 +1847,11 @@ function updateEnvironment(dt: number, t: number): void {
   dayFactor += (dayTarget - dayFactor) * Math.min(1, dt * 1.4);
   const d = dayFactor;
   scene.clearColor = Color4.FromColor3(lerpColor(
-    new Color3(0.62, 0.74, 0.88), new Color3(0.05, 0.08, 0.17), d));
-  scene.fogColor = lerpColor(new Color3(0.62, 0.74, 0.88), new Color3(0.05, 0.08, 0.17), d);
-  sun.intensity = lerp(0.12, 1.35, d);
+    new Color3(0.44, 0.61, 0.82), new Color3(0.05, 0.08, 0.17), d));
+  scene.fogColor = lerpColor(new Color3(0.44, 0.61, 0.82), new Color3(0.05, 0.08, 0.17), d);
+  sun.intensity = lerp(0.12, 1.12, d);
   sun.diffuse = lerpColor(new Color3(1, 0.96, 0.88), new Color3(0.55, 0.65, 0.95), d);
-  hemi.intensity = lerp(0.32, 0.95, d);
+  hemi.intensity = lerp(0.32, 0.80, d);
   salonLight.intensity = lerp(1.15, 0.5, d);
   fireLight.intensity = lerp(1.25, 0.65, d) + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.05;
   windowGlow.emissiveColor = lerpColor(new Color3(0.02, 0.03, 0.04), new Color3(0.55, 0.36, 0.14), d);
@@ -1942,4 +1983,4 @@ void (async () => {
   }
 })();
 
-console.log("Maison de Kotsky — Sprint 03 observer estate initialized.");
+console.log("Maison de Kotsky — Sprint 04 design pass initialized.");

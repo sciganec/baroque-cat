@@ -103,3 +103,45 @@ kbd {
   .help { display: none; }
   .toast { left: 14px; }
 }
+
+/* Sprint 04 — design pass */
+.brand strong { font-size: 30px; letter-spacing: .06em; text-shadow: 0 2px 18px rgba(0,0,0,.45); }
+.eyebrow { font-size: 10px; }
+.status { letter-spacing: .14em; font-size: 10px; }
+.actions button {
+  text-align: left; border-radius: 10px; padding: 10px 15px;
+  background: rgba(18,14,10,.62); border-color: rgba(202,171,119,.30);
+  transition: background .18s ease, border-color .18s ease, transform .18s ease;
+}
+.actions button:hover { transform: translateX(-3px); border-color: rgba(202,171,119,.65); }
+.toast {
+  bottom: 118px; border-radius: 12px; padding: 18px 22px;
+  background: linear-gradient(160deg, rgba(24,18,12,.88), rgba(14,11,8,.78));
+  box-shadow: 0 18px 50px rgba(0,0,0,.38);
+}
+.toast strong { font-size: 20px; letter-spacing: .03em; }
+.toast span { font-size: 14px; font-style: italic; color: #e2d2b2; }
+.dayline {
+  position: fixed; left: 50%; bottom: 74px; transform: translateX(-50%);
+  display: flex; gap: 10px; align-items: center; padding: 8px 14px;
+  border: 1px solid rgba(202,171,119,.22); border-radius: 999px;
+  background: rgba(18,14,10,.55); backdrop-filter: blur(8px);
+}
+.dayline button {
+  width: 9px; height: 9px; padding: 0; border-radius: 50%; cursor: pointer;
+  border: 1px solid rgba(202,171,119,.7); background: transparent;
+  transition: all .25s ease;
+}
+.dayline button:hover { background: rgba(202,171,119,.55); }
+.dayline button.active {
+  background: #d8b878; width: 26px; border-radius: 999px;
+  box-shadow: 0 0 12px rgba(216,184,120,.75);
+}
+.help { opacity: .82; }
+@media (max-width: 700px) {
+  .brand strong { font-size: 22px; }
+  .actions { top: auto; bottom: 196px; right: 12px; }
+  .actions button { padding: 8px 11px; font-size: 11px; }
+  .toast { bottom: 118px; max-width: calc(100vw - 28px); }
+  .dayline { bottom: 26px; }
+}
