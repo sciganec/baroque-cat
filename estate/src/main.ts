@@ -47,6 +47,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: 0.55, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [16.9, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 4.8, beta: 1.34 },
   { cam: -1.2, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 4.4, hotspot: "fireplace", evening: true },
   { cam: -1.2, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 3.4, floorY: 5.2, evening: true },
+  { cam: 0.55, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 3.6, floorY: 5.2, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
@@ -1834,6 +1835,41 @@ function makeInterior(): void {
   sphere("sideboard-tureen", -21.25, 1.28, -2.2, 0.72, silver).scaling.y = 0.62;
   sphere("tureen-lid", -21.25, 1.58, -2.2, 0.5, silver).scaling.y = 0.45;
   sphere("tureen-knob", -21.25, 1.82, -2.2, 0.16, gold);
+  // Wardrobe dressing: cheval mirror, hat boxes, shoe rack, valet stand.
+  const wy = 5.2;
+  const cheval = new TransformNode("cheval-mirror", scene);
+  cheval.position.set(-16.3, wy, -4.3); cheval.rotation.y = 0.6;
+  box("cheval-frame", 0, 1.35, 0, 1.05, 2.5, 0.12, gold, cheval);
+  box("cheval-glass", 0, 1.35, 0.08, 0.85, 2.3, 0.05,
+    material("mirror", new Color3(0.78, 0.86, 0.92), new Color3(0.18, 0.22, 0.26)), cheval);
+  for (const dx of [-0.62, 0.62]) {
+    cylinder("cheval-leg", dx, 0.75, 0, 0.07, 1.5, wood, cheval, 8);
+    sphere("cheval-finial", dx, 1.55, 0, 0.14, gold, cheval);
+  }
+  for (let i = 0; i < 3; i++) {
+    cylinder("hat-box", -20.9, wy + 0.35 + i * 0.62, -4.2, 0.95 - i * 0.12, 0.58,
+      material("hat-box", [new Color3(0.85, 0.78, 0.62), new Color3(0.16, 0.22, 0.48),
+        new Color3(0.32, 0.08, 0.13)][i]), undefined, 18);
+    cylinder("hat-box-lid", -20.9, wy + 0.66 + i * 0.62, -4.2, 1.0 - i * 0.12, 0.08, gold, undefined, 18);
+  }
+  box("shoe-rack", -19.6, wy + 0.35, -4.35, 2.2, 0.1, 0.55, wood);
+  box("shoe-rack-low", -19.6, wy + 0.08, -4.35, 2.2, 0.08, 0.55, wood);
+  for (let i = 0; i < 4; i++) {
+    for (const dz of [-0.14, 0.14]) {
+      const shoe = sphere("wardrobe-shoe", -20.35 + i * 0.52, wy + 0.5, -4.35 + dz, 0.34,
+        material("shoe", i % 2 ? new Color3(0.1, 0.1, 0.12) : new Color3(0.32, 0.08, 0.13)));
+      shoe.scaling.set(1.5, 0.5, 0.7);
+      box("shoe-buckle", -20.35 + i * 0.52 + 0.14, wy + 0.58, -4.35 + dz, 0.1, 0.05, 0.14, gold);
+    }
+  }
+  const valet = new TransformNode("valet-stand", scene);
+  valet.position.set(-15.9, wy, -1.2); valet.rotation.y = -0.4;
+  cylinder("valet-pole", 0, 0.85, 0, 0.07, 1.7, wood, valet, 8);
+  cylinder("valet-base", 0, 0.06, 0, 0.55, 0.1, wood, valet, 14);
+  box("valet-bar", 0, 1.62, 0, 1.15, 0.08, 0.12, wood, valet);
+  cone("valet-kamzol", 0, 1.05, 0.05, 0.95, 1.15,
+    material("valet-kamzol", new Color3(0.12, 0.18, 0.45)), valet).rotation.x = Math.PI;
+  box("valet-jabot", 0, 1.42, 0.22, 0.3, 0.5, 0.08, porcelain, valet);
   makeHouseRooms();
 }
 
