@@ -1794,7 +1794,11 @@ function makeInterior(): void {
   const chand = new TransformNode("dining-chandelier", scene);
   chand.position.set(-18.5, 0, -2.2);
   cylinder("chand-chain", 0, 4.35, 0, 0.05, 1.3, gold, chand, 8);
-  cylinder("chand-ring", 0, 3.55, 0, 1.9, 0.1, gold, chand, 24);
+  for (let seg = 0; seg < 16; seg++) {
+    const a = seg / 16 * Math.PI * 2;
+    box("chand-ring-seg", Math.cos(a) * 0.92, 3.55, Math.sin(a) * 0.92, 0.42, 0.09, 0.14, gold, chand)
+      .rotation.y = -a;
+  }
   sphere("chand-orb", 0, 3.25, 0, 0.42, gold, chand);
   for (let arm = 0; arm < 8; arm++) {
     const a = arm / 8 * Math.PI * 2;
