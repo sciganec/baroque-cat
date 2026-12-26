@@ -454,6 +454,40 @@ function makeGrounds(): void {
       makeHedge(side * 20.5, z + 2.5, 0.65, 5);
     }
   }
+  // Rose pergola across the garden axis, sundial, palace terrace.
+  for (const side of [-1, 1]) {
+    for (const pz of [13.5, 17.5]) {
+      cylinder("pergola-post", side * 3.6, 1.7, pz, 0.32, 3.4, lightStone, undefined, 12);
+      sphere("pergola-finial", side * 3.6, 3.6, pz, 0.34, gold);
+      for (let rose = 0; rose < 6; rose++) {
+        sphere("pergola-rose", side * 3.6 + Math.sin(rose * 2.4) * 0.3, 0.7 + rose * 0.48,
+          pz + Math.cos(rose * 2.4) * 0.3, 0.20,
+          material("rose-red", new Color3(0.72, 0.14, 0.24)));
+        sphere("pergola-leaf", side * 3.6 + Math.cos(rose * 1.7) * 0.34, 0.95 + rose * 0.48,
+          pz + Math.sin(rose * 1.7) * 0.34, 0.26, hedgeMat);
+      }
+      circles.push({ x: side * 3.6, z: pz, r: 0.45 });
+    }
+    box("pergola-beam", side * 3.6, 3.55, 15.5, 0.28, 0.24, 4.8, wood);
+  }
+  for (let slat = 0; slat < 7; slat++) {
+    box("pergola-slat", 0, 3.78, 13.2 + slat * 0.75, 8.2, 0.14, 0.3, woodLight);
+  }
+  cylinder("sundial-pedestal", 8.5, 0.65, 15.5, 0.8, 1.3, limestone, undefined, 14);
+  cylinder("sundial-plate", 8.5, 1.38, 15.5, 1.5, 0.12, gold, undefined, 24);
+  const gnomon = cone("sundial-gnomon", 8.5, 1.75, 15.5, 0.5, 0.75, ebonyMat());
+  gnomon.scaling.z = 0.18;
+  circles.push({ x: 8.5, z: 15.5, r: 0.7 });
+  box("palace-terrace", 0, 0.28, 10.5, 26, 0.55, 5.5, lightStone);
+  for (let bal = 0; bal < 17; bal++) {
+    cylinder("terrace-baluster", -12 + bal * 1.5, 0.95, 13.1, 0.16, 0.8, lightStone, undefined, 8);
+  }
+  box("terrace-rail", 0, 1.42, 13.1, 25.5, 0.14, 0.3, lightStone);
+  for (const side of [-1, 1]) {
+    cylinder("terrace-urn", side * 11, 0.95, 12.2, 1.0, 0.85, marble, undefined, 14);
+    sphere("terrace-flowers", side * 11, 1.55, 12.2, 0.85,
+      material("terrace-bloom", new Color3(0.85, 0.45, 0.55)));
+  }
   makeFountain(-15, 22);
   makeFountain(15, 22);
   for (const side of [-1, 1]) {
