@@ -606,6 +606,32 @@ function makePalace(): void {
     makeWindow(x, 7.4, -6.85);
   }
   for (const x of [-12, -6, -3.4, 3.4, 6, 12]) makeColumn(x, -9.2, 5.2);
+  // Portico entablature and triangular pediment over the central columns.
+  box("portico-beam", 0, 5.65, -9.2, 15.5, 0.85, 1.5, lightStone);
+  box("portico-frieze", 0, 5.25, -9.95, 15.5, 0.22, 0.1, gold);
+  const pediment = cylinder("pediment-triangle", 0, 6.85, -9.2, 3.4, 15.5, limestone, undefined, 3);
+  pediment.rotation.z = Math.PI / 2;
+  pediment.rotation.y = Math.PI / 2;
+  pediment.scaling.set(1, 1, 0.42);
+  const crest = plane("pediment-crest", 0, 6.9, -10.15, 2.0, 2.0, armsMat);
+  crest.rotation.y = Math.PI;
+  for (const x of [-7.4, 7.4]) cone("portico-finial", x, 6.55, -9.2, 0.55, 1.0, gold);
+  // Balustrade along the terrace, urns flanking the steps, red runner.
+  for (const side of [-1, 1]) {
+    box("balustrade-rail", side * 6.9, 1.05, -8.6, 0.18, 0.14, 3.4, lightStone);
+    for (let b = 0; b < 7; b++) {
+      cylinder("baluster", side * 6.9, 0.6, -10.1 + b * 0.5, 0.13, 0.85, lightStone, undefined, 10);
+    }
+    cylinder("urn", side * 3.4, 0.55, -12.3, 0.85, 1.1, lightStone, undefined, 16);
+    sphere("urn-flowers", side * 3.4, 1.35, -12.3, 0.95, hedgeMat);
+    for (let f = 0; f < 7; f++) {
+      const a = f / 7 * Math.PI * 2;
+      sphere("urn-bloom", side * 3.4 + Math.cos(a) * 0.36, 1.55, -12.3 + Math.sin(a) * 0.36, 0.17,
+        material("urn-rose", new Color3(0.72, 0.16, 0.24)));
+    }
+    circles.push({ x: side * 3.4, z: -12.3, r: 0.6 });
+  }
+  box("red-runner", 0, 0.16, -10.2, 2.2, 0.05, 5.6, velvet);
 
   // Shallow terrace steps: a threshold, not an obstacle course.
   for (let i = 0; i < 4; i++) {
