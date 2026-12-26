@@ -456,6 +456,20 @@ function makeGrounds(): void {
   }
   makeFountain(-15, 22);
   makeFountain(15, 22);
+  for (const side of [-1, 1]) {
+    for (const bz of [16.5, 27.5]) {
+      const bench = new TransformNode("garden-bench", scene);
+      bench.position.set(side * 15, 0, bz);
+      bench.rotation.y = bz < 22 ? 0 : Math.PI;
+      box("bench-seat", 0, 0.55, 0, 2.4, 0.14, 0.65, woodLight, bench);
+      box("bench-back", 0, 1.05, -0.32, 2.4, 0.7, 0.1, woodLight, bench);
+      for (const dx of [-1.0, 1.0]) {
+        box("bench-leg", dx, 0.27, 0, 0.14, 0.55, 0.6, ebonyMat(), bench);
+        sphere("bench-finial", dx, 1.48, -0.32, 0.14, gold, bench);
+      }
+      circles.push({ x: side * 15, z: bz, r: 1.0 });
+    }
+  }
 
   // Chess parterre behind the palace: a lawn board the Marquis can survey.
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
@@ -570,6 +584,18 @@ function makeGrounds(): void {
   for (const side of [-1, 1]) {
     cylinder("gate-pillar", side * 6, 1.9, -46, 1.3, 3.8, lightStone);
     sphere("gate-finial", side * 6, 4.15, -46, 0.8, gold);
+    box("gate-pillar-cap", side * 6, 3.85, -46, 1.7, 0.28, 1.7, gold);
+    // Wrought-iron gate leaves, open in welcome.
+    const leaf = new TransformNode("gate-leaf", scene);
+    leaf.position.set(side * 5.4, 0, -46);
+    leaf.rotation.y = side * -0.65;
+    for (let bar = 0; bar < 6; bar++) {
+      cylinder("gate-bar", -side * (0.5 + bar * 0.85), 1.55, 0, 0.07, 3.1, ebonyMat(), leaf, 8);
+      cone("gate-spear", -side * (0.5 + bar * 0.85), 3.28, 0, 0.14, 0.36, gold, leaf);
+    }
+    box("gate-rail-top", -side * 2.6, 2.95, 0, 5.4, 0.12, 0.08, ebonyMat(), leaf);
+    box("gate-rail-mid", -side * 2.6, 1.55, 0, 5.4, 0.10, 0.08, gold, leaf);
+    box("gate-rail-low", -side * 2.6, 0.35, 0, 5.4, 0.12, 0.08, ebonyMat(), leaf);
   }
 }
 
@@ -676,6 +702,22 @@ function makeOrangery(): void {
     box("orangery-frame", x - 1.55, 3.5, -19.4, 0.14, 6.1, 0.15, gold);
   }
   box("orangery-lintel", 33, 6.6, -19.3, 17, 0.9, 0.3, limestone);
+  for (let mull = 0; mull < 9; mull++) {
+    box("orangery-mullion-h", 33, 1.6 + mull * 0.62, -19.42, 16.6, 0.07, 0.08, gold);
+  }
+  for (const px of [29.5, 36.5]) {
+    cylinder("palm-pot", px, 0.6, -12.5, 1.2, 1.2, autumnLeaf, undefined, 16);
+    const trunk = cylinder("palm-trunk", px, 2.6, -12.5, 0.28, 3.2, wood, undefined, 10);
+    trunk.rotation.z = px < 33 ? 0.08 : -0.08;
+    for (let frond = 0; frond < 7; frond++) {
+      const a = frond / 7 * Math.PI * 2;
+      const leafMesh = cone("palm-frond", px + Math.cos(a) * 1.15, 4.55, -12.5 + Math.sin(a) * 1.15,
+        0.5, 2.6, hedgeMat, undefined);
+      leafMesh.rotation.z = Math.cos(a) * 1.15;
+      leafMesh.rotation.x = -Math.sin(a) * 1.15;
+      swayingCrowns.push(leafMesh);
+    }
+  }
   addCollider(33, -19.4, 17, 0.4);
   // Citrus trees in terracotta pots, visible through the glass.
   for (const x of [28, 31, 35, 38]) {
