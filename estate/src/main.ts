@@ -29,19 +29,19 @@ interface DayScene {
   title: string; text: string;
   path: Array<[number, number]>;
   dwell: number; face: number; radius: number;
-  hotspot?: string; evening?: boolean;
+  hotspot?: string; evening?: boolean; cam?: number;
 }
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
   { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
-  { title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
-  { title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
-  { title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
-  { title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
-  { title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
+  { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
+  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
+  { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
+  { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
+  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
 let observerMode = true;
@@ -1386,6 +1386,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     camera.target.set(x, 1.35, z);
     camera.radius = scene.radius;
+    if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -1612,8 +1613,18 @@ function updatePlayer(dt: number): void {
   const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
-    // Cinematic drift: slow orbit, scene-framed radius.
-    camera.alpha += dt * 0.034;
+    // Cinematic drift outdoors; framed oscillation inside the salon,
+    // so the camera never leaves the room through a wall.
+    const camBase = DAY_SCENES[sceneIndex].cam;
+    if (camBase !== undefined) {
+      const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.38;
+      let diff = wantAlpha - camera.alpha;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      camera.alpha += diff * Math.min(1, dt * 0.8);
+    } else {
+      camera.alpha += dt * 0.034;
+    }
     const wantRadius = DAY_SCENES[sceneIndex].radius;
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
