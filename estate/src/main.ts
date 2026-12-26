@@ -29,7 +29,7 @@ interface DayScene {
   title: string; text: string;
   path: Array<[number, number]>;
   dwell: number; face: number; radius: number;
-  hotspot?: string; evening?: boolean; cam?: number; start: number;
+  hotspot?: string; evening?: boolean; cam?: number; start: number; floorY?: number;
 }
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 16, evening: false },
@@ -37,14 +37,17 @@ const DAY_SCENES: DayScene[] = [
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 15, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, start: 720, face: 0, radius: 6.5, hotspot: "armillary" },
-  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 7.4, hotspot: "chess" },
-  { cam: 0.55, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-10.3, -2.9]], dwell: 6, start: 900, face: -0.8, radius: 7.2, hotspot: "piano" },
-  { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 7 },
-  { cam: 1.57, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, start: 1110, face: -1.9, radius: 5.4 },
-  { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, start: 1170, face: 0.8, radius: 7.6 },
-  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, start: 1230, face: 1.57, radius: 7.6, hotspot: "fireplace", evening: true },
-  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 17 },
+  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, -1], [-5.6, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 7.4, hotspot: "chess" },
+  { cam: 0.55, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9.5, -1], [-10.3, -2.9]], dwell: 6, start: 900, face: -0.8, radius: 7.2, hotspot: "piano" },
+  { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-4, -1], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 7 },
+  { cam: 1.57, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[4, -1], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: -0.95, title: "Кухня", text: "Західне крило. Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1], [-4, -1], [-9.5, -1], [-15, -1], [-18.5, -1], [-17, 1.9]], dwell: 7, start: 1110, face: -1.9, radius: 6.4 },
+  { cam: 0.6, title: "Їдальня", text: "Стіл на шість персон, порцеляна в буфеті, свічки. Вечеря — окремо від плити, як належить.", path: [[-18.5, -0.2], [-16.7, -2.2]], dwell: 6, start: 1140, face: -1.57, radius: 6.2 },
+  { cam: -1.80, title: "Діамантова кімната", text: "Східне крило. Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-15, -1], [-4, -1], [4, -1], [10, -1], [15, -1], [16.9, 2.2]], dwell: 7, start: 1170, face: 0.8, radius: 6.6 },
+  { cam: -2.4, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [17.4, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 6.2 },
+  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 7.6, hotspot: "fireplace", evening: true },
+  { cam: 0.9, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-17.6, 3.4]], dwell: 8, start: 1290, face: -1.2, radius: 6.4, floorY: 5.2, evening: true },
+  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 17 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
@@ -53,6 +56,7 @@ let displaySceneIndex = 0;
 let lastCameraTouch = -100;
 let pathIndex = 0;
 let dwellLeft = DAY_SCENES[0].dwell;
+let currentFloorY = 0;
 let stuckTime = 0;
 let lastObserverPos = { x: 0, z: -24 };
 let sidestepTime = 0;
@@ -664,8 +668,13 @@ function makePalace(): void {
   box("front-wall-east", 8.3, 5, -6.5, 13.4, 10, 0.6, limestone, undefined, true);
   box("front-wall-lintel", 0, 7.6, -6.5, 3.2, 4.8, 0.6, limestone);
   box("back-wall", 0, 5, 6.5, 30, 10, 0.6, limestone, undefined, true);
-  box("side-wall-west", -15, 5, 0, 0.6, 10, 13.6, limestone, undefined, true);
-  box("side-wall-east", 15, 5, 0, 0.6, 10, 13.6, limestone, undefined, true);
+  // Side walls carry door gaps (z -1.9..-0.1) into the two wings.
+  for (const side of [-1, 1]) {
+    box("side-wall-front", side * 15, 5, -4.35, 0.6, 10, 4.9, limestone, undefined, true);
+    box("side-wall-back", side * 15, 5, 3.35, 0.6, 10, 6.9, limestone, undefined, true);
+    box("side-wall-lintel", side * 15, 6.7, -1, 0.6, 6.6, 1.8, limestone);
+    box("wing-door-frame", side * 15, 3.45, -1, 0.75, 0.3, 2.1, gold);
+  }
   // Central avant-corps as a frame, not a block: the door stays passable.
   box("avant-west", -5.4, 5.5, -7.3, 1.4, 11, 1.6, lightStone, undefined, true);
   box("avant-east", 5.4, 5.5, -7.3, 1.4, 11, 1.6, lightStone, undefined, true);
@@ -673,12 +682,46 @@ function makePalace(): void {
   box("central-pediment", 0, 11.6, -7.3, 13, 1, 2.4, limestone);
   cone("pediment-finial", 0, 12.7, -7.3, 0.7, 1.2, gold);
 
-  box("west-wing", -18.5, 4.1, 1, 7, 8.2, 11, limestone, undefined, true);
-  box("east-wing", 18.5, 4.1, 1, 7, 8.2, 11, limestone, undefined, true);
+  // Two hollow two-storey wings: kitchen/dining + bedroom/wardrobe west,
+  // diamond/gallery + cabinet/guest east. Floors at y=0 and y=5.
+  for (const side of [-1, 1]) {
+    const cx = side * 18.5;
+    box("wing-front", cx, 5, -4.5, 7, 10, 0.6, limestone, undefined, true);
+    box("wing-back", cx, 5, 6.5, 7, 10, 0.6, limestone, undefined, true);
+    box("wing-outer", side * 22, 5, 1, 0.6, 10, 11.6, limestone, undefined, true);
+    box("wing-floor", cx, 0.06, 1, 6.8, 0.12, 10.8, parquetMat);
+    box("wing-slab", cx, 5.05, 1, 6.8, 0.28, 10.8, interiorWall);
+    box("wing-ceiling", cx, 9.85, 1, 6.8, 0.3, 10.8, interiorWall);
+    // Room partition across the wing (door gap at the wing centre).
+    for (const floorY of [0, 5.2]) {
+      box("wing-partition-w", cx - 2.1, floorY + 2.4, 0.6, 2.6, 4.8, 0.35, interiorWall, undefined, true);
+      box("wing-partition-e", cx + 2.1, floorY + 2.4, 0.6, 2.6, 4.8, 0.35, interiorWall, undefined, true);
+      box("wing-partition-lintel", cx, floorY + 4.05, 0.6, 1.7, 1.5, 0.35, interiorWall);
+    }
+    // Windows both floors, front and outer side; floor band and cornice.
+    for (const wy of [2.6, 7.4]) {
+      makeWindow(cx - 1.8, wy, -4.85);
+      makeWindow(cx + 1.8, wy, -4.85);
+    }
+    box("wing-band", cx, 5.05, -4.88, 7.3, 0.42, 0.25, lightStone);
+    box("wing-cornice", cx, 9.95, -4.88, 7.3, 0.5, 0.3, lightStone);
+    box("wing-band-side", side * 22.35, 5.05, 1, 0.25, 0.42, 11.6, lightStone);
+    // Chimney and dormers: a house that is lived in, in winter too.
+    box("chimney", cx + side * 1.6, 11.6, 3.5, 1.1, 2.4, 1.1, limestone);
+    box("chimney-cap", cx + side * 1.6, 12.9, 3.5, 1.4, 0.25, 1.4, roofMat);
+    for (const dx of [-1.8, 1.8]) {
+      box("dormer", cx + dx, 10.9, -3.6, 1.2, 1.5, 1.0, limestone);
+      cone("dormer-roof", cx + dx, 11.95, -3.6, 1.5, 0.8, roofMat);
+      box("dormer-window", cx + dx, 10.9, -4.15, 0.7, 1.0, 0.08, windowGlow);
+    }
+  }
+  // Main block floor band: the two storeys read from the avenue.
+  box("main-band", 0, 5.05, -6.88, 30.4, 0.42, 0.25, lightStone);
+  box("main-cornice", 0, 9.95, -6.88, 30.4, 0.5, 0.3, lightStone);
   const mainRoof = box("main-roof", 0, 10.7, 0, 31.5, 1.5, 14.5, roofMat);
   box("central-roof", 0, 12.35, -7.1, 13, 0.7, 3.2, darkRoof);
-  box("west-roof", -18.5, 8.7, 1, 8, 1.2, 12, roofMat);
-  box("east-roof", 18.5, 8.7, 1, 8, 1.2, 12, roofMat);
+  box("west-roof", -18.5, 10.7, 1, 8, 1.5, 12, roofMat);
+  box("east-roof", 18.5, 10.7, 1, 8, 1.5, 12, roofMat);
   shadows.addShadowCaster(mainRoof);
   for (let x = -12; x <= 12; x += 4) sphere("roof-finial", x, 11.7, -6, 0.42, gold);
 
@@ -1307,7 +1350,7 @@ function makeInterior(): void {
   }
   circles.push({ x: -7.2, z: -5.55, r: 1.0 });
   const demo = new TransformNode("demo-board", scene);
-  demo.position.set(2.6, 3.4, -6.02);
+  demo.position.set(-5.2, 3.4, -6.02);
   box("demo-frame", 0, 0, 0, 2.5, 2.5, 0.12, wood, demo);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
     box("demo-square", -1.05 + i * 0.3, -1.05 + j * 0.3, 0.08, 0.29, 0.29, 0.03,
@@ -1320,7 +1363,7 @@ function makeInterior(): void {
   // Jeweler's bench in the diamond room: balance scale, loupe, cushions.
   const bench = new TransformNode("jeweler-bench", scene);
   const diamondMat = material("bench-diamond", new Color3(0.82, 0.93, 1), new Color3(0.35, 0.48, 0.62));
-  bench.position.set(11.8, 0, 4.6);
+  bench.position.set(17.0, 0, 1.7);
   bench.rotation.y = -0.6;
   box("bench-top", 0, 0.95, 0, 2.2, 0.12, 1.0, wood, bench);
   for (const dx of [-0.95, 0.95]) box("bench-leg", dx, 0.45, 0, 0.14, 0.9, 0.85, wood, bench);
@@ -1338,29 +1381,29 @@ function makeInterior(): void {
     box("gem-cushion", 0.15 + cushion * 0.42, 1.06, -0.28, 0.36, 0.1, 0.36, velvet, bench);
     sphere("cushion-gem", 0.15 + cushion * 0.42, 1.2, -0.28, 0.13, diamondMat, bench).scaling.y = 1.4;
   }
-  circles.push({ x: 11.8, z: 4.6, r: 1.0 });
+  circles.push({ x: 17.0, z: 1.7, r: 1.0 });
   // Hanging copper pans, bread oven and the Marquis's own bowl.
   const copperMat = material("copper-pan", new Color3(0.72, 0.38, 0.20));
-  cylinder("pan-rail", -13.6, 3.6, 0.2, 0.06, 4.4, gold, undefined, 10).rotation.x = Math.PI / 2;
+  cylinder("pan-rail", -20.9, 3.6, 3.0, 0.06, 4.4, gold, undefined, 10).rotation.x = Math.PI / 2;
   for (let pan = 0; pan < 5; pan++) {
-    const pz = -1.5 + pan * 0.85;
-    cylinder("pan-hook", -13.6, 3.42, pz, 0.03, 0.36, gold, undefined, 6);
-    cylinder("copper-pan", -13.6, 2.95, pz, 0.62 - (pan % 2) * 0.12, 0.09, copperMat, undefined, 20)
+    const pz = 1.3 + pan * 0.85;
+    cylinder("pan-hook", -20.9, 3.42, pz, 0.03, 0.36, gold, undefined, 6);
+    cylinder("copper-pan", -20.9, 2.95, pz, 0.62 - (pan % 2) * 0.12, 0.09, copperMat, undefined, 20)
       .rotation.z = Math.PI / 2;
-    box("pan-handle", -13.6, 3.32, pz, 0.05, 0.3, 0.09, ebonyMat());
+    box("pan-handle", -20.9, 3.32, pz, 0.05, 0.3, 0.09, ebonyMat());
   }
-  box("bread-oven", -13.7, 1.1, -3.4, 1.7, 2.2, 2.0, limestone, undefined, true);
-  const ovenMouth = cylinder("oven-mouth", -12.8, 1.15, -3.4, 1.05, 0.18,
+  box("bread-oven", -20.6, 1.1, 5.3, 1.7, 2.2, 2.0, limestone, undefined, true);
+  const ovenMouth = cylinder("oven-mouth", -19.7, 1.15, 5.3, 1.05, 0.18,
     material("oven-dark", new Color3(0.08, 0.05, 0.04), new Color3(0.35, 0.12, 0.02)), undefined, 20);
   ovenMouth.rotation.z = Math.PI / 2;
-  torus("oven-arch", -12.78, 1.15, -3.4, 1.12, 0.09, gold).rotation.y = Math.PI / 2;
+  torus("oven-arch", -19.68, 1.15, 5.3, 1.12, 0.09, gold).rotation.y = Math.PI / 2;
   for (let loaf = 0; loaf < 3; loaf++) {
-    sphere("bread-loaf", -12.55, 0.32, -4.15 + loaf * 0.72, 0.52,
+    sphere("bread-loaf", -19.45, 0.32, 4.55 + loaf * 0.72, 0.52,
       material("bread", new Color3(0.78, 0.55, 0.30))).scaling.set(1.25, 0.62, 0.8);
   }
-  cylinder("marquis-bowl", -10.9, 0.14, 3.1, 0.72, 0.26, porcelain, undefined, 20);
-  torus("bowl-rim", -10.9, 0.28, 3.1, 0.72, 0.045, gold).rotation.x = Math.PI / 2;
-  cylinder("bowl-milk", -10.9, 0.26, 3.1, 0.6, 0.04,
+  cylinder("marquis-bowl", -17.2, 0.14, 4.9, 0.72, 0.26, porcelain, undefined, 20);
+  torus("bowl-rim", -17.2, 0.28, 4.9, 0.72, 0.045, gold).rotation.x = Math.PI / 2;
+  cylinder("bowl-milk", -17.2, 0.26, 4.9, 0.6, 0.04,
     material("milk", new Color3(0.97, 0.95, 0.90)), undefined, 20);
   // Writing desk: letters, quill, wax seal — and a telescope.
   const desk = new TransformNode("writing-desk", scene);
@@ -1533,8 +1576,28 @@ function makeInterior(): void {
     cylinder("basket-log", 13.75 + (log % 2) * 0.5, 0.72, -5.8 + Math.floor(log / 2) * 0.4,
       0.24, 0.95, wood, undefined, 10).rotation.x = Math.PI / 2;
   }
-  makeKitchen();
-  makeDiamondRoom();
+  // Kitchen and diamond room now live in the wings: build, then shift
+  // every mesh/collider/light the builders created into place.
+  const shiftBuilt = (build: () => void, dx: number, dz: number): void => {
+    const meshMark = scene.meshes.length;
+    const colliderMark = colliders.length;
+    const circleMark = circles.length;
+    const lightMark = scene.lights.length;
+    build();
+    for (const mesh of scene.meshes.slice(meshMark)) {
+      if (!mesh.parent) { mesh.position.x += dx; mesh.position.z += dz; }
+    }
+    for (const c of colliders.slice(colliderMark)) {
+      c.minX += dx; c.maxX += dx; c.minZ += dz; c.maxZ += dz;
+    }
+    for (const c of circles.slice(circleMark)) { c.x += dx; c.z += dz; }
+    for (const light of scene.lights.slice(lightMark)) {
+      const point = light as PointLight;
+      if (point.position) { point.position.x += dx; point.position.z += dz; }
+    }
+  };
+  shiftBuilt(makeKitchen, -6.5, 0.6);
+  shiftBuilt(makeDiamondRoom, 6.5, 0);
   // Library ladder leaning on the shelves, a globe, velvet curtains.
   const ladder = new TransformNode("library-ladder", scene);
   ladder.position.set(4.6, 0, -5.15);
@@ -1605,6 +1668,131 @@ function makeInterior(): void {
     flameMeshes.push(cone("chandelier-flame", cx, 0.66, cz, 0.1, 0.28, flameMat, chandelier));
     sphere("crystal-drop", Math.cos(a + 0.31) * 1.3, -0.32, Math.sin(a + 0.31) * 1.3, 0.13, glass, chandelier);
   }
+  makeHouseRooms();
+}
+
+function makeHouseRooms(): void {
+  // Separate rooms per canon + supplement (estate/HOUSE_PROGRAM.md).
+  // Main ground floor partitions with doors on the corridor axis z=-1:
+  // music | chess | grand salon (double height) | library | Christmas.
+  for (const px of [-9.5, -4, 4, 10]) {
+    box("room-partition-f", px, 2.5, -4.05, 0.35, 5, 4.3, interiorWall, undefined, true);
+    box("room-partition-b", px, 2.5, 3.05, 0.35, 5, 6.3, interiorWall, undefined, true);
+    box("room-door-lintel", px, 4.15, -1, 0.35, 1.7, 1.8, interiorWall);
+    box("room-door-frame", px, 3.38, -1, 0.5, 0.24, 2.05, gold);
+    const leaf = box("room-door-leaf", px + 0.55, 1.65, -0.05, 0.09, 3.3, 1.55, wood);
+    leaf.rotation.y = 0.5;
+    sphere("room-door-knob", px + 0.62, 1.6, 0.55, 0.11, gold);
+    box("room-plaque", px - 0.24, 2.9, -2.6, 0.06, 0.5, 1.1, gold);
+    // Upper partition continues above side rooms (grand salon stays open).
+    if (px !== -4 && px !== 4) box("room-partition-upper", px, 7.5, 0, 0.35, 5, 12.4, interiorWall);
+  }
+  // First-floor slabs over side rooms; grand salon double-height.
+  box("slab-west", -9.5, 5.05, 0, 11, 0.28, 12.4, interiorWall);
+  box("slab-east", 9.5, 5.05, 0, 11, 0.28, 12.4, interiorWall);
+  // Library gallery balcony with balustrade overlooking the grand salon axis.
+  box("gallery-balcony", 7, 5.18, 5.35, 6, 0.24, 1.7, wood);
+  for (let b = 0; b < 13; b++) cylinder("gallery-baluster", 4.3 + b * 0.45, 5.75, 4.62, 0.09, 0.9, gold, undefined, 8);
+  box("gallery-rail", 7, 6.24, 4.62, 6, 0.12, 0.14, wood);
+  // Staircases in the north wing rooms (dining west, gallery east).
+  for (const side of [-1, 1]) {
+    const sx = side * 20.9;
+    for (let step = 0; step < 12; step++) {
+      box("stair-step", sx, 0.22 + step * 0.42, -3.9 + step * 0.36, 1.7, 0.18, 0.42, woodLight);
+    }
+    const rail = cylinder("stair-rail", sx - side * 0.8, 3.1, -1.9, 0.07, 6.4, gold, undefined, 8);
+    rail.rotation.x = Math.PI / 2 - 0.86;
+    for (let post = 0; post < 5; post++) {
+      cylinder("stair-post", sx - side * 0.8, 0.9 + post * 1.05, -3.7 + post * 0.9, 0.06, 1.1, gold, undefined, 8);
+    }
+    addCollider(sx, -1.9, 1.9, 4.6);
+  }
+  // Dining room (west wing north): table for six, sideboard with porcelain.
+  const dining = new TransformNode("dining-room", scene);
+  dining.position.set(-18.5, 0, -2.2);
+  box("dining-table", 0, 0.95, 0, 3.6, 0.14, 1.7, wood, dining);
+  box("dining-cloth", 0, 1.05, 0, 3.3, 0.06, 1.45, porcelain, dining);
+  for (const dx of [-1.55, 1.55]) box("dining-leg", dx, 0.45, 0, 0.18, 0.9, 1.4, wood, dining);
+  for (let seat = 0; seat < 6; seat++) {
+    const sx = -1.25 + (seat % 3) * 1.25, sz = seat < 3 ? -1.25 : 1.25;
+    box("dining-chair-seat", sx, 0.58, sz, 0.62, 0.1, 0.62, velvet, dining);
+    box("dining-chair-back", sx, 1.1, sz + (sz < 0 ? -0.3 : 0.3), 0.62, 1.05, 0.1, velvet, dining);
+    cylinder("dining-plate", sx, 1.12, sz * 0.55, 0.42, 0.04, porcelain, dining, 18);
+    cylinder("dining-glass", sx + 0.32, 1.22, sz * 0.55, 0.11, 0.22, glass, dining, 10);
+  }
+  for (const dx of [-0.7, 0, 0.7]) {
+    cylinder("candlestick", dx, 1.28, 0, 0.09, 0.42, gold, dining, 10);
+    flameMeshes.push(cone("dining-flame", dx, 1.62, 0, 0.09, 0.24, flameMat, dining));
+  }
+  sphere("dining-fruit", 0, 1.22, 0.45, 0.5, material("fruit-bowl-mat", new Color3(0.75, 0.35, 0.2)), dining).scaling.y = 0.55;
+  circles.push({ x: -18.5, z: -2.2, r: 1.9 });
+  box("sideboard", -21.3, 0.85, -2.2, 0.8, 1.7, 3.4, wood, undefined, true);
+  for (let plate = 0; plate < 4; plate++) {
+    cylinder("sideboard-plate", -21.25, 1.95, -3.4 + plate * 0.8, 0.55, 0.05, porcelain, undefined, 18)
+      .rotation.z = Math.PI / 2 - 0.25;
+  }
+  // Gallery (east wing north): portraits, house arms, pedestals.
+  for (let p = 0; p < 3; p++) {
+    const pz = -3.6 + p * 1.9;
+    const portrait = plane("gallery-portrait", 21.62, 2.9, pz, 1.35, 1.9,
+      paintingMat(`gallery-portrait-${p}`, ["#4a3220", "#24304a", "#3a2438"][p], "#171008", p === 1));
+    portrait.rotation.y = -Math.PI / 2;
+    box("gallery-frame", 21.7, 2.9, pz, 0.1, 2.1, 1.55, gold);
+    cylinder("gallery-pedestal", 20.6, 0.6, pz, 0.55, 1.2, marble, undefined, 14);
+    sphere("gallery-bust", 20.6, 1.55, pz, 0.52, marble).scaling.y = 1.25;
+    cone("gallery-bust-ear", 20.48, 1.92, pz - 0.14, 0.16, 0.3, marble);
+    cone("gallery-bust-ear", 20.48, 1.92, pz + 0.14, 0.16, 0.3, marble);
+    circles.push({ x: 20.6, z: pz, r: 0.5 });
+  }
+  const galleryArms = plane("gallery-arms", 18.5, 3.2, -4.12, 1.9, 1.9, armsMat);
+  galleryArms.rotation.y = 0;
+  // Bedroom (west wing upper south): canopy bed, velvet, silence.
+  const bed = new TransformNode("canopy-bed", scene);
+  bed.position.set(-19.2, 5.2, 3.6);
+  box("bed-base", 0, 0.45, 0, 2.2, 0.7, 3.4, wood, bed);
+  box("bed-mattress", 0, 0.95, 0, 2.05, 0.35, 3.25, porcelain, bed);
+  box("bed-blanket", 0, 1.08, 0.55, 2.1, 0.22, 2.1, velvet, bed);
+  box("bed-pillow", 0, 1.22, -1.25, 1.5, 0.28, 0.7, porcelain, bed);
+  for (const dx of [-1.05, 1.05]) for (const dz of [-1.65, 1.65]) {
+    cylinder("bed-post", dx, 1.7, dz, 0.11, 3.4, wood, bed, 10);
+    sphere("bed-finial", dx, 3.5, dz, 0.17, gold, bed);
+  }
+  box("bed-canopy", 0, 3.35, 0, 2.35, 0.14, 3.55, velvet, bed);
+  box("bed-headboard", 0, 1.7, -1.72, 2.2, 2.2, 0.14, velvet, bed);
+  box("nightstand", -17.4, 5.75, 1.9, 0.8, 1.1, 0.8, wood);
+  cylinder("nightstand-candle", -17.4, 6.5, 1.9, 0.09, 0.4, candleMat);
+  flameMeshes.push(cone("bedroom-flame", -17.4, 6.85, 1.9, 0.09, 0.26, flameMat));
+  // Wardrobe (west wing upper north): kamzols in the dossier palette.
+  box("wardrobe", -21.2, 7.1, -2.2, 0.9, 3.8, 4.6, wood);
+  const palette = [0xe8dcc0, 0xc9a227, 0x1d2f6e, 0x6e1423, 0x141416, 0x0f5c46];
+  palette.forEach((hex, i) => {
+    const kamzolMat = material(`wardrobe-kamzol-${i}`, Color3.FromHexString("#" + hex.toString(16).padStart(6, "0")));
+    cone("wardrobe-kamzol", -20.65, 7.0, -4.0 + i * 0.72, 0.55, 1.9, kamzolMat).rotation.x = Math.PI;
+    sphere("wardrobe-button", -20.45, 7.3, -4.0 + i * 0.72, 0.07, gold);
+  });
+  // Cabinet (east wing upper south): capital works here.
+  const cabinetDesk = new TransformNode("cabinet-desk", scene);
+  cabinetDesk.position.set(18.6, 5.2, 3.4);
+  cabinetDesk.rotation.y = Math.PI;
+  box("cabinet-desk-top", 0, 0.92, 0, 2.6, 0.12, 1.2, wood, cabinetDesk);
+  for (const dx of [-1.1, 1.1]) box("cabinet-desk-pedestal", dx, 0.45, 0, 0.5, 0.9, 1.05, wood, cabinetDesk);
+  for (let paper = 0; paper < 4; paper++) {
+    box("ledger-paper", -0.6 + paper * 0.38, 1.0 + paper * 0.02, 0.1, 0.55, 0.03, 0.75, porcelain, cabinetDesk)
+      .rotation.y = paper * 0.18 - 0.25;
+  }
+  for (let coin = 0; coin < 7; coin++) {
+    cylinder("gold-coin", 0.75 + (coin % 3) * 0.22, 1.02 + Math.floor(coin / 3) * 0.05,
+      -0.25 + (coin % 2) * 0.25, 0.18, 0.04, gold, cabinetDesk, 14);
+  }
+  box("strongbox", 20.9, 5.75, 5.3, 1.2, 1.1, 0.9, ebonyMat());
+  torus("strongbox-ring", 20.28, 5.85, 5.3, 0.34, 0.05, gold).rotation.y = Math.PI / 2;
+  // Guest room (east wing upper north): guests sleep not in the salon.
+  box("guest-bed", 19.6, 5.75, -2.6, 1.8, 0.9, 3.0, wood);
+  box("guest-mattress", 19.6, 6.35, -2.6, 1.65, 0.3, 2.85, porcelain);
+  box("guest-blanket", 19.6, 6.48, -2.0, 1.7, 0.2, 1.7, velvetGreen);
+  box("guest-pillow", 19.6, 6.6, -3.7, 1.2, 0.26, 0.6, porcelain);
+  box("guest-trunk", 17.2, 5.6, -3.8, 1.3, 0.8, 0.75, wood);
+  box("guest-trunk-band", 17.2, 5.62, -3.8, 1.34, 0.84, 0.14, gold);
 }
 
 // ---------------------------------------------------------------- the Marquis
@@ -2253,12 +2441,12 @@ const hotspots: Hotspot[] = [
     text: "Цитруси під склом: літо, яке погодилося жити за розкладом дому.",
   },
   {
-    id: "kitchen", x: -11.6, z: 2.8, radius: 2.6,
+    id: "kitchen", x: -18.1, z: 3.4, radius: 2.6,
     prompt: "E — кухня", title: "Кухня",
     text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.",
   },
   {
-    id: "diamond", x: 12.2, z: 4.2, radius: 2.6,
+    id: "diamond", x: 18.7, z: 4.2, radius: 2.6,
     prompt: "E — діамантова кімната", title: "Діамантова кімната",
     text: "Діамант не блищить для інших; він просто не тьмяніє.",
   },
@@ -2323,13 +2511,14 @@ function jumpToScene(i: number): void {
     sceneIndex = i;
     const scene = DAY_SCENES[sceneIndex];
     const [x, z] = scene.path[scene.path.length - 1];
-    marquis.position.set(x, 0, z);
+    currentFloorY = scene.floorY ?? 0;
+    marquis.position.set(x, currentFloorY, z);
     heading = scene.face;
     pathIndex = scene.path.length;
     dwellLeft = scene.dwell;
     sceneAnnounced = false;
     displaySceneIndex = i;
-    camera.target.set(x, 1.35, z);
+    camera.target.set(x, currentFloorY + 1.35, z);
     camera.radius = scene.radius * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
@@ -2402,6 +2591,16 @@ function observerMove(dt: number): Vector3 {
     }
     return Vector3.Zero();
   }
+  if ((scene.floorY ?? 0) !== currentFloorY && pathIndex === 0) {
+    const fade = document.getElementById("fade");
+    if (fade) fade.classList.add("on");
+    const [ex, ez] = scene.path[scene.path.length - 1];
+    currentFloorY = scene.floorY ?? 0;
+    marquis.position.set(ex, currentFloorY, ez);
+    window.setTimeout(() => fade?.classList.remove("on"), 420);
+    pathIndex = scene.path.length;
+    return Vector3.Zero();
+  }
   const [tx, tz] = scene.path[pathIndex];
   const dx = tx - marquis.position.x;
   const dz = tz - marquis.position.z;
@@ -2420,7 +2619,7 @@ function observerMove(dt: number): Vector3 {
     if (noProgressTime > 2.5) {
       const fade = document.getElementById("fade");
       if (fade) fade.classList.add("on");
-      marquis.position.set(tx, 0, tz);
+      marquis.position.set(tx, currentFloorY, tz);
       window.setTimeout(() => fade?.classList.remove("on"), 350);
       pathIndex += 1;
       bestTargetDist = Infinity;
@@ -2595,7 +2794,7 @@ function updatePlayer(dt: number): void {
     if (hopHeight <= 0) { hopHeight = 0; hopVelocity = 0; }
   }
   const bob = Math.abs(Math.sin(walkPhase)) * 0.055 * movingAmount;
-  marquis.position.y = bob + hopHeight;
+  marquis.position.y = currentFloorY + bob + hopHeight;
 
   // Limb swing, tail sway, breathing: one precise gesture, no fuss.
   const swing = Math.sin(walkPhase) * 0.55 * movingAmount;
@@ -2634,7 +2833,7 @@ function updatePlayer(dt: number): void {
     marquis.rotation.y = heading;
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
-  const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
+  const desired = new Vector3(marquis.position.x, currentFloorY + eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
