@@ -1427,7 +1427,7 @@ function makeInterior(): void {
       material("carriage-door", new Color3(0.13, 0.20, 0.50)), carriage);
     sphere("carriage-crest", 0.85, 1.6, side * 1.02, 0.3, gold, carriage).scaling.z = 0.3;
     for (const wx of [-1.25, 1.25]) {
-      const wheel = torus("carriage-wheel", wx, wx < 0 ? 0.62 : 0.85, side * 1.05,
+      torus("carriage-wheel", wx, wx < 0 ? 0.62 : 0.85, side * 1.05,
         wx < 0 ? 1.15 : 1.6, 0.09, wood, carriage);
       for (let spoke = 0; spoke < 4; spoke++) {
         const sp = box("wheel-spoke", wx, wx < 0 ? 0.62 : 0.85, side * 1.05,
@@ -1436,7 +1436,7 @@ function makeInterior(): void {
       }
     }
     cylinder("carriage-lamp", 1.85, 1.9, side * 0.85, 0.24, 0.42, gold, carriage, 10);
-    sphere("lamp-glow", 1.85, 1.9, side * 0.85, 0.17, lampGlass, carriage);
+    sphere("lamp-glow", 1.85, 1.9, side * 0.85, 0.17, material("lamp-glow", new Color3(1, 0.85, 0.5), new Color3(0.7, 0.45, 0.15)), carriage);
   }
   box("driver-bench", 2.15, 1.75, 0, 0.7, 0.18, 1.7, velvet, carriage);
   cylinder("carriage-shaft", 3.1, 1.05, 0, 0.09, 2.4, wood, carriage, 8).rotation.z = Math.PI / 2 - 0.18;
