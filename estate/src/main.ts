@@ -37,7 +37,7 @@ const DAY_SCENES: DayScene[] = [
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 12, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, start: 720, face: 0, radius: 6.5, hotspot: "armillary" },
-  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 7, hotspot: "chess" },
+  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 8.8, hotspot: "chess" },
   { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, start: 900, face: -0.8, radius: 8, hotspot: "piano" },
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 7 },
   { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
@@ -889,6 +889,18 @@ function makePiano(x: number, z: number): void {
     cylinder("piano-leg", dx, 0.45, dz, 0.18, 0.9, marble, piano);
   }
   cylinder("piano-candle", -0.8, 1.55, -1.2, 0.1, 0.5, candleMat, piano);
+  flameMeshes.push(cone("piano-candle-flame", -0.8, 1.95, -1.2, 0.09, 0.26, flameMat, piano));
+  for (let k = 0; k < 21; k++) {
+    box("piano-black-key", -1.0 + k * 0.1, 1.10, -2.02, 0.045, 0.05, 0.30, ebonyMat(), piano);
+  }
+  const sheetMusic = box("sheet-music", 0, 1.62, -1.55, 0.85, 0.62, 0.03, porcelain, piano);
+  sheetMusic.rotation.x = -0.35;
+  box("music-stand", 0, 1.32, -1.62, 0.95, 0.05, 0.06, gold, piano);
+  for (const dx of [-0.18, 0, 0.18]) {
+    box("piano-pedal", dx, 0.16, -1.55, 0.09, 0.05, 0.30, gold, piano);
+  }
+  box("piano-bench", 0, 0.62, -2.75, 1.5, 0.16, 0.5, velvet, piano);
+  for (const dx of [-0.62, 0.62]) cylinder("bench-leg", dx, 0.28, -2.75, 0.09, 0.56, wood, piano);
   circles.push({ x, z, r: 2.2 });
 }
 
