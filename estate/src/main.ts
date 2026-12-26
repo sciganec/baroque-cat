@@ -384,6 +384,12 @@ function makeWindow(x: number, y: number, z: number): void {
   box("window-mullion-v", x, y, z - 0.20, 0.09, 1.85, 0.08, gold);
   box("window-mullion-h", x, y, z - 0.20, 1.08, 0.09, 0.08, gold);
   box("window-sill", x, y - 1.22, z - 0.12, 1.85, 0.18, 0.45, lightStone);
+  for (const side of [-1, 1]) {
+    box("window-shutter", x + side * 1.12, y, z - 0.10, 0.62, 2.3, 0.07, velvetGreen);
+    for (let slat = 0; slat < 5; slat++) {
+      box("shutter-slat", x + side * 1.12, y - 0.85 + slat * 0.42, z - 0.15, 0.52, 0.06, 0.03, gold);
+    }
+  }
 }
 
 function makeTree(x: number, z: number, scale = 1, autumn = false): void {
@@ -835,7 +841,7 @@ function makeInterior(): void {
 
 // ---------------------------------------------------------------- the Marquis
 const marquis = new TransformNode("marquis", scene);
-const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode } = {};
+const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode; eyes?: Mesh[]; ears?: Mesh[]; tailSegs?: Mesh[] } = {};
 
 function makeMarquis(): void {
   // Bipedal baroque aristocrat, ~1.45 m. Faces +Z.
@@ -877,10 +883,11 @@ function makeMarquis(): void {
   blaze.scaling.set(0.55, 1.5, 0.5);
   cone("marquis-nose", 0, 0.02, 0.42, 0.11, 0.09, pink, head).rotation.x = Math.PI / 2;
   for (const side of [-1, 1]) {
-    sphere("marquis-eye", side * 0.15, 0.16, 0.27, 0.145, goldenEye, head);
+    (marquisParts.eyes ??= []).push(sphere("marquis-eye", side * 0.15, 0.16, 0.27, 0.145, goldenEye, head));
     const pupil = sphere("marquis-pupil", side * 0.15, 0.16, 0.335, 0.055, blackFur, head);
     pupil.scaling.set(0.45, 1.25, 0.4);
     const ear = cone("marquis-ear", side * 0.20, 0.48, -0.02, 0.26, 0.42, blackFur, head);
+    (marquisParts.ears ??= []).push(ear);
     ear.rotation.z = -side * 0.18;
     const inner = cone("marquis-ear-inner", side * 0.20, 0.46, 0.045, 0.15, 0.30, pink, head);
     inner.rotation.z = -side * 0.18;
@@ -941,6 +948,7 @@ function makeMarquis(): void {
     const seg = sphere("tail-segment", 0, 0.10 + i * 0.13, -0.10 - i * 0.085,
       0.20 - i * 0.013, i >= 6 ? whiteFur : blackFur, tail);
     seg.scaling.y = 1.25;
+    (marquisParts.tailSegs ??= []).push(seg);
   }
   // --- Refinement pass: face, lace, epaulettes, waistcoat ---
   for (const side of [-1, 1]) {
@@ -1771,6 +1779,18 @@ function updatePlayer(dt: number): void {
     marquisParts.head.rotation.y = Math.sin(t * 0.45) * 0.10 * (1 - movingAmount);
     marquisParts.head.position.y = 1.62 + Math.sin(t * 1.9) * 0.012;
   }
+  // Living face: a slow blink every few seconds, an ear that listens,
+  // a tail that thinks in waves. Wu-wei, but alive.
+  const blinkPhase = t % 4.7;
+  const blink = blinkPhase < 0.16 ? Math.sin(blinkPhase / 0.16 * Math.PI) : 0;
+  for (const eye of marquisParts.eyes ?? []) eye.scaling.y = 1 - blink * 0.88;
+  (marquisParts.ears ?? []).forEach((ear, i) => {
+    const twitch = Math.max(0, Math.sin(t * 0.9 + i * 2.4)) ** 24;
+    ear.rotation.z = (i === 0 ? 0.18 : -0.18) + twitch * (i === 0 ? 0.22 : -0.22);
+  });
+  (marquisParts.tailSegs ?? []).forEach((seg, i) => {
+    seg.position.x = Math.sin(t * 2.1 - i * 0.75) * 0.045 * i;
+  });
 
   if (observerMode && movingAmount < 0.05) {
     const face = DAY_SCENES[sceneIndex].face;
