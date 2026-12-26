@@ -42,7 +42,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
   { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
   { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, face: -1.9, radius: 5.4 },
-  { cam: -2.05, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [10.2, 2.6]], dwell: 7, face: 0.8, radius: 6.6 },
+  { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, face: 0.8, radius: 7.6 },
   { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
@@ -897,9 +897,9 @@ function makeDiamondRoom(): void {
   const diamondMat = material("grand-diamond", new Color3(0.82, 0.93, 1), new Color3(0.35, 0.48, 0.62));
   cylinder("diamond-pedestal", 12.2, 0.65, 4.2, 1.05, 1.3, marble, undefined, 24);
   cylinder("pedestal-cap", 12.2, 1.36, 4.2, 1.25, 0.14, gold, undefined, 24);
-  grandDiamond = cone("grand-diamond", 12.2, 2.05, 4.2, 0.95, 1.15, diamondMat);
+  grandDiamond = cone("grand-diamond", 12.2, 2.25, 4.2, 1.15, 1.45, diamondMat);
   grandDiamond.rotation.x = Math.PI;
-  sphere("diamond-crown", 12.2, 2.68, 4.2, 0.62, diamondMat).scaling.y = 0.55;
+  sphere("diamond-crown", 12.2, 3.02, 4.2, 0.75, diamondMat).scaling.y = 0.55;
   circles.push({ x: 12.2, z: 4.2, r: 0.95 });
   for (const dz of [2.6, 5.4]) {
     box("vitrine-base", 13.9, 0.55, dz, 1.1, 1.1, 1.5, wood, undefined, true);
