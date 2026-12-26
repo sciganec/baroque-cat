@@ -2692,7 +2692,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * portraitRadiusFactor();
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.45 : 1) * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -3166,7 +3166,7 @@ showToast("Maison de Kotsky",
 // the facade stays solid limestone.
 const wallMaterials: StandardMaterial[] = [];
 {
-  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-)/;
+  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door)/;
   const clones = new Map<StandardMaterial, StandardMaterial>();
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
