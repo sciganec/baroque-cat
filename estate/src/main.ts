@@ -114,7 +114,7 @@ const scene = new Scene(engine);
 scene.clearColor = new Color4(0.62, 0.74, 0.88, 1);
 scene.ambientColor = new Color3(0.32, 0.32, 0.32);
 scene.fogMode = Scene.FOGMODE_EXP2;
-scene.fogDensity = 0.0036;
+scene.fogDensity = 0.0026;
 scene.fogColor = new Color3(0.62, 0.74, 0.88);
 
 // ---------------------------------------------------------------- materials
@@ -1131,6 +1131,9 @@ camera.upperRadiusLimit = 95;
 camera.wheelPrecision = 30;
 camera.panningSensibility = 0;
 camera.minZ = 0.1;
+camera.lowerBetaLimit = 0.32;
+camera.upperBetaLimit = 1.42;
+camera.checkCollisions = false;
 camera.maxZ = 420;
 camera.attachControl(canvas, true);
 
@@ -1837,6 +1840,19 @@ engine.runRenderLoop(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.12);
   const t = performance.now() / 1000;
   updatePlayer(dt);
+  // Camera safeguards: never inside geometry, never under ground, never lost.
+  if (!Number.isFinite(marquis.position.x) || !Number.isFinite(marquis.position.z)) {
+    const p = DAY_SCENES[sceneIndex].path;
+    marquis.position.set(p[p.length - 1][0], 0, p[p.length - 1][1]);
+  }
+  if (cameraMode !== "overview") {
+    let guard = 0;
+    while (blockedAt(camera.position.x, camera.position.z) && camera.radius > 3.2 && guard < 8) {
+      camera.radius *= 0.82;
+      guard += 1;
+    }
+    if (camera.position.y < 1.1) camera.beta = Math.min(camera.beta, 1.38);
+  }
   updateEnvironment(dt, t);
   scene.render();
 });
