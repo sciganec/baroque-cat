@@ -1453,7 +1453,6 @@ document.getElementById("btnOverview")?.addEventListener("click", toggleOverview
 document.getElementById("btnInteract")?.addEventListener("click", () => interact());
 document.getElementById("btnObserve")?.addEventListener("click", () => setObserver(!observerMode));
 document.getElementById("btnScene")?.addEventListener("click", nextScene);
-syncObserveButton();
 
 // Touch joystick.
 const joyBase = document.getElementById("joystick");
@@ -1660,6 +1659,7 @@ function observerMove(dt: number): Vector3 {
 }
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
+syncObserveButton();
 
 // ---------------------------------------------------------------- movement
 let walkPhase = 0;
