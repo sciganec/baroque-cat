@@ -7,7 +7,8 @@
     "dev": "vite --host 127.0.0.1",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview --host 127.0.0.1",
-    "typecheck": "tsc -b"
+    "typecheck": "tsc -b",
+    "build:pages": "tsc -b && vite build --mode pages"
   },
   "dependencies": {
     "@babylonjs/core": "9.40.0",
