@@ -1441,6 +1441,50 @@ function makeInterior(): void {
   box("driver-bench", 2.15, 1.75, 0, 0.7, 0.18, 1.7, velvet, carriage);
   cylinder("carriage-shaft", 3.1, 1.05, 0, 0.09, 2.4, wood, carriage, 8).rotation.z = Math.PI / 2 - 0.18;
   circles.push({ x: -30, z: -18, r: 2.4 });
+  // Winter garden: canary cage, orchids, tea table among citrus.
+  const cage = new TransformNode("canary-cage", scene);
+  cage.position.set(27.5, 0, -16.5);
+  cylinder("cage-stand", 0, 0.8, 0, 0.09, 1.6, gold, cage, 10);
+  cylinder("cage-base", 0, 1.65, 0, 1.15, 0.12, gold, cage, 24);
+  for (let bar = 0; bar < 14; bar++) {
+    const a = bar / 14 * Math.PI * 2;
+    cylinder("cage-bar", Math.cos(a) * 0.52, 2.25, Math.sin(a) * 0.52, 0.028, 1.15, gold, cage, 6);
+  }
+  torus("cage-ring", 0, 2.82, 0, 1.05, 0.04, gold, cage).rotation.x = Math.PI / 2;
+  cone("cage-dome", 0, 3.12, 0, 1.0, 0.55, gold, cage);
+  sphere("cage-finial", 0, 3.5, 0, 0.16, gold, cage);
+  cylinder("cage-perch", 0, 2.15, 0, 0.045, 0.9, wood, cage, 8).rotation.z = Math.PI / 2;
+  const canary = sphere("canary", 0.12, 2.32, 0, 0.3,
+    material("canary", new Color3(0.98, 0.82, 0.25), new Color3(0.25, 0.18, 0.03)), cage);
+  canary.scaling.set(1.15, 0.95, 0.85);
+  sphere("canary-head", 0.32, 2.5, 0, 0.2, canary.material as never, cage);
+  cone("canary-beak", 0.48, 2.48, 0, 0.09, 0.16,
+    material("beak", new Color3(0.85, 0.45, 0.15)), cage).rotation.z = -Math.PI / 2;
+  box("canary-tail", -0.18, 2.22, 0, 0.34, 0.05, 0.14,
+    material("canary-tail", new Color3(0.90, 0.70, 0.20)), cage).rotation.z = 0.5;
+  circles.push({ x: 27.5, z: -16.5, r: 0.7 });
+  for (const [ox, oz] of [[30.5, -17.5], [35.5, -17.5], [38.5, -16]] as const) {
+    cylinder("orchid-pot", ox, 0.55, oz, 0.62, 1.1, marble, undefined, 14);
+    cylinder("orchid-stem", ox, 1.5, oz, 0.045, 1.0, hedgeMat, undefined, 6);
+    for (let bloom = 0; bloom < 5; bloom++) {
+      sphere("orchid-bloom", ox + Math.sin(bloom * 1.7) * 0.22, 1.75 + bloom * 0.17,
+        oz + Math.cos(bloom * 1.7) * 0.22, 0.24,
+        material("orchid", new Color3(0.92, 0.55, 0.78)), undefined).scaling.y = 0.55;
+    }
+    sphere("orchid-leaves", ox, 1.18, oz, 0.55, hedgeMat).scaling.y = 0.5;
+  }
+  const teaTable = new TransformNode("garden-tea-table", scene);
+  teaTable.position.set(33, 0, -15.5);
+  cylinder("tea-table-top", 0, 0.92, 0, 1.5, 0.09, marble, teaTable, 24);
+  cylinder("tea-table-leg", 0, 0.45, 0, 0.14, 0.9, gold, teaTable, 12);
+  sphere("garden-teapot", -0.3, 1.14, 0.1, 0.42, porcelain, teaTable).scaling.y = 0.8;
+  cylinder("garden-cup", 0.35, 1.03, -0.2, 0.24, 0.14, porcelain, teaTable, 16);
+  for (const side of [-1, 1]) {
+    box("garden-chair-seat", side * 1.25, 0.55, 0, 0.65, 0.1, 0.65, velvet, teaTable);
+    box("garden-chair-back", side * 1.55, 1.05, 0, 0.1, 1.0, 0.65, velvet, teaTable);
+    for (const dz of [-0.25, 0.25]) cylinder("garden-chair-leg", side * 1.25, 0.27, dz, 0.06, 0.55, gold, teaTable, 8);
+  }
+  circles.push({ x: 33, z: -15.5, r: 1.5 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
