@@ -45,16 +45,20 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, start: 1170, face: 0.8, radius: 7.6 },
   { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, start: 1230, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 17 },
-  { cam: 3.05, title: "Нічний відпочинок", text: "Маєток спить. Маркіз — теж, у оксамиті, біля вогню, що догоряє. Завтра знову буде ранок, і він знову нікуди не поспішатиме.", path: [[6, -1.7], [9.8, 0.6]], dwell: 9, face: 1.57, radius: 6, evening: true, start: 1350 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
 let sceneAnnounced = false;
 let displaySceneIndex = 0;
 let lastCameraTouch = -100;
-let clockMoving = false;
-let visitIndex = -1;
-let visitUntil = 0;
+let pathIndex = 0;
+let dwellLeft = DAY_SCENES[0].dwell;
+let stuckTime = 0;
+let lastObserverPos = { x: 0, z: -24 };
+let sidestepTime = 0;
+let sidestepSign = 1;
+let bestTargetDist = Infinity;
+let noProgressTime = 0;
 
 
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
@@ -283,14 +287,6 @@ const rugMat = canvasTexture("rug", 256, (ctx, s) => {
     ctx.rotate(Math.PI / 4);
     ctx.fillRect(-4, -4, 8, 8);
     ctx.restore();
-  }
-});
-
-const chessMat = canvasTexture("chessboard", 256, (ctx, s) => {
-  const cell = s / 8;
-  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    ctx.fillStyle = (i + j) % 2 ? "#2b1c12" : "#e8dcc4";
-    ctx.fillRect(i * cell, j * cell, cell, cell);
   }
 });
 
@@ -754,32 +750,87 @@ function makeArmillary(x: number, z: number): void {
 }
 
 function makeChessTable(x: number, z: number): void {
-  box("chess-table", x, 0.95, z, 2.5, 0.14, 2.5, wood, undefined, true);
-  for (const dx of [-1.05, 1.05]) for (const dz of [-1.05, 1.05]) {
-    cylinder("chess-leg", x + dx, 0.45, z + dz, 0.16, 0.9, wood);
+  // A proper cabinet chess set: inlaid board, turned pieces, mid-game.
+  box("chess-table", x, 0.92, z, 2.7, 0.16, 2.7, wood, undefined, true);
+  box("chess-table-inlay", x, 1.005, z, 2.78, 0.03, 2.78, gold);
+  for (const dx of [-1.15, 1.15]) for (const dz of [-1.15, 1.15]) {
+    cylinder("chess-leg", x + dx, 0.44, z + dz, 0.18, 0.88, wood);
+    sphere("chess-leg-ball", x + dx, 0.10, z + dz, 0.22, gold);
   }
-  const board = box("chessboard", x, 1.06, z, 2.0, 0.08, 2.0, chessMat);
-  board.rotation.y = Math.PI / 4;
-  const piece = (px: number, pz: number, mat: StandardMaterial, tall = 0.42): void => {
-    cylinder("chess-piece", x + px, 1.10 + tall / 2, z + pz, 0.20, tall, mat);
-    sphere("chess-piece-top", x + px, 1.14 + tall, z + pz, 0.20, mat);
+  const ivory = material("chess-ivory-in", new Color3(0.94, 0.90, 0.80));
+  const ebony = material("chess-ebony-in", new Color3(0.10, 0.09, 0.11));
+  const sq = 0.24;
+  const origin = -3.5 * sq;
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    box("chess-square", x + origin + i * sq, 1.04, z + origin + j * sq,
+      sq * 0.98, 0.05, sq * 0.98, (i + j) % 2 ? ivory : ebony);
+  }
+  box("chess-frame", x, 1.02, z, 2.12, 0.04, 2.12, woodLight);
+  const piece = (kind: string, file: number, rank: number, mat: StandardMaterial): TransformNode => {
+    const root = new TransformNode(`in-${kind}`, scene);
+    root.position.set(x + origin + file * sq, 1.065, z + origin + rank * sq);
+    cylinder("p-base", 0, 0.025, 0, 0.17, 0.05, mat, root, 18);
+    cylinder("p-plinth", 0, 0.07, 0, 0.13, 0.04, gold, root, 18);
+    const heights: Record<string, number> = { pawn: 0.16, rook: 0.22, bishop: 0.28, knight: 0.26, queen: 0.34, king: 0.38 };
+    const h = heights[kind];
+    cylinder("p-stem", 0, 0.09 + h / 2, 0, 0.085, h, mat, root, 14);
+    torus("p-collar", 0, 0.10 + h * 0.72, 0, 0.10, 0.018, gold, root).rotation.x = Math.PI / 2;
+    const top = 0.12 + h;
+    if (kind === "pawn") sphere("p-head", 0, top + 0.05, 0, 0.11, mat, root);
+    else if (kind === "rook") {
+      cylinder("p-top", 0, top + 0.045, 0, 0.14, 0.09, mat, root, 14);
+      for (let c = 0; c < 4; c++) {
+        const a = c / 4 * Math.PI * 2 + Math.PI / 4;
+        box("p-crenel", Math.cos(a) * 0.05, top + 0.115, Math.sin(a) * 0.05, 0.045, 0.05, 0.045, mat, root);
+      }
+    } else if (kind === "bishop") {
+      cone("p-mitre", 0, top + 0.09, 0, 0.12, 0.20, mat, root).rotation.z = 0.14;
+      sphere("p-ball", 0.015, top + 0.21, 0, 0.04, gold, root);
+    } else if (kind === "queen") {
+      cone("p-crown", 0, top + 0.07, 0, 0.14, 0.15, mat, root);
+      for (let c = 0; c < 6; c++) {
+        const a = c / 6 * Math.PI * 2;
+        sphere("p-point", Math.cos(a) * 0.055, top + 0.155, Math.sin(a) * 0.055, 0.026, gold, root);
+      }
+      sphere("p-orb", 0, top + 0.18, 0, 0.045, gold, root);
+    } else if (kind === "king") {
+      cylinder("p-crown", 0, top + 0.05, 0, 0.13, 0.10, mat, root, 14);
+      box("p-cross-v", 0, top + 0.17, 0, 0.025, 0.13, 0.025, gold, root);
+      box("p-cross-h", 0, top + 0.185, 0, 0.08, 0.024, 0.025, gold, root);
+    }
+    return root;
   };
-  piece(-0.62, -0.62, porcelain); piece(-0.21, -0.62, porcelain); piece(0.21, -0.62, porcelain);
-  piece(-0.62, 0.62, marble); piece(0.21, 0.62, marble); piece(0.62, 0.62, marble, 0.58);
-  // The knight: base, neck, muzzle, ears — recognisable at a glance.
+  // Mid-game, ivory to move — the knight decides it.
+  const setup: Array<[string, number, number, StandardMaterial]> = [
+    ["king", 4, 0, ivory], ["queen", 3, 1, ivory], ["rook", 0, 0, ivory], ["rook", 7, 1, ivory],
+    ["bishop", 2, 2, ivory], ["pawn", 1, 2, ivory], ["pawn", 4, 3, ivory], ["pawn", 6, 2, ivory],
+    ["king", 4, 7, ebony], ["queen", 3, 6, ebony], ["rook", 0, 7, ebony], ["rook", 7, 6, ebony],
+    ["bishop", 5, 5, ebony], ["pawn", 2, 5, ebony], ["pawn", 4, 4, ebony], ["pawn", 6, 5, ebony],
+  ];
+  for (const [kind, f, r, mat] of setup) piece(kind, f, r, mat);
+  // The knight: the one piece that moves, ivory, on f3.
   knightPiece = new TransformNode("chess-knight", scene);
-  knightHome = new Vector3(x - 0.21, 1.10, z + 0.21);
+  knightHome = new Vector3(x + origin + 5 * sq, 1.065, z + origin + 2 * sq);
   knightPiece.position.copyFrom(knightHome);
-  knightPiece.rotation.y = -Math.PI / 4;
-  cylinder("knight-base", 0, 0.09, 0, 0.34, 0.18, marble, knightPiece);
-  const neck = box("knight-neck", 0, 0.42, 0.05, 0.26, 0.55, 0.34, marble, knightPiece);
-  neck.rotation.x = 0.35;
-  const muzzle = box("knight-muzzle", 0, 0.68, -0.18, 0.24, 0.26, 0.52, marble, knightPiece);
-  muzzle.rotation.x = -0.25;
-  cone("knight-ear", -0.09, 0.88, 0.10, 0.12, 0.28, marble, knightPiece);
-  cone("knight-ear", 0.09, 0.88, 0.10, 0.12, 0.28, marble, knightPiece);
-  sphere("knight-eye", -0.13, 0.72, -0.10, 0.055, goldenEye, knightPiece);
-  sphere("knight-eye", 0.13, 0.72, -0.10, 0.055, goldenEye, knightPiece);
+  knightPiece.rotation.y = Math.PI;
+  cylinder("knight-base", 0, 0.025, 0, 0.17, 0.05, ivory, knightPiece, 18);
+  cylinder("knight-plinth", 0, 0.07, 0, 0.13, 0.04, gold, knightPiece, 18);
+  const neck = box("knight-neck", 0, 0.24, 0.01, 0.10, 0.30, 0.14, ivory, knightPiece);
+  neck.rotation.x = 0.32;
+  const muzzle = box("knight-muzzle", 0, 0.40, -0.09, 0.09, 0.10, 0.24, ivory, knightPiece);
+  muzzle.rotation.x = -0.30;
+  cone("knight-ear", -0.035, 0.50, 0.04, 0.045, 0.12, ivory, knightPiece);
+  cone("knight-ear", 0.035, 0.50, 0.04, 0.045, 0.12, ivory, knightPiece);
+  sphere("knight-eye", -0.05, 0.42, -0.05, 0.02, goldenEye, knightPiece);
+  sphere("knight-eye", 0.05, 0.42, -0.05, 0.02, goldenEye, knightPiece);
+  for (let mane = 0; mane < 3; mane++) {
+    cone("knight-mane", 0, 0.44 - mane * 0.11, 0.09, 0.06, 0.12, gold, knightPiece).rotation.x = -0.5;
+  }
+  // Captured pieces resting beside the board, and a scoresheet.
+  piece("pawn", -1, 3, ebony).position.x = x - 1.18;
+  piece("bishop", 8, 4, ivory).position.x = x + 1.18;
+  const sheet = box("scoresheet", x + 1.05, 1.03, z - 0.85, 0.42, 0.015, 0.58, porcelain);
+  sheet.rotation.y = 0.3;
 }
 
 function makeClepsydraAndTea(x: number, z: number): void {
@@ -1648,34 +1699,33 @@ function syncDayline(): void {
   });
 }
 function jumpToScene(i: number): void {
-  // Travelling the estate: we visit a place. The Marquis is wherever
-  // the real clock has him; if that is here, we rejoin him, if not,
-  // the room waits for its hour. After 25s the broadcast returns to him.
   const fade = document.getElementById("fade");
   if (fade) fade.classList.add("on");
   window.setTimeout(() => {
-    const scene = DAY_SCENES[i];
+    sceneIndex = i;
+    const scene = DAY_SCENES[sceneIndex];
     const [x, z] = scene.path[scene.path.length - 1];
-    visitIndex = i;
-    visitUntil = performance.now() / 1000 + 25;
+    marquis.position.set(x, 0, z);
+    heading = scene.face;
+    pathIndex = scene.path.length;
+    dwellLeft = scene.dwell;
+    sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, 1.35, z);
     camera.radius = scene.radius * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
-    const hh = String(Math.floor(scene.start / 60)).padStart(2, "0");
-    const mm = String(scene.start % 60).padStart(2, "0");
-    if (i === sceneIndex) {
-      showToast(scene.title, scene.text);
-    } else {
-      showToast(scene.title,
-        `Тут Маркіз буває о ${hh}:${mm}. Зараз він — ${DAY_SCENES[sceneIndex].title.toLowerCase()}. Ефір повернеться до нього за мить.`);
-    }
+    syncDayline();
     if (fade) fade.classList.remove("on");
   }, 420);
 }
 function nextScene(): void {
-  jumpToScene(((visitIndex >= 0 ? visitIndex : sceneIndex) + 1) % DAY_SCENES.length);
+  sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
+  pathIndex = 0;
+  dwellLeft = DAY_SCENES[sceneIndex].dwell;
+  sceneAnnounced = false;
+  if (!observerMode) setObserver(true);
+  syncDayline();
 }
 function arriveScene(scene: DayScene): void {
   if (sceneAnnounced) return;
@@ -1686,11 +1736,10 @@ function arriveScene(scene: DayScene): void {
     hotspots.find((h) => h.id === scene.hotspot)?.action?.();
     if (scene.hotspot === "clepsydra") hotspots.find((h) => h.id === "tea")?.action?.();
   }
-  const hour = new Date().getHours() + new Date().getMinutes() / 60;
-  const shouldEvening = hour >= 18.5 || hour < 6.5;
-  if (shouldEvening !== evening) {
-    evening = shouldEvening;
+  if (scene.evening !== undefined && scene.evening !== evening) {
+    evening = scene.evening;
     dayTarget = evening ? 0 : 1;
+    persist();
   }
 }
 // Navigation probe: is a point inside any collider (with body margin)?
@@ -1705,62 +1754,79 @@ function blockedAt(x: number, z: number, margin = 0.48): boolean {
   }
   return Math.abs(x) > 44.2 || Math.abs(z) > 44.2;
 }
-// The estate runs on the real clock. Scene, position and steps are a
-// deterministic function of the time of day: open the page at 11:40 and
-// you see exactly what the Marquis is doing at 11:40. Each scene window
-// opens with a walk from the previous place (real minutes at a dignified
-// pace), then he dwells there until his next hour.
-function clockSceneIndex(minutes: number): number {
-  let idx = DAY_SCENES.length - 1;
-  for (let i = 0; i < DAY_SCENES.length; i++) {
-    if (minutes >= DAY_SCENES[i].start) idx = i;
+// Steering: fan out around furniture instead of pushing into it.
+function steer(dir: Vector3): Vector3 {
+  const px = marquis.position.x, pz = marquis.position.z;
+  const probe = 1.25;
+  if (!blockedAt(px + dir.x * probe, pz + dir.z * probe)) return dir;
+  for (const deg of [28, -28, 55, -55, 85, -85, 120, -120, 160, -160]) {
+    const a = deg * Math.PI / 180;
+    const cos = Math.cos(a), sin = Math.sin(a);
+    const rx = dir.x * cos - dir.z * sin;
+    const rz = dir.x * sin + dir.z * cos;
+    if (!blockedAt(px + rx * probe, pz + rz * probe)) return new Vector3(rx, 0, rz);
   }
-  return idx;
+  return dir;
 }
-function observerMove(_dt: number): Vector3 {
-  const now = new Date();
-  const minutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
-  const idx = clockSceneIndex(minutes);
-  if (idx !== sceneIndex) {
-    sceneIndex = idx;
-    sceneAnnounced = false;
-    if (visitIndex < 0) displaySceneIndex = idx;
-    syncDayline();
+// Dynamic broadcast: the Marquis walks his day scene by scene, live.
+function observerMove(dt: number): Vector3 {
+  const scene = DAY_SCENES[sceneIndex];
+  if (pathIndex >= scene.path.length) {
+    arriveScene(scene);
+    dwellLeft -= dt;
+    if (dwellLeft <= 0) {
+      sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
+      pathIndex = 0;
+      dwellLeft = DAY_SCENES[sceneIndex].dwell;
+      sceneAnnounced = false;
+      syncDayline();
+    }
+    return Vector3.Zero();
   }
-  const scene = DAY_SCENES[idx];
-  const prev = DAY_SCENES[(idx + DAY_SCENES.length - 1) % DAY_SCENES.length];
-  const elapsed = (minutes - scene.start + 1440) % 1440;
-  const pts: Array<[number, number]> = [prev.path[prev.path.length - 1], ...scene.path];
-  let total = 0;
-  const segs: number[] = [];
-  for (let i = 1; i < pts.length; i++) {
-    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-    segs.push(d);
-    total += d;
+  const [tx, tz] = scene.path[pathIndex];
+  const dx = tx - marquis.position.x;
+  const dz = tz - marquis.position.z;
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.9) {
+    pathIndex += 1;
+    bestTargetDist = Infinity;
+    noProgressTime = 0;
+    return Vector3.Zero();
   }
-  // Walk at ~0.55 units per real second of estate time, compressed into
-  // the opening minutes of the window so the hour itself is dwelling.
-  const walkMin = Math.max(1.2, Math.min(6, total / 33));
-  clockMoving = elapsed < walkMin && total > 0.5;
-  if (clockMoving) {
-    let dist = total * (elapsed / walkMin);
-    for (let i = 1; i < pts.length; i++) {
-      if (dist <= segs[i - 1] || i === pts.length - 1) {
-        const f = segs[i - 1] > 0 ? Math.min(1, dist / segs[i - 1]) : 1;
-        marquis.position.x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f;
-        marquis.position.z = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
-        heading = Math.atan2(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
-        break;
-      }
-      dist -= segs[i - 1];
+  if (dist < bestTargetDist - 0.05) {
+    bestTargetDist = dist;
+    noProgressTime = 0;
+  } else {
+    noProgressTime += dt;
+    if (noProgressTime > 2.5) {
+      const fade = document.getElementById("fade");
+      if (fade) fade.classList.add("on");
+      marquis.position.set(tx, 0, tz);
+      window.setTimeout(() => fade?.classList.remove("on"), 350);
+      pathIndex += 1;
+      bestTargetDist = Infinity;
+      noProgressTime = 0;
+      return Vector3.Zero();
+    }
+  }
+  const movedDist = Math.hypot(marquis.position.x - lastObserverPos.x, marquis.position.z - lastObserverPos.z);
+  lastObserverPos = { x: marquis.position.x, z: marquis.position.z };
+  if (sidestepTime > 0) {
+    sidestepTime -= dt;
+    const base = new Vector3(dx, 0, dz).normalize();
+    return steer(new Vector3(-base.z * sidestepSign, 0, base.x * sidestepSign));
+  }
+  if (movedDist < dt * 0.5) {
+    stuckTime += dt;
+    if (stuckTime > 1.1) {
+      stuckTime = 0;
+      sidestepTime = 0.85;
+      sidestepSign = -sidestepSign;
     }
   } else {
-    const [x, z] = scene.path[scene.path.length - 1];
-    marquis.position.x = x;
-    marquis.position.z = z;
-    arriveScene(scene);
+    stuckTime = 0;
   }
-  return Vector3.Zero();
+  return steer(new Vector3(dx, 0, dz).normalize());
 }
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
@@ -1886,10 +1952,6 @@ function updatePlayer(dt: number): void {
   const speed = observerMode ? 3.4 : fast ? 7.2 : 4.1;
   if (observerMode) {
     move.copyFrom(observerMove(dt));
-    if (clockMoving) {
-      movingAmount = Math.min(1, movingAmount + dt * 6);
-      walkPhase += dt * 8;
-    }
   }
   if (move.lengthSquared() > 0) {
     move.normalize();
@@ -1953,17 +2015,12 @@ function updatePlayer(dt: number): void {
     marquis.rotation.y = heading;
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
-  const visiting = visitIndex >= 0 && performance.now() / 1000 < visitUntil;
-  if (visitIndex >= 0 && !visiting) { visitIndex = -1; displaySceneIndex = sceneIndex; }
-  const visitPt = visiting ? DAY_SCENES[visitIndex].path[DAY_SCENES[visitIndex].path.length - 1] : null;
-  const desired = visitPt
-    ? new Vector3(visitPt[0], eyeHeight, visitPt[1])
-    : new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
+  const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
     // so the camera never leaves the room through a wall.
-    const camBase = DAY_SCENES[visiting ? visitIndex : sceneIndex].cam;
+    const camBase = DAY_SCENES[sceneIndex].cam;
     if (camBase !== undefined) {
       const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.38;
       let diff = wantAlpha - camera.alpha;
@@ -1980,7 +2037,7 @@ function updatePlayer(dt: number): void {
       while (diff < -Math.PI) diff += Math.PI * 2;
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
-    const frameScene = DAY_SCENES[visiting ? visitIndex : sceneIndex];
+    const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
