@@ -1,258 +1,378 @@
+import "./styles.css";
 import {
   ArcRotateCamera,
   Color3,
   Color4,
+  DefaultRenderingPipeline,
   DirectionalLight,
+  DynamicTexture,
   Engine,
   HemisphericLight,
   Mesh,
   MeshBuilder,
+  ParticleSystem,
+  PhysicsAggregate,
+  PhysicsShapeType,
+  PointLight,
   Scene,
+  ShadowGenerator,
   StandardMaterial,
-  Vector3
+  Texture,
+  TransformNode,
+  Vector3,
 } from "@babylonjs/core";
-
 import HavokPhysics from "@babylonjs/havok";
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
 
+/**
+ * Marquis Estate — Sprint 02: a first inhabited slice of Maison de Kotsky.
+ *
+ * The palace exterior from Sprint 01 is kept, but the world is now entered
+ * through its doors: a salon-library with the canonical objects (armillary
+ * sphere, chess knight, clepsydra, Earl Grey with the spoon already in the
+ * cup), a procedural Marquis as the player character, interactions,
+ * a day/evening cycle and local save of the visitor's place in the world.
+ * The Marquis is an honest procedural placeholder until a canonical
+ * glTF model replaces him — same silhouette rules: tuxedo markings,
+ * white blaze and chest, golden eyes, burgundy kamzol with gold trim.
+ */
+
 const canvas = document.getElementById("renderCanvas") as HTMLCanvasElement | null;
-const status = document.getElementById("engineStatus");
+const statusEl = document.getElementById("engineStatus");
 const errorPanel = document.getElementById("errorPanel");
+const promptEl = document.getElementById("prompt");
+const toastEl = document.getElementById("toast");
+const toastTitle = document.getElementById("toastTitle");
+const toastText = document.getElementById("toastText");
 
-if (!canvas) {
-  throw new Error("Canvas #renderCanvas not found.");
-}
-
+if (!canvas) throw new Error("Canvas #renderCanvas not found.");
 canvas.style.display = "block";
 canvas.style.width = "100%";
 canvas.style.height = "100%";
 canvas.style.touchAction = "none";
 
-const engine = new Engine(
-  canvas,
-  true,
-  {
-    preserveDrawingBuffer: false,
-    stencil: true,
-    antialias: true,
-    powerPreference: "high-performance"
-  },
-  true
-);
-
-engine.setHardwareScalingLevel(1.25);
+const engine = new Engine(canvas, true, {
+  preserveDrawingBuffer: false,
+  stencil: true,
+  antialias: true,
+  powerPreference: "high-performance",
+}, true);
+engine.setHardwareScalingLevel(Math.min(window.devicePixelRatio || 1, 1.5));
 
 const scene = new Scene(engine);
-scene.clearColor = new Color4(0.72, 0.79, 0.86, 1);
-scene.ambientColor = new Color3(0.35, 0.35, 0.35);
+scene.clearColor = new Color4(0.62, 0.74, 0.88, 1);
+scene.ambientColor = new Color3(0.32, 0.32, 0.32);
+scene.fogMode = Scene.FOGMODE_EXP2;
+scene.fogDensity = 0.0045;
+scene.fogColor = new Color3(0.62, 0.74, 0.88);
 
-const camera = new ArcRotateCamera(
-  "estateCamera",
-  -Math.PI / 2,
-  1.12,
-  48,
-  new Vector3(0, 5, 0),
-  scene
-);
-
-camera.lowerRadiusLimit = 12;
-camera.upperRadiusLimit = 100;
-camera.wheelPrecision = 35;
-camera.panningSensibility = 65;
-camera.minZ = 0.1;
-camera.maxZ = 500;
-camera.attachControl(canvas, true);
-
-const hemi = new HemisphericLight(
-  "skyLight",
-  new Vector3(0, 1, 0),
-  scene
-);
-hemi.intensity = 0.9;
-hemi.groundColor = new Color3(0.36, 0.31, 0.27);
-
-const sun = new DirectionalLight(
-  "sun",
-  new Vector3(-0.5, -1, 0.35),
-  scene
-);
-sun.position = new Vector3(35, 55, -25);
-sun.intensity = 1.25;
-
-function material(name: string, color: Color3): StandardMaterial {
+// ---------------------------------------------------------------- materials
+function material(name: string, color: Color3, emissive?: Color3): StandardMaterial {
   const m = new StandardMaterial(name, scene);
   m.diffuseColor = color;
-  m.specularColor = new Color3(0.12, 0.12, 0.12);
+  m.specularColor = new Color3(0.14, 0.14, 0.14);
+  if (emissive) m.emissiveColor = emissive;
   return m;
 }
 
 const limestone = material("warm-limestone", new Color3(0.78, 0.69, 0.54));
 const lightStone = material("light-stone", new Color3(0.91, 0.84, 0.70));
+const interiorWall = material("salon-wall", new Color3(0.83, 0.74, 0.60));
+const wainscot = material("wainscot", new Color3(0.30, 0.19, 0.11));
 const roofMat = material("slate-roof", new Color3(0.19, 0.23, 0.27));
 const darkRoof = material("dark-roof", new Color3(0.12, 0.15, 0.18));
-const gold = material("aged-brass", new Color3(0.62, 0.43, 0.16));
+const gold = material("aged-brass", new Color3(0.72, 0.52, 0.20), new Color3(0.10, 0.07, 0.02));
 const glass = material("blue-glass", new Color3(0.15, 0.29, 0.38));
+glass.alpha = 0.82;
+const windowGlow = material("window-glow", new Color3(0.20, 0.30, 0.38), new Color3(0.02, 0.03, 0.04));
 const lawn = material("estate-lawn", new Color3(0.19, 0.31, 0.16));
 const hedgeMat = material("boxwood", new Color3(0.10, 0.22, 0.12));
-const pathMat = material("gravel", new Color3(0.56, 0.49, 0.38));
-const waterMat = material("fountain-water", new Color3(0.20, 0.43, 0.52));
+const autumnLeaf = material("autumn-leaf", new Color3(0.55, 0.30, 0.10));
+const pathMat = material("gravel", new Color3(0.62, 0.55, 0.43));
+const waterMat = material("fountain-water", new Color3(0.20, 0.43, 0.52), new Color3(0.02, 0.05, 0.06));
 const wood = material("dark-oak", new Color3(0.24, 0.15, 0.09));
+const woodLight = material("oak-light", new Color3(0.45, 0.30, 0.17));
+const velvet = material("burgundy-velvet", new Color3(0.32, 0.08, 0.13));
+const velvetGreen = material("emerald-velvet", new Color3(0.07, 0.25, 0.18));
+const blackFur = material("tuxedo-black", new Color3(0.07, 0.07, 0.09));
+const whiteFur = material("tuxedo-white", new Color3(0.96, 0.94, 0.90));
+const pink = material("nose-pink", new Color3(0.85, 0.45, 0.48));
+const goldenEye = material("golden-eye", new Color3(0.95, 0.68, 0.12), new Color3(0.35, 0.20, 0.02));
+const kamzol = material("kamzol-burgundy", new Color3(0.30, 0.07, 0.14));
+const porcelain = material("porcelain", new Color3(0.95, 0.93, 0.88));
+const teaMat = material("earl-grey", new Color3(0.35, 0.18, 0.06));
+const flameMat = material("flame", new Color3(1.0, 0.55, 0.15), new Color3(0.9, 0.42, 0.08));
+const candleMat = material("candle-wax", new Color3(0.94, 0.89, 0.78));
+const lampGlow = material("lamp-glow", new Color3(0.95, 0.80, 0.45), new Color3(0.25, 0.18, 0.05));
+const cloudMat = material("cloud", new Color3(0.97, 0.97, 0.99));
+cloudMat.alpha = 0.88;
+const marble = material("dark-marble", new Color3(0.16, 0.15, 0.17));
+
+// ---------------------------------------------------------------- primitives
+interface Collider { minX: number; maxX: number; minZ: number; maxZ: number }
+interface CircleCollider { x: number; z: number; r: number }
+const colliders: Collider[] = [];
+const circles: CircleCollider[] = [];
+
+function addCollider(x: number, z: number, sx: number, sz: number): void {
+  colliders.push({ minX: x - sx / 2, maxX: x + sx / 2, minZ: z - sz / 2, maxZ: z + sz / 2 });
+}
 
 function box(
-  name: string,
-  x: number,
-  y: number,
-  z: number,
-  sx: number,
-  sy: number,
-  sz: number,
-  mat: StandardMaterial
+  name: string, x: number, y: number, z: number,
+  sx: number, sy: number, sz: number, mat: StandardMaterial,
+  parent?: TransformNode, collide = false,
 ): Mesh {
-  const mesh = MeshBuilder.CreateBox(name, {
-    width: sx,
-    height: sy,
-    depth: sz
-  }, scene);
-
+  const mesh = MeshBuilder.CreateBox(name, { width: sx, height: sy, depth: sz }, scene);
   mesh.position.set(x, y, z);
   mesh.material = mat;
+  if (parent) mesh.parent = parent;
+  if (collide && !parent) addCollider(x, z, sx, sz);
   return mesh;
 }
 
 function cylinder(
-  name: string,
-  x: number,
-  y: number,
-  z: number,
-  diameter: number,
-  height: number,
-  mat: StandardMaterial,
-  tessellation = 20
+  name: string, x: number, y: number, z: number,
+  diameter: number, height: number, mat: StandardMaterial,
+  parent?: TransformNode, tessellation = 20,
 ): Mesh {
-  const mesh = MeshBuilder.CreateCylinder(name, {
-    diameter,
-    height,
-    tessellation
-  }, scene);
-
+  const mesh = MeshBuilder.CreateCylinder(name, { diameter, height, tessellation }, scene);
   mesh.position.set(x, y, z);
   mesh.material = mat;
+  if (parent) mesh.parent = parent;
   return mesh;
 }
 
 function sphere(
-  name: string,
-  x: number,
-  y: number,
-  z: number,
-  diameter: number,
-  mat: StandardMaterial
+  name: string, x: number, y: number, z: number,
+  diameter: number, mat: StandardMaterial, parent?: TransformNode,
 ): Mesh {
-  const mesh = MeshBuilder.CreateSphere(name, {
-    diameter,
-    segments: 12
-  }, scene);
-
+  const mesh = MeshBuilder.CreateSphere(name, { diameter, segments: 16 }, scene);
   mesh.position.set(x, y, z);
   mesh.material = mat;
+  if (parent) mesh.parent = parent;
   return mesh;
 }
+
+function cone(
+  name: string, x: number, y: number, z: number,
+  diameter: number, height: number, mat: StandardMaterial, parent?: TransformNode,
+): Mesh {
+  const mesh = MeshBuilder.CreateCylinder(name, {
+    diameterTop: 0, diameterBottom: diameter, height, tessellation: 16,
+  }, scene);
+  mesh.position.set(x, y, z);
+  mesh.material = mat;
+  if (parent) mesh.parent = parent;
+  return mesh;
+}
+
+function torus(
+  name: string, x: number, y: number, z: number,
+  diameter: number, thickness: number, mat: StandardMaterial, parent?: TransformNode,
+): Mesh {
+  const mesh = MeshBuilder.CreateTorus(name, { diameter, thickness, tessellation: 48 }, scene);
+  mesh.position.set(x, y, z);
+  mesh.material = mat;
+  if (parent) mesh.parent = parent;
+  return mesh;
+}
+
+function plane(
+  name: string, x: number, y: number, z: number,
+  w: number, h: number, mat: StandardMaterial, parent?: TransformNode,
+): Mesh {
+  const mesh = MeshBuilder.CreatePlane(name, { width: w, height: h }, scene);
+  mesh.position.set(x, y, z);
+  mesh.material = mat;
+  if (parent) mesh.parent = parent;
+  return mesh;
+}
+
+function canvasTexture(
+  name: string, size: number,
+  draw: (ctx: CanvasRenderingContext2D, size: number) => void,
+): StandardMaterial {
+  const tex = new DynamicTexture(name, { width: size, height: size }, scene, true);
+  const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+  draw(ctx, size);
+  tex.update();
+  tex.wrapU = Texture.WRAP_ADDRESSMODE;
+  tex.wrapV = Texture.WRAP_ADDRESSMODE;
+  const m = new StandardMaterial(`${name}-mat`, scene);
+  m.diffuseTexture = tex;
+  m.specularColor = new Color3(0.08, 0.08, 0.08);
+  return m;
+}
+
+const parquetMat = canvasTexture("parquet", 256, (ctx, s) => {
+  ctx.fillStyle = "#6b4526"; ctx.fillRect(0, 0, s, s);
+  const cell = s / 4;
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    ctx.fillStyle = (i + j) % 2 ? "#7d5430" : "#5d3b20";
+    ctx.fillRect(i * cell + 2, j * cell + 2, cell - 4, cell - 4);
+    ctx.strokeStyle = "rgba(40,22,10,.55)";
+    for (let k = 1; k < 4; k++) {
+      ctx.beginPath();
+      if ((i + j) % 2) { ctx.moveTo(i * cell, j * cell + k * cell / 4); ctx.lineTo((i + 1) * cell, j * cell + k * cell / 4); }
+      else { ctx.moveTo(i * cell + k * cell / 4, j * cell); ctx.lineTo(i * cell + k * cell / 4, (j + 1) * cell); }
+      ctx.stroke();
+    }
+  }
+});
+parquetMat.diffuseTexture?.scale(6);
+
+const rugMat = canvasTexture("rug", 256, (ctx, s) => {
+  ctx.fillStyle = "#4a1020"; ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = "#c6a46b"; ctx.lineWidth = 6; ctx.strokeRect(14, 14, s - 28, s - 28);
+  ctx.lineWidth = 2; ctx.strokeRect(30, 30, s - 60, s - 60);
+  ctx.fillStyle = "#c6a46b";
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    ctx.save();
+    ctx.translate(48 + i * 23, 48 + j * 23);
+    ctx.rotate(Math.PI / 4);
+    ctx.fillRect(-4, -4, 8, 8);
+    ctx.restore();
+  }
+});
+
+const chessMat = canvasTexture("chessboard", 256, (ctx, s) => {
+  const cell = s / 8;
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    ctx.fillStyle = (i + j) % 2 ? "#2b1c12" : "#e8dcc4";
+    ctx.fillRect(i * cell, j * cell, cell, cell);
+  }
+});
+
+function paintingMat(name: string, sky: string, hill: string, moon: boolean): StandardMaterial {
+  return canvasTexture(name, 256, (ctx, s) => {
+    const grad = ctx.createLinearGradient(0, 0, 0, s);
+    grad.addColorStop(0, sky); grad.addColorStop(1, hill);
+    ctx.fillStyle = grad; ctx.fillRect(0, 0, s, s);
+    if (moon) {
+      ctx.fillStyle = "#f3e5c3";
+      ctx.beginPath(); ctx.arc(s * 0.72, s * 0.26, 26, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#fff8e6";
+      for (let i = 0; i < 40; i++) ctx.fillRect((i * 67) % s, (i * 41) % (s * 0.6), 2, 2);
+    }
+    ctx.fillStyle = hill;
+    ctx.beginPath();
+    ctx.moveTo(0, s * 0.78);
+    ctx.quadraticCurveTo(s * 0.35, s * 0.55, s * 0.62, s * 0.76);
+    ctx.quadraticCurveTo(s * 0.85, s * 0.9, s, s * 0.8);
+    ctx.lineTo(s, s); ctx.lineTo(0, s); ctx.fill();
+    // A small seated cat silhouette: the house signature.
+    ctx.fillStyle = "rgba(12,10,14,.92)";
+    const cx = s * 0.42, cy = s * 0.80;
+    ctx.beginPath(); ctx.ellipse(cx, cy, 20, 26, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy - 34, 15, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(cx - 13, cy - 44); ctx.lineTo(cx - 10, cy - 62); ctx.lineTo(cx - 2, cy - 48);
+    ctx.moveTo(cx + 13, cy - 44); ctx.lineTo(cx + 10, cy - 62); ctx.lineTo(cx + 2, cy - 48);
+    ctx.fill();
+    ctx.strokeStyle = "rgba(12,10,14,.92)"; ctx.lineWidth = 7; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(cx + 16, cy + 18);
+    ctx.quadraticCurveTo(cx + 44, cy + 16, cx + 42, cy - 12); ctx.stroke();
+  });
+}
+
+const armsMat = canvasTexture("coat-of-arms", 256, (ctx, s) => {
+  ctx.fillStyle = "#1d1a24"; ctx.fillRect(0, 0, s, s);
+  ctx.strokeStyle = "#c6a46b"; ctx.lineWidth = 8;
+  ctx.beginPath();
+  ctx.moveTo(s * 0.5, 18); ctx.lineTo(s - 34, 44); ctx.lineTo(s - 34, s * 0.55);
+  ctx.quadraticCurveTo(s - 34, s - 40, s * 0.5, s - 16);
+  ctx.quadraticCurveTo(34, s - 40, 34, s * 0.55);
+  ctx.lineTo(34, 44); ctx.closePath(); ctx.stroke();
+  ctx.fillStyle = "#c6a46b";
+  ctx.font = `${Math.round(s * 0.34)}px Georgia, serif`;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillText("⚜", s * 0.5, s * 0.40);
+  ctx.font = `${Math.round(s * 0.11)}px Georgia, serif`;
+  ctx.fillText("♞  ◆  ⏳", s * 0.5, s * 0.68);
+});
+
+// ---------------------------------------------------------------- lighting
+const hemi = new HemisphericLight("skyLight", new Vector3(0, 1, 0), scene);
+hemi.intensity = 0.95;
+hemi.groundColor = new Color3(0.36, 0.31, 0.27);
+
+const sun = new DirectionalLight("sun", new Vector3(-0.5, -1, 0.35), scene);
+sun.position = new Vector3(35, 55, -25);
+sun.intensity = 1.35;
+const shadows = new ShadowGenerator(1024, sun);
+shadows.useBlurExponentialShadowMap = true;
+shadows.blurKernel = 16;
+
+const salonLight = new PointLight("salonLight", new Vector3(0, 5.6, 0), scene);
+salonLight.diffuse = new Color3(1, 0.82, 0.58);
+salonLight.intensity = 0.55;
+salonLight.range = 26;
+
+const fireLight = new PointLight("fireLight", new Vector3(12.2, 1.4, 0), scene);
+fireLight.diffuse = new Color3(1, 0.55, 0.25);
+fireLight.intensity = 0.7;
+fireLight.range = 12;
+
+// ---------------------------------------------------------------- exterior
+const swayingCrowns: Mesh[] = [];
+const fountainWaters: Mesh[] = [];
+const lampMeshes: Mesh[] = [];
 
 function makeColumn(x: number, z: number, height = 5): void {
   cylinder("column-base", x, 0.25, z, 1.35, 0.5, lightStone);
   cylinder("column-shaft", x, height / 2 + 0.5, z, 0.82, height, lightStone);
   cylinder("column-capital", x, height + 0.65, z, 1.25, 0.45, gold);
+  circles.push({ x, z, r: 0.75 });
 }
 
 function makeWindow(x: number, y: number, z: number): void {
   box("window-frame", x, y, z, 1.55, 2.35, 0.22, lightStone);
-  box("window-glass", x, y, z - 0.13, 1.12, 1.88, 0.08, glass);
+  box("window-glass", x, y, z - 0.13, 1.12, 1.88, 0.08, windowGlow);
   box("window-mullion-v", x, y, z - 0.20, 0.09, 1.85, 0.08, gold);
   box("window-mullion-h", x, y, z - 0.20, 1.08, 0.09, 0.08, gold);
   box("window-sill", x, y - 1.22, z - 0.12, 1.85, 0.18, 0.45, lightStone);
 }
 
-function makeTree(x: number, z: number, scale = 1): void {
+function makeTree(x: number, z: number, scale = 1, autumn = false): void {
   cylinder("tree-trunk", x, 1.5 * scale, z, 0.55 * scale, 3 * scale, wood);
-  sphere("tree-crown", x, 4 * scale, z, 3.4 * scale, hedgeMat);
-  sphere("tree-crown-upper", x, 5.4 * scale, z, 2.5 * scale, lawn);
+  const crown = sphere("tree-crown", x, 4 * scale, z, 3.4 * scale, autumn ? autumnLeaf : hedgeMat);
+  const upper = sphere("tree-crown-upper", x, 5.4 * scale, z, 2.5 * scale, autumn ? gold : lawn);
+  shadows.addShadowCaster(crown);
+  swayingCrowns.push(crown, upper);
+  circles.push({ x, z, r: 0.55 * scale });
 }
 
 function makeHedge(x: number, z: number, sx: number, sz: number): void {
-  box("formal-hedge", x, 0.75, z, sx, 1.5, sz, hedgeMat);
+  box("formal-hedge", x, 0.75, z, sx, 1.5, sz, hedgeMat, undefined, true);
+}
+
+function makeLamp(x: number, z: number): void {
+  cylinder("lamp-post", x, 1.8, z, 0.16, 3.6, marble);
+  const globe = sphere("lamp-globe", x, 3.85, z, 0.62, lampGlow);
+  cone("lamp-cap", x, 4.35, z, 0.9, 0.5, gold);
+  lampMeshes.push(globe);
+  circles.push({ x, z, r: 0.35 });
 }
 
 function makeFountain(x: number, z: number): void {
-  cylinder("fountain-basin", x, 0.35, z, 7, 0.7, lightStone, 32);
-  cylinder("fountain-water", x, 0.73, z, 5.7, 0.08, waterMat, 32);
+  cylinder("fountain-basin", x, 0.35, z, 7, 0.7, lightStone, undefined, 32);
+  const water = cylinder("fountain-water", x, 0.73, z, 5.7, 0.08, waterMat, undefined, 32);
+  fountainWaters.push(water);
   cylinder("fountain-pedestal", x, 1.45, z, 1.15, 1.5, limestone);
-  cylinder("fountain-upper-bowl", x, 2.25, z, 2.8, 0.35, lightStone, 32);
+  cylinder("fountain-upper-bowl", x, 2.25, z, 2.8, 0.35, lightStone, undefined, 32);
   cylinder("fountain-finial", x, 2.8, z, 0.45, 0.9, gold);
   sphere("fountain-finial-top", x, 3.35, z, 0.5, gold);
-}
-
-function makePalace(): void {
-  // Main body
-  box("palace-main", 0, 5, 0, 30, 10, 13, limestone);
-
-  // Central avant-corps
-  box("central-projection", 0, 5.5, -7.2, 12, 11, 2.2, lightStone);
-  box("central-pediment", 0, 12, -7.2, 13, 1, 2.8, limestone);
-
-  // Wings
-  box("west-wing", -17, 4.1, 1, 7, 8.2, 11, limestone);
-  box("east-wing", 17, 4.1, 1, 7, 8.2, 11, limestone);
-
-  // Roofs
-  box("main-roof", 0, 10.7, 0, 31, 1.5, 14, roofMat);
-  box("central-roof", 0, 12, -7.1, 13, 1.1, 3.2, darkRoof);
-  box("west-roof", -17, 8.7, 1, 8, 1.2, 12, roofMat);
-  box("east-roof", 17, 8.7, 1, 8, 1.2, 12, roofMat);
-
-  // Central entrance
-  box("entrance-shadow", 0, 3, -8.45, 3.2, 6, 0.25, wood);
-  box("entrance-door", 0, 2.8, -8.62, 2.5, 5.3, 0.16, gold);
-
-  for (let x = -12; x <= 12; x += 4) {
-    makeWindow(x, 3.4, -6.65);
-    makeWindow(x, 7.4, -6.65);
-  }
-
-  for (const x of [-17, -12, -6, 0, 6, 12, 17]) {
-    makeColumn(x, -8.8, 5.2);
-  }
-
-  // Entrance staircase
-  for (let i = 0; i < 7; i++) {
-    box(
-      "palace-stair",
-      0,
-      0.25 + i * 0.28,
-      -10 - i * 0.85,
-      12 + i * 0.8,
-      0.5,
-      1.1,
-      lightStone
-    );
-  }
-
-  // Balustrade
-  box("balustrade-west", -7, 2.2, -11, 0.5, 1.4, 8, lightStone);
-  box("balustrade-east", 7, 2.2, -11, 0.5, 1.4, 8, lightStone);
+  circles.push({ x, z, r: 3.7 });
 }
 
 function makeGrounds(): void {
-  box("estate-ground", 0, -0.45, 0, 100, 0.8, 100, lawn);
+  box("estate-ground", 0, -0.45, 0, 104, 0.8, 104, lawn);
+  box("main-gravel-avenue", 0, 0.02, -27, 11, 0.08, 34, pathMat);
+  box("front-courtyard", 0, 0.02, -16, 50, 0.08, 13, pathMat);
+  box("garden-axis", 0, 0.03, 24, 8, 0.08, 42, pathMat);
+  box("garden-cross-axis", 0, 0.03, 23, 50, 0.08, 5, pathMat);
 
-  // Central approach
-  box("main-gravel-avenue", 0, 0.02, -25, 12, 0.08, 32, pathMat);
-  box("front-courtyard", 0, 0.02, -17, 48, 0.08, 15, pathMat);
-
-  // Formal garden axes
-  box("garden-axis", 0, 0.03, 22, 8, 0.08, 42, pathMat);
-  box("garden-cross-axis", 0, 0.03, 23, 48, 0.08, 5, pathMat);
-
-  // Symmetrical parterres
   for (const side of [-1, 1]) {
     for (const z of [12, 23, 34]) {
       makeHedge(side * 15, z, 12, 0.65);
@@ -261,154 +381,1447 @@ function makeGrounds(): void {
       makeHedge(side * 20.5, z + 2.5, 0.65, 5);
     }
   }
-
   makeFountain(-15, 22);
   makeFountain(15, 22);
 
-  // Trees along the outer garden
-  for (const x of [-36, -28, 28, 36]) {
-    for (const z of [-28, -10, 10, 30, 42]) {
-      makeTree(x, z, 1.1);
-    }
+  // Chess parterre behind the palace: a lawn board the Marquis can survey.
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    if ((i + j) % 2) box("lawn-chess", -7 + i * 2, 0.045, 34 + j * 2, 1.96, 0.05, 1.96, lightStone);
   }
 
-  // Garden statues
+  let treeIndex = 0;
+  for (const x of [-38, -30, 30, 38]) {
+    for (const z of [-30, -12, 10, 30, 43]) {
+      makeTree(x, z, 1.05 + (treeIndex % 3) * 0.12, treeIndex % 4 === 1);
+      treeIndex++;
+    }
+  }
   for (const x of [-24, -8, 8, 24]) {
     cylinder("statue-plinth", x, 0.8, 5, 1.5, 1.6, lightStone);
     sphere("garden-statue", x, 2.1, 5, 1.1, gold);
+    circles.push({ x, z: 5, r: 0.9 });
+  }
+  for (const x of [-6.5, 6.5]) for (const z of [-36, -26, -16]) makeLamp(x, z);
+  for (const x of [-6.5, 6.5]) for (const z of [14, 24, 34]) makeLamp(x, z);
+
+  // Boundary: low stone wall with iron-green hedge, gates on the avenue.
+  for (const side of [-1, 1]) {
+    box("boundary-wall", side * 31, 0.7, -46, 40, 1.4, 0.7, limestone, undefined, true);
+    box("boundary-wall-side", side * 46, 0.7, 0, 0.7, 1.4, 92, limestone, undefined, true);
+  }
+  box("boundary-wall-back", 0, 0.7, 46, 92, 1.4, 0.7, limestone, undefined, true);
+  for (const side of [-1, 1]) {
+    cylinder("gate-pillar", side * 6, 1.9, -46, 1.3, 3.8, lightStone);
+    sphere("gate-finial", side * 6, 4.15, -46, 0.8, gold);
   }
 }
 
-function makeOrangery(): void {
-  box("orangery-floor", 31, 0.2, 0, 18, 0.4, 12, pathMat);
-  box("orangery-back", 31, 3.5, 5.5, 18, 7, 0.5, limestone);
-  box("orangery-left", 22, 3.5, 0, 0.5, 7, 11, limestone);
-  box("orangery-right", 40, 3.5, 0, 0.5, 7, 11, limestone);
-  box("orangery-roof", 31, 7.2, 0, 19, 0.5, 12, roofMat);
+// ---------------------------------------------------------------- palace
+const doorPivots: TransformNode[] = [];
+let doorOpenAmount = 0;
+let doorTarget = 0;
 
-  for (let x = 24; x <= 38; x += 3.5) {
-    box("orangery-window", x, 3.5, -5.5, 2.8, 5.8, 0.12, glass);
-    box("orangery-frame", x, 3.5, -5.62, 0.12, 6.1, 0.15, gold);
+function makeDoors(): void {
+  for (const side of [-1, 1]) {
+    const pivot = new TransformNode(`door-pivot-${side}`, scene);
+    pivot.position.set(side * 1.6, 0, -6.55);
+    const leaf = box("palace-door", -side * 0.8, 2.6, 0, 1.6, 5.2, 0.18, wood, pivot);
+    box("door-panel", -side * 0.8, 3.6, -0.13, 1.15, 1.7, 0.06, velvet, pivot);
+    box("door-panel-low", -side * 0.8, 1.35, -0.13, 1.15, 1.7, 0.06, velvet, pivot);
+    sphere("door-knob", -side * 0.22, 2.55, -0.22, 0.2, gold, pivot);
+    shadows.addShadowCaster(leaf);
+    doorPivots.push(pivot);
+  }
+  box("door-architrave", 0, 5.45, -6.7, 4.4, 0.55, 0.5, lightStone);
+  const arms = plane("coat-of-arms-plane", 0, 7.6, -8.42, 2.6, 2.6, armsMat);
+  arms.rotation.y = Math.PI;
+}
+
+function makePalace(): void {
+  // Hollow main body: salon inside, facade outside. Front wall z=-6.5.
+  box("front-wall-west", -8.3, 5, -6.5, 13.4, 10, 0.6, limestone, undefined, true);
+  box("front-wall-east", 8.3, 5, -6.5, 13.4, 10, 0.6, limestone, undefined, true);
+  box("front-wall-lintel", 0, 7.6, -6.5, 3.2, 4.8, 0.6, limestone);
+  box("back-wall", 0, 5, 6.5, 30, 10, 0.6, limestone, undefined, true);
+  box("side-wall-west", -15, 5, 0, 0.6, 10, 13.6, limestone, undefined, true);
+  box("side-wall-east", 15, 5, 0, 0.6, 10, 13.6, limestone, undefined, true);
+  // Central avant-corps as a frame, not a block: the door stays passable.
+  box("avant-west", -5.4, 5.5, -7.3, 1.4, 11, 1.6, lightStone, undefined, true);
+  box("avant-east", 5.4, 5.5, -7.3, 1.4, 11, 1.6, lightStone, undefined, true);
+  box("avant-top", 0, 10.2, -7.3, 12.2, 1.8, 1.6, lightStone);
+  box("central-pediment", 0, 11.6, -7.3, 13, 1, 2.4, limestone);
+  cone("pediment-finial", 0, 12.7, -7.3, 0.7, 1.2, gold);
+
+  box("west-wing", -18.5, 4.1, 1, 7, 8.2, 11, limestone, undefined, true);
+  box("east-wing", 18.5, 4.1, 1, 7, 8.2, 11, limestone, undefined, true);
+  const mainRoof = box("main-roof", 0, 10.7, 0, 31.5, 1.5, 14.5, roofMat);
+  box("central-roof", 0, 12.35, -7.1, 13, 0.7, 3.2, darkRoof);
+  box("west-roof", -18.5, 8.7, 1, 8, 1.2, 12, roofMat);
+  box("east-roof", 18.5, 8.7, 1, 8, 1.2, 12, roofMat);
+  shadows.addShadowCaster(mainRoof);
+  for (let x = -12; x <= 12; x += 4) sphere("roof-finial", x, 11.7, -6, 0.42, gold);
+
+  for (let x = -12; x <= 12; x += 4) {
+    if (x !== 0) makeWindow(x, 3.4, -6.85);
+    makeWindow(x, 7.4, -6.85);
+  }
+  for (const x of [-12, -6, -3.4, 3.4, 6, 12]) makeColumn(x, -9.2, 5.2);
+
+  // Shallow terrace steps: a threshold, not an obstacle course.
+  for (let i = 0; i < 4; i++) {
+    box("palace-step", 0, 0.05 + i * 0.045, -11.6 + i * 0.9, 13 - i * 0.7, 0.1 + i * 0.09, 1.0, lightStone);
+  }
+  box("terrace", 0, 0.11, -8.6, 15, 0.22, 3.4, lightStone);
+  for (const x of [-4.5, 4.5]) {
+    cylinder("lantern-post", x, 2, -10.4, 0.18, 4, gold);
+    lampMeshes.push(sphere("entrance-lantern", x, 4.2, -10.4, 0.8, lampGlow));
+  }
+  makeDoors();
+}
+
+function makeOrangery(): void {
+  box("orangery-floor", 33, 0.12, -14, 17, 0.24, 11, pathMat);
+  box("orangery-back", 33, 3.5, -8.8, 17, 7, 0.5, limestone, undefined, true);
+  box("orangery-left", 24.8, 3.5, -14, 0.5, 7, 11, limestone, undefined, true);
+  box("orangery-right", 41.2, 3.5, -14, 0.5, 7, 11, limestone, undefined, true);
+  box("orangery-roof", 33, 7.2, -14, 18, 0.5, 12, roofMat);
+  for (let x = 26.5; x <= 39.5; x += 3.25) {
+    if (Math.abs(x - 33) > 1.8) box("orangery-window", x, 3.5, -19.3, 2.7, 5.8, 0.12, glass);
+    box("orangery-frame", x - 1.55, 3.5, -19.4, 0.14, 6.1, 0.15, gold);
+  }
+  box("orangery-lintel", 33, 6.6, -19.3, 17, 0.9, 0.3, limestone);
+  // Citrus trees in terracotta pots, visible through the glass.
+  for (const x of [28, 31, 35, 38]) {
+    cylinder("citrus-pot", x, 0.55, -15.5, 1.1, 1.1, autumnLeaf);
+    cylinder("citrus-trunk", x, 1.7, -15.5, 0.22, 1.4, wood);
+    const crown = sphere("citrus-crown", x, 3.0, -15.5, 1.9, hedgeMat);
+    swayingCrowns.push(crown);
+    for (let i = 0; i < 6; i++) {
+      sphere("orange", x + Math.sin(i * 2.4) * 0.8, 2.7 + (i % 3) * 0.35, -15.5 + Math.cos(i * 2.4) * 0.8, 0.22, flameMat);
+    }
+    circles.push({ x, z: -15.5, r: 0.8 });
   }
 }
 
 function makeServiceYard(): void {
-  box("service-yard", -32, 0.02, -15, 18, 0.08, 14, pathMat);
-  box("stable-building", -32, 3, -24, 18, 6, 8, limestone);
-  box("stable-roof", -32, 6.4, -24, 19, 1, 9, roofMat);
-
-  for (let x = -38; x <= -26; x += 6) {
-    box("stable-door", x, 2, -19.85, 3.5, 4, 0.15, wood);
+  box("service-yard", -33, 0.02, -16, 18, 0.08, 14, pathMat);
+  box("stable-building", -33, 3, -25, 18, 6, 8, limestone, undefined, true);
+  box("stable-roof", -33, 6.4, -25, 19, 1, 9, roofMat);
+  for (let x = -39; x <= -27; x += 6) box("stable-door", x, 2, -20.85, 3.5, 4, 0.15, wood);
+  for (const [x, z] of [[-28, -14], [-26.5, -13], [-27.2, -15.4]] as const) {
+    cylinder("barrel", x, 0.55, z, 0.95, 1.1, woodLight);
+    torus("barrel-hoop", x, 0.85, z, 0.98, 0.05, marble).rotation.x = Math.PI / 2;
+    circles.push({ x, z, r: 0.65 });
   }
 }
 
-function makeScene(): void {
-  makeGrounds();
-  makePalace();
-  makeOrangery();
-  makeServiceYard();
+// ---------------------------------------------------------------- interior
+const armillaryRings: Mesh[] = [];
+let armillarySpin = 0.25;
+let armillaryBoost = 0;
+const flameMeshes: Mesh[] = [];
+let knightPiece: TransformNode;
+let knightHome = new Vector3();
+let knightMoved = false;
+let knightAnim = 1;
+let clepsydra: TransformNode;
+let clepsydraFlip = 0;
+let clepsydraTarget = 0;
+let teaSteamOn = true;
 
-  // Decorative roofline
-  for (let x = -12; x <= 12; x += 4) {
-    sphere("roof-finial", x, 11.7, -6, 0.42, gold);
-  }
-
-  // Main entrance lanterns
-  for (const x of [-4.5, 4.5]) {
-    cylinder("lantern-post", x, 2, -10, 0.2, 4, gold);
-    sphere("lantern", x, 4.2, -10, 0.85, gold);
+function makeBookshelf(x: number, z: number, rotY: number): void {
+  const shelf = new TransformNode("bookshelf", scene);
+  shelf.position.set(x, 0, z);
+  shelf.rotation.y = rotY;
+  box("shelf-back", 0, 2.6, 0.28, 4.6, 5.2, 0.18, wood, shelf);
+  for (const side of [-1, 1]) box("shelf-side", side * 2.25, 2.6, 0, 0.18, 5.2, 0.75, wood, shelf);
+  box("shelf-crown", 0, 5.32, 0, 4.8, 0.28, 0.9, gold, shelf);
+  const spineColors = [
+    new Color3(0.42, 0.12, 0.16), new Color3(0.10, 0.24, 0.30), new Color3(0.13, 0.32, 0.20),
+    new Color3(0.55, 0.38, 0.16), new Color3(0.30, 0.18, 0.38), new Color3(0.62, 0.52, 0.34),
+  ];
+  const spineMats = spineColors.map((c, i) => material(`book-spine-${i}`, c));
+  for (let level = 0; level < 4; level++) {
+    const y = 0.55 + level * 1.22;
+    box("shelf-board", 0, y - 0.32, 0, 4.5, 0.12, 0.72, woodLight, shelf);
+    let bx = -2.05;
+    let n = 0;
+    while (bx < 1.95) {
+      const w = 0.16 + ((level * 7 + n * 3) % 4) * 0.045;
+      const h = 0.78 + ((level + n) % 3) * 0.09;
+      if ((level * 11 + n) % 13 !== 6) {
+        box("book", bx + w / 2, y + h / 2 - 0.26, -0.02, w, h, 0.5, spineMats[(level + n) % spineMats.length], shelf);
+      }
+      bx += w + 0.025;
+      n++;
+    }
   }
 }
 
-makeScene();
+function makeArmchair(x: number, z: number, rotY: number, mat: StandardMaterial): void {
+  const chair = new TransformNode("armchair", scene);
+  chair.position.set(x, 0, z);
+  chair.rotation.y = rotY;
+  box("chair-seat", 0, 0.62, 0, 1.5, 0.5, 1.35, mat, chair);
+  const back = box("chair-back", 0, 1.55, 0.62, 1.5, 1.9, 0.42, mat, chair);
+  back.rotation.x = 0.10;
+  for (const side of [-1, 1]) {
+    const arm = cylinder("chair-arm", side * 0.82, 1.05, 0, 0.42, 1.3, mat, chair);
+    arm.rotation.x = Math.PI / 2;
+    sphere("chair-arm-front", side * 0.82, 1.05, -0.62, 0.46, mat, chair);
+    cylinder("chair-leg", side * 0.6, 0.2, -0.5, 0.14, 0.4, wood, chair);
+    cylinder("chair-leg", side * 0.6, 0.2, 0.5, 0.14, 0.4, wood, chair);
+  }
+  box("chair-cushion", 0, 0.92, -0.08, 1.25, 0.22, 1.1, gold, chair);
+  circles.push({ x, z, r: 1.05 });
+}
 
-const movementKeys = new Set<string>();
+function makeTable(x: number, z: number, radius: number, topMat: StandardMaterial): void {
+  cylinder("table-top", x, 1.02, z, radius * 2, 0.12, topMat, undefined, 28);
+  cylinder("table-pedestal", x, 0.5, z, 0.32, 1.0, wood);
+  cylinder("table-foot", x, 0.08, z, radius * 1.1, 0.16, wood, undefined, 24);
+  circles.push({ x, z, r: radius + 0.25 });
+}
 
+function makeArmillary(x: number, z: number): void {
+  makeTable(x, z, 1.05, marble);
+  const root = new TransformNode("armillary", scene);
+  root.position.set(x, 1.08, z);
+  cylinder("armillary-stand", 0, 0.28, 0, 0.16, 0.56, gold, root);
+  cylinder("armillary-base", 0, 0.05, 0, 0.85, 0.1, gold, root);
+  const center = new TransformNode("armillary-center", scene);
+  center.position.set(0, 1.25, 0);
+  center.parent = root;
+  sphere("armillary-sun", 0, 0, 0, 0.34, gold, center);
+  const ringSpecs: Array<[number, number, number, number]> = [
+    [1.9, 0, 0, 0], [1.65, Math.PI / 2, 0, 0.4], [1.4, 0.5, 0.9, 0], [1.15, 1.1, 0.2, 0.8],
+  ];
+  for (const [d, rx, ry, rz] of ringSpecs) {
+    const ring = torus("armillary-ring", 0, 0, 0, d, 0.045, gold, center);
+    ring.rotation.set(rx, ry, rz);
+    armillaryRings.push(ring);
+  }
+  // The diamond-star hidden in one ring, from the armillary story.
+  const diamond = sphere("armillary-diamond", 0.82, 0.18, 0, 0.16,
+    material("diamond", new Color3(0.85, 0.95, 1), new Color3(0.35, 0.45, 0.55)), center);
+  diamond.scaling.y = 1.7;
+}
+
+function makeChessTable(x: number, z: number): void {
+  box("chess-table", x, 0.95, z, 2.5, 0.14, 2.5, wood, undefined, true);
+  for (const dx of [-1.05, 1.05]) for (const dz of [-1.05, 1.05]) {
+    cylinder("chess-leg", x + dx, 0.45, z + dz, 0.16, 0.9, wood);
+  }
+  const board = box("chessboard", x, 1.06, z, 2.0, 0.08, 2.0, chessMat);
+  board.rotation.y = Math.PI / 4;
+  const piece = (px: number, pz: number, mat: StandardMaterial, tall = 0.42): void => {
+    cylinder("chess-piece", x + px, 1.10 + tall / 2, z + pz, 0.20, tall, mat);
+    sphere("chess-piece-top", x + px, 1.14 + tall, z + pz, 0.20, mat);
+  };
+  piece(-0.62, -0.62, porcelain); piece(-0.21, -0.62, porcelain); piece(0.21, -0.62, porcelain);
+  piece(-0.62, 0.62, marble); piece(0.21, 0.62, marble); piece(0.62, 0.62, marble, 0.58);
+  // The knight: base, neck, muzzle, ears — recognisable at a glance.
+  knightPiece = new TransformNode("chess-knight", scene);
+  knightHome = new Vector3(x - 0.21, 1.10, z + 0.21);
+  knightPiece.position.copyFrom(knightHome);
+  knightPiece.rotation.y = -Math.PI / 4;
+  cylinder("knight-base", 0, 0.09, 0, 0.34, 0.18, marble, knightPiece);
+  const neck = box("knight-neck", 0, 0.42, 0.05, 0.26, 0.55, 0.34, marble, knightPiece);
+  neck.rotation.x = 0.35;
+  const muzzle = box("knight-muzzle", 0, 0.68, -0.18, 0.24, 0.26, 0.52, marble, knightPiece);
+  muzzle.rotation.x = -0.25;
+  cone("knight-ear", -0.09, 0.88, 0.10, 0.12, 0.28, marble, knightPiece);
+  cone("knight-ear", 0.09, 0.88, 0.10, 0.12, 0.28, marble, knightPiece);
+  sphere("knight-eye", -0.13, 0.72, -0.10, 0.055, goldenEye, knightPiece);
+  sphere("knight-eye", 0.13, 0.72, -0.10, 0.055, goldenEye, knightPiece);
+}
+
+function makeClepsydraAndTea(x: number, z: number): void {
+  makeTable(x, z, 0.95, woodLight);
+  clepsydra = new TransformNode("clepsydra", scene);
+  clepsydra.position.set(x - 0.42, 1.55, z);
+  const upper = cone("clepsydra-upper", 0, 0.22, 0, 0.52, 0.55, glass, clepsydra);
+  upper.rotation.x = Math.PI;
+  cone("clepsydra-lower", 0, -0.22, 0, 0.52, 0.55, glass, clepsydra);
+  cone("clepsydra-sand", 0, -0.38, 0, 0.34, 0.26, gold, clepsydra);
+  for (const side of [-1, 1]) cylinder("clepsydra-post", side * 0.34, 0, 0, 0.05, 1.05, gold, clepsydra);
+  torus("clepsydra-ring", 0, 0, 0, 0.72, 0.04, gold, clepsydra).rotation.x = Math.PI / 2;
+  // Earl Grey. The spoon is in the cup from the first frame. Canon.
+  const cupX = x + 0.45, cupZ = z + 0.18;
+  cylinder("saucer", cupX, 1.11, cupZ, 0.52, 0.05, porcelain);
+  cylinder("teacup", cupX, 1.24, cupZ, 0.38, 0.24, porcelain);
+  cylinder("tea-surface", cupX, 1.35, cupZ, 0.32, 0.03, teaMat);
+  torus("cup-handle", cupX + 0.24, 1.24, cupZ, 0.20, 0.045, porcelain).rotation.y = Math.PI / 2;
+  const spoon = box("teaspoon", cupX - 0.05, 1.42, cupZ - 0.05, 0.045, 0.02, 0.42, gold);
+  spoon.rotation.set(-0.5, 0.4, 0);
+  sphere("spoon-bowl", cupX - 0.13, 1.33, cupZ - 0.16, 0.11, gold).scaling.y = 0.35;
+}
+
+function makeFireplace(): void {
+  box("fireplace-surround", 14.35, 1.9, 0, 0.9, 3.8, 4.6, marble, undefined, true);
+  box("fireplace-opening", 13.95, 1.15, 0, 0.5, 2.3, 2.6, material("soot", new Color3(0.05, 0.04, 0.04)));
+  box("mantel", 14.2, 3.95, 0, 1.15, 0.22, 5.0, lightStone);
+  for (const dz of [-0.5, 0.1, 0.6]) {
+    const log = cylinder("fire-log", 13.85, 0.32, dz, 0.24, 1.5, wood);
+    log.rotation.x = Math.PI / 2;
+    log.rotation.y = dz;
+  }
+  for (let i = 0; i < 5; i++) {
+    const flame = cone("fire-flame", 13.8, 0.85, -0.7 + i * 0.35, 0.42, 1.15, flameMat);
+    flameMeshes.push(flame);
+  }
+  for (const dz of [-1.7, 1.7]) {
+    cylinder("mantel-candle", 14.2, 4.35, dz, 0.11, 0.55, candleMat);
+    flameMeshes.push(cone("candle-flame", 14.2, 4.78, dz, 0.11, 0.3, flameMat));
+  }
+  const painting = plane("mantel-painting", 14.62, 5.6, 0, 3.4, 2.2,
+    paintingMat("painting-night", "#1c2a4a", "#101820", true));
+  painting.rotation.y = -Math.PI / 2;
+  box("painting-frame", 14.68, 5.6, 0, 0.1, 2.45, 3.65, gold);
+}
+
+function makePiano(x: number, z: number): void {
+  const piano = new TransformNode("piano", scene);
+  piano.position.set(x, 0, z);
+  piano.rotation.y = 0.5;
+  box("piano-body", 0, 1.05, 0, 2.6, 0.42, 3.6, marble, piano);
+  const lid = box("piano-lid", 0.35, 1.85, 0.25, 2.5, 0.09, 3.4, marble, piano);
+  lid.rotation.z = -0.42;
+  box("piano-keys", 0, 1.02, -1.95, 2.2, 0.1, 0.5, porcelain, piano);
+  for (const [dx, dz] of [[-1.1, -1.5], [1.1, -1.5], [0.8, 1.5]] as const) {
+    cylinder("piano-leg", dx, 0.45, dz, 0.18, 0.9, marble, piano);
+  }
+  cylinder("piano-candle", -0.8, 1.55, -1.2, 0.1, 0.5, candleMat, piano);
+  circles.push({ x, z, r: 2.2 });
+}
+
+function makeInterior(): void {
+  const floor = box("salon-floor", 0, 0.06, 0, 29.4, 0.12, 12.4, parquetMat);
+  floor.receiveShadows = true;
+  box("salon-rug", 0, 0.145, 0.4, 13, 0.05, 7.5, rugMat);
+  box("salon-ceiling", 0, 7.6, 0, 29.4, 0.3, 12.4, interiorWall);
+  // Inner wall skin + wainscot so the room reads finished from inside.
+  box("inner-back", 0, 3.8, 6.14, 29.4, 7.6, 0.12, interiorWall);
+  box("inner-west", -14.64, 3.8, 0, 0.12, 7.6, 12.4, interiorWall);
+  box("inner-east", 14.64, 3.8, 0, 0.12, 7.6, 12.4, interiorWall);
+  box("wainscot-back", 0, 0.75, 6.05, 29.4, 1.5, 0.1, wainscot);
+  box("wainscot-west", -14.55, 0.75, 0, 0.1, 1.5, 12.4, wainscot);
+  box("wainscot-east", 14.55, 0.75, 0, 0.1, 1.5, 12.4, wainscot);
+  box("cornice-back", 0, 7.15, 6.05, 29.4, 0.35, 0.18, gold);
+
+  makeBookshelf(-9.5, 5.55, Math.PI);
+  makeBookshelf(-4.7, 5.55, Math.PI);
+  makeBookshelf(4.7, 5.55, Math.PI);
+  makeBookshelf(9.5, 5.55, Math.PI);
+  addCollider(-7.1, 5.55, 9.6, 1.0);
+  addCollider(7.1, 5.55, 9.6, 1.0);
+  // The window bay between shelves: armillary under the stars.
+  makeArmillary(0, 4.3);
+  box("bay-window-glass", 0, 3.6, 6.18, 3.4, 5.4, 0.08, windowGlow);
+  box("bay-window-frame-v", 0, 3.6, 6.1, 0.14, 5.4, 0.12, gold);
+  box("bay-window-frame-h", 0, 3.6, 6.1, 3.4, 0.14, 0.12, gold);
+
+  makeFireplace();
+  makeArmchair(11.2, -1.9, Math.PI / 2 + 0.35, velvet);
+  makeArmchair(11.2, 1.9, Math.PI / 2 - 0.35, velvetGreen);
+  makeClepsydraAndTea(10.6, 0);
+  makeChessTable(-7.5, -0.6);
+  makeArmchair(-7.5, -2.9, Math.PI, velvet);
+  makeArmchair(-7.5, 1.7, 0, velvetGreen);
+  makePiano(-11.5, -3.6);
+
+  // Long salon sofa facing the fireplace axis.
+  const sofa = new TransformNode("sofa", scene);
+  sofa.position.set(2.5, 0, -3.4);
+  box("sofa-seat", 0, 0.62, 0, 4.6, 0.55, 1.5, velvetGreen, sofa);
+  box("sofa-back", 0, 1.45, 0.72, 4.6, 1.6, 0.4, velvetGreen, sofa);
+  for (const side of [-1, 1]) {
+    const arm = cylinder("sofa-arm", side * 2.35, 1.05, 0, 0.45, 1.5, velvetGreen, sofa);
+    arm.rotation.x = Math.PI / 2;
+  }
+  for (const dx of [-1.4, 0, 1.4]) box("sofa-cushion", dx, 0.95, -0.1, 1.3, 0.24, 1.2, velvet, sofa);
+  addCollider(2.5, -3.4, 5.2, 1.9);
+
+  // Paintings and the house arms inside.
+  const p1 = plane("painting-autumn", -14.5, 4.4, 2.6, 3.6, 2.4,
+    paintingMat("painting-autumn", "#7a4a22", "#2e2013", false));
+  p1.rotation.y = Math.PI / 2;
+  box("painting-frame-w", -14.58, 4.4, 2.6, 0.1, 2.65, 3.85, gold);
+  const armsIn = plane("arms-inside", 0, 5.9, -6.12, 2.2, 2.2, armsMat);
+  armsIn.rotation.y = 0;
+
+  // Chandelier: brass ring, candles, crystal drops.
+  const chandelier = new TransformNode("chandelier", scene);
+  chandelier.position.set(0, 6.1, 0);
+  cylinder("chandelier-chain", 0, 0.75, 0, 0.06, 1.5, gold, chandelier);
+  torus("chandelier-ring", 0, 0, 0, 2.6, 0.09, gold, chandelier).rotation.x = Math.PI / 2;
+  torus("chandelier-ring-small", 0, 0.55, 0, 1.6, 0.07, gold, chandelier).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 10; i++) {
+    const a = (i / 10) * Math.PI * 2;
+    const cx = Math.cos(a) * 1.3, cz = Math.sin(a) * 1.3;
+    cylinder("chandelier-candle", cx, 0.28, cz, 0.09, 0.5, candleMat, chandelier);
+    flameMeshes.push(cone("chandelier-flame", cx, 0.66, cz, 0.1, 0.28, flameMat, chandelier));
+    sphere("crystal-drop", Math.cos(a + 0.31) * 1.3, -0.32, Math.sin(a + 0.31) * 1.3, 0.13, glass, chandelier);
+  }
+}
+
+// ---------------------------------------------------------------- the Marquis
+const marquis = new TransformNode("marquis", scene);
+const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode } = {};
+
+function makeMarquis(): void {
+  // Bipedal baroque aristocrat, ~1.45 m. Faces +Z.
+  const hips = sphere("marquis-hips", 0, 0.62, 0, 0.62, blackFur, marquis);
+  hips.scaling.set(1, 0.85, 0.9);
+  const torso = sphere("marquis-torso", 0, 1.02, 0, 0.78, kamzol, marquis);
+  torso.scaling.set(1, 1.12, 0.88);
+  const chest = sphere("marquis-chest", 0, 1.06, 0.24, 0.52, whiteFur, marquis);
+  chest.scaling.set(0.72, 1.05, 0.55);
+  // Gold trim, buttons, cravat, sash.
+  torus("kamzol-trim", 0, 0.78, 0, 0.68, 0.045, gold, marquis).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 3; i++) sphere("kamzol-button", 0.17, 1.22 - i * 0.22, 0.36, 0.07, gold, marquis);
+  const cravat = cone("cravat", 0, 1.38, 0.26, 0.34, 0.42, whiteFur, marquis);
+  cravat.rotation.x = Math.PI;
+  sphere("diamond-brooch", 0, 1.42, 0.40, 0.11,
+    material("brooch", new Color3(0.85, 0.95, 1), new Color3(0.3, 0.4, 0.5)), marquis).scaling.y = 1.6;
+  const sash = torus("sash", 0, 1.05, 0, 0.72, 0.09, velvetGreen, marquis);
+  sash.rotation.set(Math.PI / 2, 0, 0.5);
+
+  const head = new TransformNode("marquis-head", scene);
+  head.position.set(0, 1.62, 0);
+  head.parent = marquis;
+  marquisParts.head = head;
+  const skull = sphere("marquis-skull", 0, 0.08, 0, 0.62, blackFur, head);
+  skull.scaling.set(1, 0.92, 0.95);
+  const muzzle = sphere("marquis-muzzle", 0, -0.04, 0.24, 0.36, whiteFur, head);
+  muzzle.scaling.set(1.05, 0.72, 0.8);
+  // White blaze up the face — the canonical marking.
+  const blaze = sphere("marquis-blaze", 0, 0.16, 0.26, 0.20, whiteFur, head);
+  blaze.scaling.set(0.55, 1.5, 0.5);
+  cone("marquis-nose", 0, 0.02, 0.42, 0.11, 0.09, pink, head).rotation.x = Math.PI / 2;
+  for (const side of [-1, 1]) {
+    sphere("marquis-eye", side * 0.15, 0.16, 0.27, 0.13, goldenEye, head);
+    const pupil = sphere("marquis-pupil", side * 0.15, 0.16, 0.335, 0.055, blackFur, head);
+    pupil.scaling.set(0.45, 1.25, 0.4);
+    const ear = cone("marquis-ear", side * 0.20, 0.48, -0.02, 0.26, 0.42, blackFur, head);
+    ear.rotation.z = -side * 0.18;
+    const inner = cone("marquis-ear-inner", side * 0.20, 0.46, 0.045, 0.15, 0.30, pink, head);
+    inner.rotation.z = -side * 0.18;
+    // Whiskers.
+    for (let i = 0; i < 3; i++) {
+      const w = cylinder("whisker", side * 0.34, -0.02 + i * 0.05, 0.34, 0.012, 0.5, whiteFur, head);
+      w.rotation.z = side * (Math.PI / 2 - 0.12 + i * 0.14);
+      w.rotation.y = side * 0.35;
+    }
+  }
+
+  const makeArm = (side: number): TransformNode => {
+    const arm = new TransformNode(`marquis-arm-${side}`, scene);
+    arm.position.set(side * 0.42, 1.28, 0);
+    arm.parent = marquis;
+    const sleeve = cylinder("kamzol-sleeve", side * 0.07, -0.24, 0, 0.24, 0.52, kamzol, arm);
+    sleeve.rotation.z = side * 0.22;
+    cylinder("cuff", side * 0.13, -0.5, 0, 0.27, 0.16, whiteFur, arm);
+    sphere("paw", side * 0.15, -0.66, 0.02, 0.22, whiteFur, arm);
+    return arm;
+  };
+  marquisParts.armL = makeArm(-1);
+  marquisParts.armR = makeArm(1);
+
+  const makeLeg = (side: number): TransformNode => {
+    const leg = new TransformNode(`marquis-leg-${side}`, scene);
+    leg.position.set(side * 0.19, 0.58, 0);
+    leg.parent = marquis;
+    cylinder("marquis-thigh", 0, -0.22, 0, 0.26, 0.48, blackFur, leg);
+    const foot = sphere("marquis-foot", 0, -0.52, 0.09, 0.26, whiteFur, leg);
+    foot.scaling.set(0.85, 0.55, 1.35);
+    return leg;
+  };
+  marquisParts.legL = makeLeg(-1);
+  marquisParts.legR = makeLeg(1);
+
+  // Tail: a chain of segments with a white tip, animated in the loop.
+  const tail = new TransformNode("marquis-tail", scene);
+  tail.position.set(0, 0.72, -0.30);
+  tail.parent = marquis;
+  marquisParts.tail = tail;
+  for (let i = 0; i < 6; i++) {
+    const seg = sphere("tail-segment", 0, 0.10 + i * 0.13, -0.10 - i * 0.085,
+      0.17 - i * 0.012, i === 5 ? whiteFur : blackFur, tail);
+    seg.scaling.y = 1.25;
+  }
+  for (const mesh of marquis.getChildMeshes(false)) {
+    shadows.addShadowCaster(mesh);
+  }
+}
+
+// ---------------------------------------------------------------- sky & life
+const clouds: TransformNode[] = [];
+const birds: Array<{ root: TransformNode; wingL: Mesh; wingR: Mesh; phase: number; radius: number; height: number }> = [];
+let starMat: StandardMaterial;
+let fireflySystem: ParticleSystem;
+
+function dotTexture(): Texture {
+  const tex = new DynamicTexture("particle-dot", { width: 64, height: 64 }, scene, false);
+  const ctx = tex.getContext() as unknown as CanvasRenderingContext2D;
+  const grad = ctx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+  tex.update();
+  tex.hasAlpha = true;
+  return tex;
+}
+
+function makeSky(): void {
+  for (let i = 0; i < 9; i++) {
+    const cloud = new TransformNode("cloud", scene);
+    cloud.position.set(-70 + i * 17 + (i % 3) * 5, 34 + (i % 4) * 3, -55 + (i % 5) * 24);
+    for (let j = 0; j < 4; j++) {
+      const puff = sphere("cloud-puff", j * 2.4 - 3.6, (j % 2) * 0.8, (j % 3) * 1.2, 5.5 - j * 0.7, cloudMat, cloud);
+      puff.scaling.y = 0.45;
+    }
+    clouds.push(cloud);
+  }
+  // Stars: small emissive spheres high above, faded in at evening.
+  starMat = material("stars", new Color3(0.9, 0.93, 1), new Color3(0, 0, 0));
+  starMat.alpha = 0;
+  starMat.disableLighting = true;
+  for (let i = 0; i < 220; i++) {
+    const a = (i * 2.399963) % (Math.PI * 2);
+    const r = 95 + (i % 7) * 6;
+    const y = 38 + ((i * 37) % 55);
+    sphere("star", Math.cos(a) * r, y, Math.sin(a) * r, 0.32 + (i % 3) * 0.14, starMat);
+  }
+  const moon = sphere("moon", -62, 58, -78, 7,
+    material("moon-mat", new Color3(0.95, 0.92, 0.82), new Color3(0.25, 0.24, 0.20)));
+  moon.material = (moon.material as StandardMaterial);
+  (moon.material as StandardMaterial).disableLighting = true;
+
+  for (let i = 0; i < 6; i++) {
+    const root = new TransformNode("bird", scene);
+    const body = sphere("bird-body", 0, 0, 0, 0.34, blackFur, root);
+    body.scaling.set(0.8, 0.7, 1.6);
+    const wingL = box("bird-wing", -0.55, 0.08, 0, 1.05, 0.05, 0.4, blackFur, root);
+    const wingR = box("bird-wing", 0.55, 0.08, 0, 1.05, 0.05, 0.4, blackFur, root);
+    birds.push({ root, wingL, wingR, phase: i * 1.13, radius: 30 + i * 4, height: 24 + (i % 3) * 3 });
+  }
+}
+
+function makeParticles(): void {
+  const dot = dotTexture();
+  for (const fx of [-15, 15]) {
+    const spray = new ParticleSystem("fountain-spray", 260, scene);
+    spray.particleTexture = dot;
+    spray.emitter = new Vector3(fx, 3.35, 22);
+    spray.minEmitBox = new Vector3(-0.12, 0, -0.12);
+    spray.maxEmitBox = new Vector3(0.12, 0.1, 0.12);
+    spray.color1 = new Color4(0.75, 0.88, 1, 0.75);
+    spray.color2 = new Color4(0.55, 0.75, 0.95, 0.5);
+    spray.colorDead = new Color4(0.6, 0.8, 1, 0);
+    spray.minSize = 0.06; spray.maxSize = 0.16;
+    spray.minLifeTime = 0.7; spray.maxLifeTime = 1.15;
+    spray.emitRate = 150;
+    spray.direction1 = new Vector3(-1.1, 3.4, -1.1);
+    spray.direction2 = new Vector3(1.1, 4.2, 1.1);
+    spray.gravity = new Vector3(0, -7.5, 0);
+    spray.minEmitPower = 0.8; spray.maxEmitPower = 1.15;
+    spray.start();
+  }
+  const steam = new ParticleSystem("tea-steam", 60, scene);
+  steam.particleTexture = dot;
+  steam.emitter = new Vector3(11.05, 1.42, 0.18);
+  steam.color1 = new Color4(1, 1, 1, 0.34);
+  steam.color2 = new Color4(1, 1, 1, 0.16);
+  steam.colorDead = new Color4(1, 1, 1, 0);
+  steam.minSize = 0.08; steam.maxSize = 0.3;
+  steam.minLifeTime = 1.1; steam.maxLifeTime = 2.0;
+  steam.emitRate = 16;
+  steam.direction1 = new Vector3(-0.06, 0.55, -0.06);
+  steam.direction2 = new Vector3(0.06, 0.8, 0.06);
+  steam.minEmitPower = 0.5; steam.maxEmitPower = 0.8;
+  steam.start();
+  teaSteamOn = true;
+
+  fireflySystem = new ParticleSystem("fireflies", 90, scene);
+  fireflySystem.particleTexture = dot;
+  fireflySystem.emitter = new Vector3(0, 1.6, 18);
+  fireflySystem.minEmitBox = new Vector3(-30, -0.8, -26);
+  fireflySystem.maxEmitBox = new Vector3(30, 1.6, 26);
+  fireflySystem.color1 = new Color4(1, 0.85, 0.4, 0);
+  fireflySystem.color2 = new Color4(1, 0.75, 0.3, 0);
+  fireflySystem.colorDead = new Color4(1, 0.8, 0.35, 0);
+  fireflySystem.minSize = 0.07; fireflySystem.maxSize = 0.15;
+  fireflySystem.minLifeTime = 2.5; fireflySystem.maxLifeTime = 5;
+  fireflySystem.emitRate = 22;
+  fireflySystem.direction1 = new Vector3(-0.25, 0.08, -0.25);
+  fireflySystem.direction2 = new Vector3(0.25, 0.3, 0.25);
+  fireflySystem.minEmitPower = 0.4; fireflySystem.maxEmitPower = 0.9;
+  fireflySystem.start();
+}
+
+makeGrounds();
+makePalace();
+makeOrangery();
+makeServiceYard();
+makeInterior();
+makeMarquis();
+makeSky();
+makeParticles();
+
+// ---------------------------------------------------------------- delirium layer
+/**
+ * A Delirium-inspired accretion layer (after snicker02/Delirium, MIT):
+ * ornamental machinery grows on the form of the estate — gears, pipes,
+ * ribs, staircases, armillary rings, scrolls, eyes, tiny cats and gizmos,
+ * each part printed with its own ornament and palette. This is an original
+ * Babylon implementation of that principle, not a port of their engine:
+ * parts are placed largest-first on the palace surfaces and rejected when
+ * they would collide with what has already grown, so small parts end up
+ * sitting on large ones, as in the reference.
+ */
+interface DeliriumLook { name: string; colors: string[] }
+const DELIRIUM_LOOKS: DeliriumLook[] = [
+  { name: "Бароко", colors: ["#7a1f2b", "#c6a46b", "#1f4d3a", "#27436b", "#e8dcc4", "#3a2a4a"] },
+  { name: "Смарагд і золото", colors: ["#0e5c46", "#d4af37", "#123332", "#7fb069", "#f2e8cf", "#8c5a2b"] },
+  { name: "Чорнило й порцеляна", colors: ["#17171c", "#e9e4d8", "#8e2f38", "#2e5e6e", "#c6a46b", "#5b4a68"] },
+  { name: "Захід над садом", colors: ["#b3541e", "#e0a458", "#5c374c", "#2a6f5e", "#f4e1c1", "#7a2e3f"] },
+  { name: "Нічна оранжерея", colors: ["#14213d", "#fca311", "#1b4332", "#e5e5e5", "#6a4c93", "#1982c4"] },
+];
+let deliriumRoot: TransformNode | null = null;
+let deliriumOn = true;
+let deliriumMotion = true;
+let deliriumSeed = 20261225;
+let deliriumLook = 0;
+const deliriumAnimated: Array<{ node: TransformNode; kind: string; speed: number; phase: number }> = [];
+
+try {
+  const raw = localStorage.getItem("marquis-estate-delirium-v1");
+  if (raw) {
+    const parsed = JSON.parse(raw) as { on?: boolean; seed?: number; look?: number };
+    deliriumOn = parsed.on ?? true;
+    deliriumSeed = parsed.seed ?? deliriumSeed;
+    deliriumLook = Math.min(parsed.look ?? 0, DELIRIUM_LOOKS.length - 1);
+  }
+} catch { /* defaults stand */ }
+
+function persistDelirium(): void {
+  try {
+    localStorage.setItem("marquis-estate-delirium-v1",
+      JSON.stringify({ on: deliriumOn, seed: deliriumSeed, look: deliriumLook }));
+  } catch { /* private mode */ }
+}
+
+function mulberry32(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function ornamentMaterials(look: DeliriumLook): StandardMaterial[] {
+  return look.colors.map((hex, i) => canvasTexture(`delirium-ornament-${i}`, 128, (ctx, s) => {
+    ctx.fillStyle = hex; ctx.fillRect(0, 0, s, s);
+    ctx.strokeStyle = "rgba(255,244,214,.5)";
+    ctx.fillStyle = "rgba(255,244,214,.55)";
+    ctx.lineWidth = 2;
+    if (i % 3 === 0) {
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
+        ctx.save(); ctx.translate(16 + x * 32, 16 + y * 32); ctx.rotate(Math.PI / 4);
+        ctx.strokeRect(-8, -8, 16, 16); ctx.restore();
+      }
+    } else if (i % 3 === 1) {
+      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
+        ctx.beginPath(); ctx.arc(16 + x * 32, 16 + y * 32, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(16 + x * 32, 16 + y * 32, 11, 0, Math.PI * 2); ctx.stroke();
+      }
+    } else {
+      for (let k = -4; k < 8; k++) {
+        ctx.beginPath(); ctx.moveTo(k * 24, s); ctx.lineTo(k * 24 + s, 0); ctx.stroke();
+      }
+    }
+  }));
+}
+
+function growDelirium(): void {
+  if (deliriumRoot) {
+    deliriumRoot.dispose(false, true);
+    deliriumRoot = null;
+  }
+  deliriumAnimated.length = 0;
+  const root = new TransformNode("delirium-layer", scene);
+  deliriumRoot = root;
+  root.setEnabled(deliriumOn);
+  const rand = mulberry32(deliriumSeed);
+  const mats = ornamentMaterials(DELIRIUM_LOOKS[deliriumLook]);
+  const pick = (): StandardMaterial => mats[Math.floor(rand() * mats.length)];
+
+  const part = (x: number, y: number, z: number, rotY = 0): TransformNode => {
+    const node = new TransformNode("delirium-part", scene);
+    node.position.set(x, y, z);
+    node.rotation.y = rotY;
+    node.parent = root;
+    return node;
+  };
+
+  const builders: Array<(node: TransformNode, s: number) => void> = [
+    // Gear with teeth, hub and spokes.
+    (node, s) => {
+      const mat = pick();
+      torus("gear-rim", 0, 0, 0, 1.5 * s, 0.16 * s, mat, node);
+      for (let i = 0; i < 9; i++) {
+        const a = (i / 9) * Math.PI * 2;
+        const tooth = box("gear-tooth", Math.cos(a) * 0.85 * s, Math.sin(a) * 0.85 * s, 0,
+          0.24 * s, 0.34 * s, 0.18 * s, mat, node);
+        tooth.rotation.z = a + Math.PI / 2;
+      }
+      for (let i = 0; i < 3; i++) {
+        const spoke = box("gear-spoke", 0, 0, 0, 1.45 * s, 0.13 * s, 0.12 * s, pick(), node);
+        spoke.rotation.z = (i / 3) * Math.PI;
+      }
+      cylinder("gear-hub", 0, 0, 0.05 * s, 0.42 * s, 0.3 * s, gold, node).rotation.x = Math.PI / 2;
+      deliriumAnimated.push({ node, kind: "gear", speed: 0.25 + rand() * 0.5, phase: rand() * 6 });
+    },
+    // Pipe with elbow and valve wheel.
+    (node, s) => {
+      const mat = pick();
+      cylinder("pipe-rise", 0, 0.7 * s, 0, 0.3 * s, 1.5 * s, mat, node);
+      torus("pipe-elbow", 0.35 * s, 1.45 * s, 0, 0.7 * s, 0.28 * s, mat, node);
+      cylinder("pipe-run", 0.85 * s, 1.8 * s, 0, 0.3 * s, 1.1 * s, mat, node).rotation.z = Math.PI / 2;
+      for (const y of [0.25, 1.15]) {
+        torus("pipe-collar", 0, y * s, 0, 0.42 * s, 0.1 * s, gold, node).rotation.x = Math.PI / 2;
+      }
+      const valve = torus("valve-wheel", 0, 0.85 * s, 0.34 * s, 0.55 * s, 0.07 * s, pick(), node);
+      deliriumAnimated.push({ node: valve as unknown as TransformNode, kind: "valve", speed: 0.4 + rand() * 0.6, phase: rand() * 6 });
+    },
+    // Rib arch.
+    (node, s) => {
+      const mat = pick();
+      for (let i = 0; i < 3; i++) {
+        const radius = (0.85 - i * 0.17) * s;
+        const points: Vector3[] = [];
+        for (let k = 0; k <= 16; k++) {
+          const a = (k / 16) * Math.PI;
+          points.push(new Vector3(Math.cos(a) * radius, Math.sin(a) * radius, i * 0.16 * s));
+        }
+        const rib = MeshBuilder.CreateTube("rib", {
+          path: points, radius: 0.055 * s, tessellation: 10,
+        }, scene);
+        rib.material = i === 1 ? gold : mat;
+        rib.parent = node;
+      }
+      sphere("rib-finial", 0, 0.92 * s, 0.16 * s, 0.24 * s, pick(), node);
+    },
+    // Miniature staircase with a tiny climber.
+    (node, s) => {
+      const mat = pick();
+      for (let i = 0; i < 6; i++) {
+        box("mini-step", -0.75 * s + i * 0.3 * s, 0.12 * s + i * 0.24 * s, 0,
+          0.34 * s, 0.12 * s, 0.62 * s, i % 2 ? mat : gold, node);
+      }
+      const climber = new TransformNode("tiny-climber", scene);
+      climber.position.set(0.35 * s, 1.28 * s, 0);
+      climber.parent = node;
+      sphere("climber-body", 0, 0.22 * s, 0, 0.3 * s, pick(), climber);
+      sphere("climber-head", 0, 0.52 * s, 0, 0.24 * s, porcelain, climber);
+      cone("climber-hat", 0, 0.74 * s, 0, 0.3 * s, 0.34 * s, pick(), climber);
+      deliriumAnimated.push({ node: climber, kind: "bob", speed: 1.6 + rand(), phase: rand() * 6 });
+    },
+    // Armillary rings.
+    (node, s) => {
+      cylinder("mini-stand", 0, 0.3 * s, 0, 0.12 * s, 0.6 * s, gold, node);
+      const rings = new TransformNode("mini-armillary", scene);
+      rings.position.set(0, 1.05 * s, 0);
+      rings.parent = node;
+      sphere("mini-sun", 0, 0, 0, 0.26 * s, gold, rings);
+      for (let i = 0; i < 3; i++) {
+        const ring = torus("mini-ring", 0, 0, 0, (1.25 - i * 0.24) * s, 0.05 * s, i ? pick() : gold, rings);
+        ring.rotation.set(i * 0.9, i * 1.3, i * 0.5);
+      }
+      deliriumAnimated.push({ node: rings, kind: "rings", speed: 0.5 + rand() * 0.7, phase: rand() * 6 });
+    },
+    // Scroll: a tapering spiral of beads coiling out of the wall.
+    (node, s) => {
+      const mat = pick();
+      for (let i = 0; i < 14; i++) {
+        const t = i / 13;
+        const a = t * Math.PI * 3.4;
+        const r = (0.72 - t * 0.5) * s;
+        sphere("scroll-bead", Math.cos(a) * r, Math.sin(a) * r + 0.72 * s, t * 0.55 * s,
+          (0.30 - t * 0.17) * s, i % 4 === 3 ? gold : mat, node);
+      }
+      deliriumAnimated.push({ node, kind: "breathe", speed: 0.8 + rand() * 0.6, phase: rand() * 6 });
+    },
+    // Eye that blinks.
+    (node, s) => {
+      const eye = new TransformNode("delirium-eye", scene);
+      eye.parent = node;
+      const white = sphere("eye-white", 0, 0.45 * s, 0, 0.85 * s, porcelain, eye);
+      white.scaling.set(1, 0.82, 0.55);
+      sphere("eye-iris", 0, 0.45 * s, 0.36 * s, 0.42 * s, pick(), eye).scaling.z = 0.4;
+      sphere("eye-pupil", 0, 0.45 * s, 0.48 * s, 0.2 * s, blackFur, eye).scaling.z = 0.35;
+      for (let i = 0; i < 5; i++) {
+        const lash = cone("eye-lash", -0.32 * s + i * 0.16 * s, 0.92 * s, 0.1 * s, 0.07 * s, 0.3 * s, gold, eye);
+        lash.rotation.z = 0.5 - i * 0.25;
+      }
+      deliriumAnimated.push({ node: eye, kind: "blink", speed: 0.5 + rand() * 0.7, phase: rand() * 6 });
+    },
+    // Tiny cat, some in a top hat: the house critter.
+    (node, s) => {
+      const cat = new TransformNode("tiny-cat", scene);
+      cat.parent = node;
+      const body = sphere("tiny-cat-body", 0, 0.34 * s, 0, 0.55 * s, blackFur, cat);
+      body.scaling.set(0.9, 1.05, 0.85);
+      sphere("tiny-cat-chest", 0, 0.36 * s, 0.2 * s, 0.34 * s, whiteFur, cat);
+      sphere("tiny-cat-head", 0, 0.82 * s, 0, 0.46 * s, blackFur, cat);
+      sphere("tiny-cat-muzzle", 0, 0.76 * s, 0.18 * s, 0.26 * s, whiteFur, cat);
+      for (const side of [-1, 1]) {
+        cone("tiny-cat-ear", side * 0.15 * s, 1.12 * s, 0, 0.18 * s, 0.3 * s, blackFur, cat);
+        sphere("tiny-cat-eye", side * 0.11 * s, 0.88 * s, 0.2 * s, 0.09 * s, goldenEye, cat);
+      }
+      if (rand() > 0.45) {
+        cylinder("top-hat-brim", 0, 1.14 * s, 0, 0.62 * s, 0.06 * s, pick(), cat);
+        cylinder("top-hat", 0, 1.42 * s, 0, 0.42 * s, 0.55 * s, pick(), cat);
+      }
+      for (let i = 0; i < 4; i++) {
+        sphere("tiny-cat-tail", 0.3 * s + i * 0.1 * s, 0.18 * s + i * 0.16 * s, -0.2 * s,
+          0.14 * s, i === 3 ? whiteFur : blackFur, cat);
+      }
+      deliriumAnimated.push({ node: cat, kind: "bob", speed: 1.2 + rand(), phase: rand() * 6 });
+    },
+    // Gizmo: teapot or clock, by lot.
+    (node, s) => {
+      const mat = pick();
+      if (rand() > 0.5) {
+        const pot = sphere("teapot", 0, 0.5 * s, 0, 0.95 * s, mat, node);
+        pot.scaling.y = 0.82;
+        cone("teapot-spout", 0.58 * s, 0.62 * s, 0, 0.24 * s, 0.65 * s, mat, node).rotation.z = -0.9;
+        torus("teapot-handle", -0.55 * s, 0.55 * s, 0, 0.5 * s, 0.08 * s, gold, node);
+        sphere("teapot-lid", 0, 0.95 * s, 0, 0.22 * s, gold, node);
+      } else {
+        cylinder("clock-case", 0, 0.62 * s, 0, 1.05 * s, 0.24 * s, mat, node).rotation.x = Math.PI / 2;
+        cylinder("clock-face", 0, 0.62 * s, 0.14 * s, 0.88 * s, 0.06 * s, porcelain, node).rotation.x = Math.PI / 2;
+        const hour = box("clock-hand", 0.12 * s, 0.72 * s, 0.2 * s, 0.07 * s, 0.42 * s, 0.04 * s, blackFur, node);
+        hour.rotation.z = -0.7;
+        const minute = box("clock-hand", -0.05 * s, 0.82 * s, 0.2 * s, 0.05 * s, 0.58 * s, 0.04 * s, blackFur, node);
+        minute.rotation.z = 0.35;
+        deliriumAnimated.push({ node: minute as unknown as TransformNode, kind: "clock", speed: 0.5, phase: 0 });
+      }
+    },
+    // Fleur-de-lis ornament cluster.
+    (node, s) => {
+      const mat = pick();
+      cone("fleur-center", 0, 0.85 * s, 0, 0.42 * s, 1.1 * s, mat, node);
+      for (const side of [-1, 1]) {
+        const petal = cone("fleur-petal", side * 0.42 * s, 0.55 * s, 0, 0.34 * s, 0.8 * s, mat, node);
+        petal.rotation.z = side * 0.65;
+        sphere("fleur-dot", side * 0.62 * s, 0.18 * s, 0, 0.2 * s, gold, node);
+      }
+      torus("fleur-band", 0, 0.34 * s, 0, 0.72 * s, 0.1 * s, gold, node).rotation.x = Math.PI / 2;
+      sphere("fleur-gem", 0, 0.34 * s, 0.3 * s, 0.2 * s, pick(), node);
+    },
+  ];
+
+  // Surfaces the machinery can grow on: facade, roofline, wings,
+  // orangery, garden statues and the avenue lamps' neighbourhood.
+  interface Surface { x: [number, number]; y: [number, number]; z: number; rotY: number }
+  const surfaces: Surface[] = [
+    { x: [-14, 14], y: [1.2, 9.6], z: -7.05, rotY: Math.PI },
+    { x: [-14, 14], y: [10.6, 11.9], z: -5.4, rotY: Math.PI },
+    { x: [-21.5, -15.5], y: [1.5, 7.6], z: -4.8, rotY: Math.PI },
+    { x: [15.5, 21.5], y: [1.5, 7.6], z: -4.8, rotY: Math.PI },
+    { x: [26, 40], y: [7.6, 8.6], z: -16.5, rotY: Math.PI },
+    { x: [-40, -26], y: [6.9, 7.8], z: -23.5, rotY: Math.PI },
+  ];
+  const grown: Array<{ x: number; y: number; z: number; r: number }> = [];
+  const sizes = [2.3, 1.9, 1.6, 1.35, 1.15, 0.95, 0.8, 0.68];
+  let placed = 0;
+  for (const size of sizes) {
+    for (let attempt = 0; attempt < 26 && placed < 64; attempt++) {
+      const surface = surfaces[Math.floor(rand() * surfaces.length)];
+      const x = surface.x[0] + rand() * (surface.x[1] - surface.x[0]);
+      const y = surface.y[0] + rand() * (surface.y[1] - surface.y[0]);
+      const z = surface.z - rand() * 0.35;
+      // Keep the doorway and the coat of arms clear: canon first.
+      if (Math.abs(x) < 2.6 && y < 6.2 && z > -8) continue;
+      if (Math.abs(x) < 1.9 && y > 6.2 && y < 9.2 && z > -8) continue;
+      const r = size * 0.95;
+      if (grown.some((g) => Math.hypot(g.x - x, g.y - y, g.z - z) < (g.r + r) * 0.82)) continue;
+      grown.push({ x, y, z, r });
+      const node = part(x, y, z, surface.rotY + (rand() - 0.5) * 0.16);
+      builders[Math.floor(rand() * builders.length)](node, size * (0.85 + rand() * 0.35));
+      placed++;
+    }
+  }
+  root.getChildMeshes(false).forEach((mesh) => { mesh.isPickable = false; });
+}
+
+function updateDelirium(dt: number, t: number): void {
+  if (!deliriumOn || !deliriumMotion) return;
+  for (const item of deliriumAnimated) {
+    const node = item.node;
+    switch (item.kind) {
+      case "gear": node.rotation.z += dt * item.speed; break;
+      case "valve": node.rotation.z += dt * item.speed * 2; break;
+      case "rings":
+        node.rotation.y += dt * item.speed;
+        node.rotation.x = Math.sin(t * 0.6 + item.phase) * 0.45;
+        break;
+      case "bob": node.position.y += Math.sin(t * item.speed * 3 + item.phase) * dt * 0.14; break;
+      case "breathe": {
+        const s = 1 + Math.sin(t * item.speed + item.phase) * 0.07;
+        node.scaling.set(s, s, s);
+        break;
+      }
+      case "blink": {
+        const cycle = (t * item.speed + item.phase) % 4;
+        node.scaling.y = cycle > 3.82 ? 0.12 : 1;
+        break;
+      }
+      case "clock": node.rotation.z -= dt * item.speed; break;
+    }
+  }
+}
+
+growDelirium();
+
+// ---------------------------------------------------------------- camera & player
+const camera = new ArcRotateCamera("estateCamera", -Math.PI / 2, 1.08, 15, new Vector3(0, 2, -18), scene);
+camera.lowerRadiusLimit = 2.2;
+camera.upperRadiusLimit = 95;
+camera.wheelPrecision = 30;
+camera.panningSensibility = 0;
+camera.minZ = 0.1;
+camera.maxZ = 420;
+camera.attachControl(canvas, true);
+
+// Painterly finish in the spirit of the reference: soft bloom on gold and
+// lamps, a vignette, a whisper of grain and chromatic fringing.
+const pipeline = new DefaultRenderingPipeline("estatePipeline", true, scene, [camera]);
+pipeline.bloomEnabled = true;
+pipeline.bloomThreshold = 0.72;
+pipeline.bloomWeight = 0.32;
+pipeline.bloomKernel = 48;
+pipeline.imageProcessingEnabled = true;
+pipeline.imageProcessing.vignetteEnabled = true;
+pipeline.imageProcessing.vignetteWeight = 1.15;
+pipeline.imageProcessing.vignetteColor = new Color4(0.05, 0.03, 0.02, 0);
+pipeline.imageProcessing.contrast = 1.06;
+pipeline.imageProcessing.exposure = 1.04;
+pipeline.grainEnabled = true;
+pipeline.grain.intensity = 5;
+pipeline.grain.animated = true;
+pipeline.chromaticAberrationEnabled = true;
+pipeline.chromaticAberration.aberrationAmount = 6;
+
+type CameraMode = "third" | "first" | "overview";
+let cameraMode: CameraMode = "third";
+
+interface SaveState { x: number; z: number; heading: number; evening: boolean; visits: number }
+const SAVE_KEY = "marquis-estate-save-v2";
+let save: SaveState = { x: 0, z: -24, heading: 0, evening: false, visits: 0 };
+try {
+  const raw = localStorage.getItem(SAVE_KEY);
+  if (raw) save = { ...save, ...(JSON.parse(raw) as Partial<SaveState>) };
+} catch { /* local-first: a broken save must not break the estate */ }
+save.visits += 1;
+
+marquis.position.set(save.x, 0, save.z);
+let heading = save.heading;
+marquis.rotation.y = heading;
+
+let evening = save.evening;
+let dayFactor = evening ? 0 : 1; // 1 = day, 0 = evening
+let dayTarget = dayFactor;
+
+function persist(): void {
+  save.x = marquis.position.x;
+  save.z = marquis.position.z;
+  save.heading = heading;
+  save.evening = evening;
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch { /* private mode */ }
+}
+window.addEventListener("beforeunload", persist);
+window.setInterval(persist, 5000);
+
+const keys = new Set<string>();
+const joyVector = { x: 0, y: 0 };
 canvas.tabIndex = 0;
-
-canvas.addEventListener("pointerdown", () => {
-  canvas.focus();
-});
+canvas.addEventListener("pointerdown", () => canvas.focus());
 
 document.addEventListener("keydown", (event: KeyboardEvent) => {
-  if (["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight"].includes(event.code)) {
+  if (["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight", "Space"].includes(event.code)) {
     event.preventDefault();
-    movementKeys.add(event.code);
+    keys.add(event.code);
   }
+  if (event.repeat) return;
+  if (event.code === "KeyE") interact();
+  if (event.code === "KeyV") toggleFirstPerson();
+  if (event.code === "KeyO") toggleOverview();
+  if (event.code === "KeyN") toggleEvening();
+  if (event.code === "KeyR") resetVisit();
+  if (event.code === "KeyG") growAnother();
+  if (event.code === "KeyL") cycleLook();
+  if (event.code === "KeyM") toggleDeliriumMotion();
 }, true);
+document.addEventListener("keyup", (event: KeyboardEvent) => keys.delete(event.code), true);
+window.addEventListener("blur", () => keys.clear());
 
-document.addEventListener("keyup", (event: KeyboardEvent) => {
-  movementKeys.delete(event.code);
-}, true);
-
-window.addEventListener("blur", () => {
-  movementKeys.clear();
-});
-
-scene.onBeforeRenderObservable.add(() => {
-  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
-  const fast = movementKeys.has("ShiftLeft") || movementKeys.has("ShiftRight");
-  const speed = fast ? 30 : 14;
-
-  const forward = new Vector3(
-    -Math.cos(camera.alpha),
-    0,
-    -Math.sin(camera.alpha)
-  );
-
-  const right = new Vector3(
-    -Math.sin(camera.alpha),
-    0,
-    Math.cos(camera.alpha)
-  );
-
-  const movement = Vector3.Zero();
-
-  if (movementKeys.has("KeyW")) movement.addInPlace(forward);
-  if (movementKeys.has("KeyS")) movement.subtractInPlace(forward);
-  if (movementKeys.has("KeyD")) movement.addInPlace(right);
-  if (movementKeys.has("KeyA")) movement.subtractInPlace(right);
-
-  if (movement.lengthSquared() > 0) {
-    movement.normalize().scaleInPlace(speed * dt);
-    camera.target.addInPlace(movement);
+function toggleFirstPerson(): void {
+  cameraMode = cameraMode === "first" ? "third" : "first";
+  camera.radius = cameraMode === "first" ? 2.4 : 11;
+  marquis.setEnabled(cameraMode !== "first");
+  showToast("Камера", cameraMode === "first"
+    ? "Світ очима Маркіза. Золотисті очі, спокійна хода."
+    : "Маркіз знову в кадрі — камзол, хвіст і гідність.");
+}
+function toggleOverview(): void {
+  cameraMode = cameraMode === "overview" ? "third" : "overview";
+  if (cameraMode === "overview") {
+    camera.target.set(0, 4, 0);
+    camera.radius = 58;
+    camera.beta = 0.95;
+    showToast("Огляд маєтку", "Maison de Kotsky з висоти: палац, сад, оранжерея, стайня. WASD рухає огляд, O — назад до Маркіза.");
+  } else {
+    camera.radius = 11;
   }
-});
+}
+function toggleEvening(): void {
+  evening = !evening;
+  dayTarget = evening ? 0 : 1;
+  persist();
+  showToast(evening ? "Вечір у маєтку" : "Ранок у маєтку", evening
+    ? "Ліхтарі, вікна салону й перші зорі. Маркіз любить цю годину."
+    : "Сад прокидається. Капітал працює, час працює — Маркіз лише споглядає.");
+}
+function resetVisit(): void {
+  marquis.position.set(0, 0, -24);
+  heading = 0;
+  cameraMode = "third";
+  marquis.setEnabled(true);
+  camera.alpha = -Math.PI / 2;
+  camera.radius = 13;
+  persist();
+  showToast("Під'їзна алея", "Візит починається спочатку — з гідністю і без поспіху.");
+}
+
+function syncDeliriumButton(): void {
+  const btn = document.getElementById("btnDelirium");
+  if (btn) btn.textContent = deliriumOn ? "Деліріум: увімк." : "Деліріум: вимк.";
+}
+function toggleDelirium(): void {
+  deliriumOn = !deliriumOn;
+  deliriumRoot?.setEnabled(deliriumOn);
+  persistDelirium(); syncDeliriumButton();
+  showToast("Деліріум", deliriumOn
+    ? "Орнаментальна машинерія знову росте на палаці: шестерні, сувої, очі й крихітні коти."
+    : "Машинерія зникла. Маєток знову стриманий і канонічний.");
+}
+function growAnother(): void {
+  deliriumSeed = (deliriumSeed * 1103515245 + 12345) >>> 0;
+  deliriumOn = true;
+  growDelirium();
+  persistDelirium(); syncDeliriumButton();
+  showToast("Вирощено ще", `Нова машинерія на тій самій формі. Вигляд: «${DELIRIUM_LOOKS[deliriumLook].name}».`);
+}
+function cycleLook(): void {
+  deliriumLook = (deliriumLook + 1) % DELIRIUM_LOOKS.length;
+  deliriumOn = true;
+  growDelirium();
+  persistDelirium(); syncDeliriumButton();
+  showToast("Вигляд", `«${DELIRIUM_LOOKS[deliriumLook].name}» — та сама форма, інший орнамент і палітра.`);
+}
+function toggleDeliriumMotion(): void {
+  deliriumMotion = !deliriumMotion;
+  showToast("Рух машинерії", deliriumMotion
+    ? "Шестерні й кільця рушають, очі кліпають, крихітні коти підстрибують."
+    : "Машинерія завмерла, як гравюра.");
+}
+document.getElementById("btnDelirium")?.addEventListener("click", toggleDelirium);
+document.getElementById("btnGrow")?.addEventListener("click", growAnother);
+document.getElementById("btnLook")?.addEventListener("click", cycleLook);
+syncDeliriumButton();
+document.getElementById("btnEvening")?.addEventListener("click", toggleEvening);
+document.getElementById("btnCamera")?.addEventListener("click", toggleFirstPerson);
+document.getElementById("btnOverview")?.addEventListener("click", toggleOverview);
+document.getElementById("btnInteract")?.addEventListener("click", () => interact());
+
+// Touch joystick.
+const joyBase = document.getElementById("joystick");
+const joyKnob = document.getElementById("joystickKnob");
+if (joyBase && joyKnob) {
+  let joyId: number | null = null;
+  const setKnob = (dx: number, dy: number): void => {
+    joyKnob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+  };
+  joyBase.addEventListener("pointerdown", (e) => {
+    joyId = e.pointerId;
+    joyBase.setPointerCapture(e.pointerId);
+  });
+  joyBase.addEventListener("pointermove", (e) => {
+    if (e.pointerId !== joyId) return;
+    const rect = joyBase.getBoundingClientRect();
+    let dx = e.clientX - (rect.left + rect.width / 2);
+    let dy = e.clientY - (rect.top + rect.height / 2);
+    const len = Math.hypot(dx, dy);
+    const max = rect.width / 2 - 8;
+    if (len > max) { dx = dx / len * max; dy = dy / len * max; }
+    joyVector.x = dx / max;
+    joyVector.y = dy / max;
+    setKnob(dx, dy);
+  });
+  const endJoy = (e: PointerEvent): void => {
+    if (e.pointerId !== joyId) return;
+    joyId = null;
+    joyVector.x = 0; joyVector.y = 0;
+    setKnob(0, 0);
+  };
+  joyBase.addEventListener("pointerup", endJoy);
+  joyBase.addEventListener("pointercancel", endJoy);
+}
+
+// ---------------------------------------------------------------- interactions
+interface Hotspot {
+  id: string; x: number; z: number; radius: number;
+  prompt: string; title: string; text: string; action?: () => void;
+}
+const hotspots: Hotspot[] = [
+  {
+    id: "door", x: 0, z: -8.6, radius: 3.4,
+    prompt: "E — двері палацу", title: "Двері Maison de Kotsky",
+    text: "Двері відчиняються без скрипу. У цьому домі навіть механіка знає манери.",
+    action: () => { doorTarget = doorTarget > 0.5 ? 0 : 1; },
+  },
+  {
+    id: "armillary", x: 0, z: 2.9, radius: 2.6,
+    prompt: "E — торкнутися армілярної сфери", title: "Армілярна сфера",
+    text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.",
+    action: () => { armillaryBoost = 2.4; },
+  },
+  {
+    id: "chess", x: -7.5, z: -0.6, radius: 2.7,
+    prompt: "E — хід конем", title: "Хід конем",
+    text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.",
+    action: () => { knightMoved = !knightMoved; knightAnim = 0; },
+  },
+  {
+    id: "clepsydra", x: 10.6, z: 0, radius: 2.5,
+    prompt: "E — перевернути клепсидру", title: "Клепсидра",
+    text: "Пісок сиплеться сам. Час працює. Маркіз — ні.",
+    action: () => { clepsydraTarget += Math.PI; },
+  },
+  {
+    id: "tea", x: 11.05, z: 0.9, radius: 2.2,
+    prompt: "E — Earl Grey", title: "Earl Grey",
+    text: "Ложка була в чашці з першого кадру. Так і має бути.",
+    action: () => { teaSteamOn = !teaSteamOn; },
+  },
+  {
+    id: "fireplace", x: 12.4, z: 0, radius: 3.0,
+    prompt: "E — камін", title: "Камін",
+    text: "Вогонь, оксамит і тиша. Три речі, які не потребують пояснень.",
+  },
+  {
+    id: "piano", x: -11.5, z: -3.6, radius: 3.2,
+    prompt: "E — рояль", title: "Рояль",
+    text: "Бах. Одна прелюдія — і салон знову має пропорції.",
+  },
+  {
+    id: "fountain", x: 15, z: 16.8, radius: 3.4,
+    prompt: "E — фонтан", title: "Фонтан",
+    text: "Вода повертається вгору лише для того, щоб красиво впасти. Як і капітал — тільки навпаки.",
+  },
+  {
+    id: "orangery", x: 33, z: -20.6, radius: 3.6,
+    prompt: "E — оранжерея", title: "Оранжерея",
+    text: "Цитруси під склом: літо, яке погодилося жити за розкладом дому.",
+  },
+  {
+    id: "chess-lawn", x: 0, z: 31, radius: 4.2,
+    prompt: "E — шаховий газон", title: "Шаховий газон",
+    text: "Партія розміром із сад. Маркіз уже бачить третій хід.",
+  },
+];
+let activeHotspot: Hotspot | null = null;
+let toastTimer = 0;
+
+function showToast(title: string, text: string): void {
+  if (!toastEl || !toastTitle || !toastText) return;
+  toastTitle.textContent = title;
+  toastText.textContent = text;
+  toastEl.classList.add("visible");
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => toastEl.classList.remove("visible"), 5200);
+}
+
+function interact(): void {
+  if (!activeHotspot) return;
+  activeHotspot.action?.();
+  showToast(activeHotspot.title, activeHotspot.text);
+  persist();
+}
+
+// ---------------------------------------------------------------- movement
+let walkPhase = 0;
+let movingAmount = 0;
+let hopVelocity = 0;
+let hopHeight = 0;
+
+function resolveCollisions(pos: Vector3): void {
+  const r = 0.42;
+  for (const c of colliders) {
+    // The palace doorway is a real gap in the front wall; colliders already
+    // leave it open, but a closed door must block it.
+    const nx = Math.max(c.minX, Math.min(pos.x, c.maxX));
+    const nz = Math.max(c.minZ, Math.min(pos.z, c.maxZ));
+    const dx = pos.x - nx, dz = pos.z - nz;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < r * r) {
+      if (d2 > 1e-6) {
+        const d = Math.sqrt(d2);
+        pos.x = nx + dx / d * r;
+        pos.z = nz + dz / d * r;
+      } else {
+        pos.z = c.minZ - r;
+      }
+    }
+  }
+  for (const c of circles) {
+    const dx = pos.x - c.x, dz = pos.z - c.z;
+    const rr = c.r + r;
+    const d2 = dx * dx + dz * dz;
+    if (d2 < rr * rr && d2 > 1e-6) {
+      const d = Math.sqrt(d2);
+      pos.x = c.x + dx / d * rr;
+      pos.z = c.z + dz / d * rr;
+    }
+  }
+  if (doorOpenAmount < 0.55 && Math.abs(pos.x) < 1.7 && pos.z > -7.3 && pos.z < -5.8) {
+    pos.z = marquis.position.z <= -6.55 ? -7.3 : -5.8;
+  }
+  pos.x = Math.max(-44.5, Math.min(44.5, pos.x));
+  pos.z = Math.max(-44.5, Math.min(44.5, pos.z));
+}
+
+function updatePlayer(dt: number): void {
+  const forward = new Vector3(-Math.cos(camera.alpha), 0, -Math.sin(camera.alpha));
+  const right = new Vector3(-Math.sin(camera.alpha), 0, Math.cos(camera.alpha));
+  const move = Vector3.Zero();
+  if (keys.has("KeyW")) move.addInPlace(forward);
+  if (keys.has("KeyS")) move.subtractInPlace(forward);
+  if (keys.has("KeyD")) move.addInPlace(right);
+  if (keys.has("KeyA")) move.subtractInPlace(right);
+  if (joyVector.x !== 0 || joyVector.y !== 0) {
+    move.addInPlace(forward.scale(-joyVector.y)).addInPlace(right.scale(joyVector.x));
+  }
+
+  if (cameraMode === "overview") {
+    if (move.lengthSquared() > 0) {
+      move.normalize().scaleInPlace(26 * dt);
+      camera.target.addInPlace(move);
+      camera.target.x = Math.max(-48, Math.min(48, camera.target.x));
+      camera.target.z = Math.max(-48, Math.min(48, camera.target.z));
+    }
+    movingAmount = Math.max(0, movingAmount - dt * 4);
+    return;
+  }
+
+  const fast = keys.has("ShiftLeft") || keys.has("ShiftRight");
+  const speed = fast ? 7.2 : 4.1;
+  if (move.lengthSquared() > 0) {
+    move.normalize();
+    const targetHeading = Math.atan2(move.x, move.z);
+    let diff = targetHeading - heading;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    heading += diff * Math.min(1, dt * 10);
+    marquis.position.addInPlace(move.scale(speed * dt));
+    resolveCollisions(marquis.position);
+    movingAmount = Math.min(1, movingAmount + dt * 6);
+    walkPhase += dt * (fast ? 11 : 8);
+  } else {
+    movingAmount = Math.max(0, movingAmount - dt * 5);
+  }
+  marquis.rotation.y = heading;
+
+  if (keys.has("Space") && hopHeight <= 0) hopVelocity = 3.4;
+  if (hopHeight > 0 || hopVelocity > 0) {
+    hopHeight += hopVelocity * dt;
+    hopVelocity -= 9.5 * dt;
+    if (hopHeight <= 0) { hopHeight = 0; hopVelocity = 0; }
+  }
+  const bob = Math.abs(Math.sin(walkPhase)) * 0.055 * movingAmount;
+  marquis.position.y = bob + hopHeight;
+
+  // Limb swing, tail sway, breathing: one precise gesture, no fuss.
+  const swing = Math.sin(walkPhase) * 0.55 * movingAmount;
+  if (marquisParts.legL) marquisParts.legL.rotation.x = swing;
+  if (marquisParts.legR) marquisParts.legR.rotation.x = -swing;
+  if (marquisParts.armL) marquisParts.armL.rotation.x = -swing * 0.7;
+  if (marquisParts.armR) marquisParts.armR.rotation.x = swing * 0.7;
+  const t = performance.now() / 1000;
+  if (marquisParts.tail) {
+    marquisParts.tail.rotation.y = Math.sin(t * 1.7) * 0.28;
+    marquisParts.tail.rotation.x = Math.sin(t * 1.1) * 0.08 - movingAmount * 0.15;
+  }
+  if (marquisParts.head) {
+    marquisParts.head.rotation.y = Math.sin(t * 0.45) * 0.10 * (1 - movingAmount);
+    marquisParts.head.position.y = 1.62 + Math.sin(t * 1.9) * 0.012;
+  }
+
+  const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
+  const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
+  camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
+}
+
+// ---------------------------------------------------------------- day / evening
+function lerp(a: number, b: number, t: number): number { return a + (b - a) * t; }
+function lerpColor(day: Color3, night: Color3, t: number): Color3 {
+  return new Color3(lerp(night.r, day.r, t), lerp(night.g, day.g, t), lerp(night.b, day.b, t));
+}
+
+function updateEnvironment(dt: number, t: number): void {
+  dayFactor += (dayTarget - dayFactor) * Math.min(1, dt * 1.4);
+  const d = dayFactor;
+  scene.clearColor = Color4.FromColor3(lerpColor(
+    new Color3(0.62, 0.74, 0.88), new Color3(0.05, 0.08, 0.17), d));
+  scene.fogColor = lerpColor(new Color3(0.62, 0.74, 0.88), new Color3(0.05, 0.08, 0.17), d);
+  sun.intensity = lerp(0.12, 1.35, d);
+  sun.diffuse = lerpColor(new Color3(1, 0.96, 0.88), new Color3(0.55, 0.65, 0.95), d);
+  hemi.intensity = lerp(0.32, 0.95, d);
+  salonLight.intensity = lerp(1.15, 0.5, d);
+  fireLight.intensity = lerp(1.25, 0.65, d) + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.05;
+  windowGlow.emissiveColor = lerpColor(new Color3(0.02, 0.03, 0.04), new Color3(0.55, 0.36, 0.14), d);
+  lampGlow.emissiveColor = lerpColor(new Color3(0.25, 0.18, 0.05), new Color3(0.95, 0.68, 0.28), d);
+  if (starMat) {
+    starMat.alpha = (1 - d) * 0.95;
+    starMat.emissiveColor = new Color3(0.8, 0.85, 1).scale(1 - d);
+  }
+  if (fireflySystem) {
+    const a = (1 - d) * 0.9;
+    fireflySystem.color1.a = a;
+    fireflySystem.color2.a = a * 0.8;
+  }
+  cloudMat.alpha = lerp(0.35, 0.88, d);
+
+  for (const cloud of clouds) {
+    cloud.position.x += dt * 0.55;
+    if (cloud.position.x > 95) cloud.position.x = -95;
+  }
+  for (const bird of birds) {
+    const a = t * 0.07 + bird.phase;
+    bird.root.position.set(Math.cos(a) * bird.radius, bird.height + Math.sin(t * 0.9 + bird.phase) * 1.2, Math.sin(a) * bird.radius);
+    bird.root.rotation.y = -a;
+    const flap = Math.sin(t * 7 + bird.phase * 3) * 0.55;
+    bird.wingL.rotation.z = flap;
+    bird.wingR.rotation.z = -flap;
+  }
+  swayingCrowns.forEach((crown, i) => {
+    crown.rotation.z = Math.sin(t * 0.8 + i * 1.7) * 0.018;
+    crown.rotation.x = Math.cos(t * 0.63 + i) * 0.014;
+  });
+  fountainWaters.forEach((water, i) => {
+    const s = 1 + Math.sin(t * 2.2 + i * 2) * 0.012;
+    water.scaling.set(s, 1, s);
+  });
+  flameMeshes.forEach((flame, i) => {
+    const s = 1 + Math.sin(t * 13 + i * 2.3) * 0.16;
+    flame.scaling.set(1, s, 1);
+  });
+
+  // Canonical objects keep their own quiet motion.
+  armillaryBoost = Math.max(0, armillaryBoost - dt * 0.35);
+  armillarySpin = 0.25 + armillaryBoost;
+  armillaryRings.forEach((ring, i) => {
+    ring.rotation.y += dt * armillarySpin * (i % 2 ? -1 : 1) * (0.7 + i * 0.22);
+    ring.rotation.x += dt * armillarySpin * 0.35 * (i % 2 ? 1 : -1);
+  });
+  if (knightAnim < 1) {
+    knightAnim = Math.min(1, knightAnim + dt * 1.6);
+    const e = knightAnim;
+    const from = knightHome;
+    const to = new Vector3(knightHome.x + 0.42, knightHome.y, knightHome.z - 0.84);
+    const a = knightMoved ? from : to;
+    const b = knightMoved ? to : from;
+    knightPiece.position.set(
+      lerp(a.x, b.x, e),
+      a.y + Math.sin(e * Math.PI) * 0.55,
+      lerp(a.z, b.z, e),
+    );
+    knightPiece.rotation.y = -Math.PI / 4 + Math.sin(e * Math.PI) * 0.6;
+  }
+  clepsydraFlip += (clepsydraTarget - clepsydraFlip) * Math.min(1, dt * 3.2);
+  if (clepsydra) clepsydra.rotation.z = clepsydraFlip;
+
+  // Doors open for the Marquis, and stay open while he is near.
+  const nearDoor = Math.abs(marquis.position.x) < 3.2 && Math.abs(marquis.position.z + 6.55) < 3.4;
+  const goal = nearDoor ? 1 : doorTarget;
+  doorOpenAmount += (goal - doorOpenAmount) * Math.min(1, dt * 3.5);
+  doorPivots.forEach((pivot, i) => {
+    const side = i === 0 ? -1 : 1;
+    pivot.rotation.y = side * doorOpenAmount * 1.85;
+  });
+
+  // Nearest hotspot drives the prompt.
+  activeHotspot = null;
+  let best = Infinity;
+  for (const spot of hotspots) {
+    const dist = Math.hypot(marquis.position.x - spot.x, marquis.position.z - spot.z);
+    if (dist < spot.radius && dist < best) { best = dist; activeHotspot = spot; }
+  }
+  if (promptEl) {
+    if (activeHotspot && cameraMode !== "overview") {
+      promptEl.textContent = activeHotspot.prompt;
+      promptEl.classList.add("visible");
+    } else {
+      promptEl.classList.remove("visible");
+    }
+  }
+}
+
+// ---------------------------------------------------------------- run
+if (statusEl) {
+  statusEl.textContent = save.visits > 1
+    ? `MAISON DE KOTSKY · ВІЗИТ №${save.visits} · МІСЦЕ ЗБЕРЕЖЕНО`
+    : "MAISON DE KOTSKY · ПЕРШИЙ ВІЗИТ";
+}
+if (errorPanel) { errorPanel.hidden = true; errorPanel.textContent = ""; }
+camera.target.set(marquis.position.x, 1.35, marquis.position.z);
+showToast("Maison de Kotsky",
+  "Маркіз на під'їзній алеї. WASD — хода, миша — огляд, E — взаємодія. Палац відчинено.");
+
 engine.runRenderLoop(() => {
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
+  const t = performance.now() / 1000;
+  updatePlayer(dt);
+  updateEnvironment(dt, t);
+  updateDelirium(dt, t);
   scene.render();
 });
 
-window.addEventListener("resize", () => {
-  engine.resize();
-});
+window.addEventListener("resize", () => engine.resize());
 
-if (status) {
-  status.textContent = "MAISON DE KOTSKY · SCENE RENDERING";
-}
-
-if (errorPanel) {
-  errorPanel.hidden = true;
-  errorPanel.textContent = "";
-}
-
-// Havok is initialized after rendering starts.
-// A physics initialization failure must not hide the estate.
+// Havok after rendering starts: a physics failure must not hide the estate.
 void (async () => {
   try {
     const havok = await HavokPhysics();
     const plugin = new HavokPlugin(true, havok);
     scene.enablePhysics(new Vector3(0, -9.81, 0), plugin);
-
-    if (status) {
-      status.textContent = "MAISON DE KOTSKY · BABYLON + HAVOK READY";
-    }
+    const ground = box("physics-ground", 0, -0.55, 0, 104, 0.9, 104, lawn);
+    ground.isVisible = false;
+    new PhysicsAggregate(ground, PhysicsShapeType.BOX, { mass: 0 }, scene);
+    const crate = box("service-crate", -29.5, 2.2, -12, 1.1, 1.1, 1.1, woodLight);
+    crate.rotation.y = 0.4;
+    new PhysicsAggregate(crate, PhysicsShapeType.BOX, { mass: 2, restitution: 0.25 }, scene);
+    if (statusEl) statusEl.textContent = "MAISON DE KOTSKY · BABYLON + HAVOK READY";
   } catch (error) {
     console.error("Havok initialization failed:", error);
-
-    if (status) {
-      status.textContent = "MAISON DE KOTSKY · VISUAL MODE";
-    }
+    if (statusEl) statusEl.textContent = "MAISON DE KOTSKY · VISUAL MODE";
   }
 })();
 
-console.log("Maison de Kotsky scene initialized.");
+console.log("Maison de Kotsky — Sprint 02 inhabited estate initialized.");

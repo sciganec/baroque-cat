@@ -4,6 +4,7 @@
 
 - **Root Streamlit app** — the original Python application in `app.py`.
 - **Marquis Estate** — a separate local-first 3D environment in `estate/`, built with Babylon.js, TypeScript, Vite and Havok Physics.
+  **Play it online:** https://sciganec.github.io/baroque-cat/estate-live/
 
 The 3D subsystem does not replace the Streamlit app and has its own dependencies and commands.
 
