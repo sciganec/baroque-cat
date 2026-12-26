@@ -33,14 +33,15 @@ interface DayScene {
 }
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
-  { title: "Оранжерея", text: "Цитруси під склом. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
+  { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
-  { title: "Армілярна сфера", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
-  { title: "Хід конем", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
-  { title: "Рояль", text: "Бах. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
-  { title: "Клепсидра і Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша. «Найкращий хід іноді полягає в тому, щоб не робити жодного».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
+  { title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
+  { title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
+  { title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
+  { title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
+  { title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
   { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
 let observerMode = true;
@@ -1025,7 +1026,7 @@ makeParticles();
     sphere("banner-diamond", side * 6.2, 4.7, -6.78, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
   const tree = new TransformNode("christmas-tree", scene);
-  tree.position.set(-8.2, 0, 3.6);
+  tree.position.set(10.6, 0, 3.7);
   cylinder("tree-trunk", 0, 0.35, 0, 0.22, 0.7, wood, tree);
   const pine = material("pine-green", new Color3(0.08, 0.24, 0.13));
   for (let i = 0; i < 4; i++) cone("tree-tier", 0, 1.1 + i * 0.85, 0, 2.5 - i * 0.48, 1.5, pine, tree);
@@ -1057,6 +1058,49 @@ makeParticles();
       }
     }
   }
+}
+
+
+{
+  // Sun patch on the salon floor — the Marquis's movable appointment.
+  const patch = cylinder("sun-patch", -2.2, 0.03, 2.6, 3.4, 0.04,
+    material("sun-patch", new Color3(0.95, 0.80, 0.45), new Color3(0.35, 0.24, 0.06)));
+  patch.scaling.z = 0.62;
+  patch.material!.alpha = 0.5;
+  // Open book left on the interesting page, by the tea.
+  const bookL = box("open-book-l", 10.55, 1.06, -0.55, 0.42, 0.04, 0.58, porcelain);
+  bookL.rotation.z = 0.10;
+  const bookR = box("open-book-r", 10.97, 1.06, -0.55, 0.42, 0.04, 0.58, porcelain);
+  bookR.rotation.z = -0.10;
+  box("book-cover", 10.76, 1.02, -0.55, 0.92, 0.04, 0.64, velvet);
+  // Strawberries: eat not much, but with understanding.
+  cylinder("berry-bowl", 11.55, 1.04, 0.75, 0.42, 0.16, porcelain);
+  const berry = material("strawberry", new Color3(0.72, 0.10, 0.14));
+  for (let i = 0; i < 8; i++) {
+    const a = i * 0.785;
+    cone("strawberry", 11.55 + Math.cos(a) * 0.13, 1.18, 0.75 + Math.sin(a) * 0.13,
+      0.13, 0.20, berry).rotation.x = Math.PI;
+  }
+  // Crystal decanter of mineral water.
+  sphere("decanter", 10.35, 1.18, 0.85, 0.34, glass).scaling.y = 1.25;
+  cylinder("decanter-neck", 10.35, 1.48, 0.85, 0.11, 0.34, glass);
+  // Autumn leaves over the avenue — his favourite season.
+  const leaves = new ParticleSystem("autumn-leaves", 220, scene);
+  leaves.particleTexture = dotTexture();
+  leaves.emitter = new Vector3(0, 9, -20);
+  leaves.minEmitBox = new Vector3(-16, 0, -18);
+  leaves.maxEmitBox = new Vector3(16, 2, 18);
+  leaves.color1 = new Color4(0.85, 0.52, 0.16, 0.9);
+  leaves.color2 = new Color4(0.62, 0.30, 0.10, 0.85);
+  leaves.colorDead = new Color4(0.5, 0.25, 0.08, 0);
+  leaves.minSize = 0.14; leaves.maxSize = 0.30;
+  leaves.minLifeTime = 5; leaves.maxLifeTime = 9;
+  leaves.emitRate = 26;
+  leaves.direction1 = new Vector3(-0.4, -0.7, -0.2);
+  leaves.direction2 = new Vector3(0.6, -1.1, 0.3);
+  leaves.minEmitPower = 0.6; leaves.maxEmitPower = 1.1;
+  leaves.gravity = new Vector3(0.15, -0.35, 0);
+  leaves.start();
 }
 
 // ---------------------------------------------------------------- camera & player
@@ -1233,7 +1277,7 @@ const hotspots: Hotspot[] = [
   },
   {
     id: "armillary", x: 0, z: 2.9, radius: 2.6,
-    prompt: "E — торкнутися армілярної сфери", title: "Армілярна сфера",
+    prompt: "E — торкнутися армілярної сфери", title: "Великий салон",
     text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.",
     action: () => { armillaryBoost = 2.4; },
   },
