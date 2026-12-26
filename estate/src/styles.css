@@ -240,3 +240,8 @@ body.observing .joystick, body.observing .interact { display: none !important; }
   .livetime { white-space: nowrap; font-size: 11px; }
   .brand { min-width: 0; }
 }
+@media (pointer: coarse), (max-width: 900px) {
+  .toast { bottom: calc(196px + env(safe-area-inset-bottom)); }
+  .prompt { bottom: calc(196px + env(safe-area-inset-bottom)); }
+  .travel { bottom: calc(196px + env(safe-area-inset-bottom)); }
+}

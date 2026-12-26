@@ -1359,6 +1359,8 @@ function showToast(title: string, text: string): void {
   toastEl.classList.add("visible");
   window.clearTimeout(toastTimer);
   toastTimer = window.setTimeout(() => toastEl.classList.remove("visible"), 8500);
+  window.clearTimeout((showToast as unknown as { t?: number }).t);
+  (showToast as unknown as { t?: number }).t = window.setTimeout(() => toastEl?.classList.remove("show"), 6500);
 }
 
 function interact(): void {
