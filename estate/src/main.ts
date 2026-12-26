@@ -764,6 +764,39 @@ function makeOrangery(): void {
   }
 }
 
+function makePotager(): void {
+  // Kitchen garden: raised beds, herbs, beehives.
+  const soil = material("soil", new Color3(0.30, 0.20, 0.13));
+  const crops: Array<[number, number, StandardMaterial, number]> = [
+    [-38, 2, hedgeMat, 0.34], [-33.5, 2, material("tomato", new Color3(0.75, 0.16, 0.12)), 0.22],
+    [-38, 7, material("strawberry", new Color3(0.85, 0.25, 0.35)), 0.18],
+    [-33.5, 7, material("basil", new Color3(0.18, 0.48, 0.22)), 0.26],
+  ];
+  for (const [bx, bz, cropMat, cropR] of crops) {
+    box("potager-bed", bx, 0.32, bz, 3.6, 0.55, 3.2, wood);
+    box("potager-soil", bx, 0.62, bz, 3.35, 0.12, 2.95, soil);
+    for (let row = 0; row < 3; row++) for (let col = 0; col < 4; col++) {
+      sphere("potager-crop", bx - 1.25 + col * 0.83, 0.88, bz - 0.95 + row * 0.95, cropR * 2, hedgeMat);
+      sphere("potager-fruit", bx - 1.25 + col * 0.83 + 0.16, 1.02, bz - 0.95 + row * 0.95, cropR, cropMat);
+    }
+    circles.push({ x: bx, z: bz, r: 2.1 });
+  }
+  for (const hx of [-41, -39.2]) {
+    for (let tier = 0; tier < 3; tier++) {
+      cylinder("beehive", hx, 0.45 + tier * 0.52, 11.5, 1.05 - tier * 0.14, 0.5,
+        material("hive-straw", new Color3(0.82, 0.68, 0.38)), undefined, 14);
+    }
+    cone("beehive-roof", hx, 2.15, 11.5, 1.15, 0.6, wood);
+    circles.push({ x: hx, z: 11.5, r: 0.8 });
+  }
+  box("potager-fence-n", -35.75, 0.55, -0.4, 10.5, 1.1, 0.12, woodLight);
+  box("potager-fence-s", -35.75, 0.55, 13.4, 10.5, 1.1, 0.12, woodLight);
+  for (let post = 0; post < 8; post++) {
+    box("potager-post", -40.8 + post * 1.45, 0.75, -0.4, 0.14, 1.5, 0.14, wood);
+    box("potager-post", -40.8 + post * 1.45, 0.75, 13.4, 0.14, 1.5, 0.14, wood);
+  }
+}
+
 function makeServiceYard(): void {
   box("service-yard", -33, 0.02, -16, 18, 0.08, 14, pathMat);
   box("stable-building", -33, 3, -25, 18, 6, 8, limestone, undefined, true);
@@ -1541,6 +1574,7 @@ makeGrounds();
 makePalace();
 makeOrangery();
 makeServiceYard();
+  makePotager();
 makeInterior();
 makeMarquis();
 makeSky();
