@@ -1360,7 +1360,7 @@ function setObserver(on: boolean): void {
   if (on) {
     cameraMode = "third";
     marquis.setEnabled(true);
-    showToast("Спостереження", "Маркіз живе за законами маєтку, ми лише дивимося. Миша — огляд, WASD — узяти керування.");
+    showToast("Прямий ефір", "Життя Маркіза наживо з Maison de Kotsky. Миша — огляд, подорож — кнопкою праворуч, WASD — узяти керування.");
   } else {
     showToast("Керування", "Тепер ви ведете Маркіза: WASD, Shift — рись, Space — стрибок, E — взаємодія.");
   }
@@ -1371,12 +1371,25 @@ function syncDayline(): void {
   });
 }
 function jumpToScene(i: number): void {
-  sceneIndex = i;
-  pathIndex = 0;
-  dwellLeft = DAY_SCENES[sceneIndex].dwell;
-  sceneAnnounced = false;
-  if (!observerMode) setObserver(true);
-  syncDayline();
+  // Travelling the estate: a soft fade, and we rejoin the Marquis where
+  // his day has taken him. The broadcast never stops.
+  const fade = document.getElementById("fade");
+  if (fade) fade.classList.add("on");
+  window.setTimeout(() => {
+    sceneIndex = i;
+    const scene = DAY_SCENES[sceneIndex];
+    const [x, z] = scene.path[scene.path.length - 1];
+    marquis.position.set(x, 0, z);
+    heading = scene.face;
+    pathIndex = scene.path.length;
+    dwellLeft = scene.dwell;
+    sceneAnnounced = false;
+    camera.target.set(x, 1.35, z);
+    camera.radius = scene.radius;
+    if (!observerMode) setObserver(true);
+    syncDayline();
+    if (fade) fade.classList.remove("on");
+  }, 420);
 }
 function nextScene(): void {
   sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
@@ -1448,7 +1461,33 @@ syncObserveButton();
     });
     syncDayline();
   }
+  const panel = document.getElementById("travelPanel");
+  if (panel) {
+    DAY_SCENES.forEach((scene, i) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = scene.title;
+      btn.addEventListener("click", () => {
+        panel.hidden = true;
+        jumpToScene(i);
+      });
+      panel.appendChild(btn);
+    });
+  }
+  document.getElementById("btnTravel")?.addEventListener("click", () => {
+    if (panel) panel.hidden = !panel.hidden;
+  });
 }
+
+// Estate clock for the live broadcast: scene of the day + real minutes.
+window.setInterval(() => {
+  const clock = document.getElementById("estateClock");
+  if (!clock) return;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0");
+  const mm = String(now.getMinutes()).padStart(2, "0");
+  clock.textContent = `${DAY_SCENES[sceneIndex].title} · ${hh}:${mm}`;
+}, 1000);
 
 // ---------------------------------------------------------------- movement
 let walkPhase = 0;

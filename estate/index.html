@@ -14,12 +14,17 @@
           <span class="eyebrow">MAISON DE KOTSKY · PER FELINAM AD ASTRA</span>
           <strong>Marquis Estate</strong>
         </div>
-        <div class="status" id="engineStatus">Ініціалізація 3D-світу…</div>
+        <div class="livebox">
+          <span class="livebadge"><span class="livedot"></span>НАЖИВО</span>
+          <span class="livetime" id="estateClock">Maison de Kotsky</span>
+          <div class="status" id="engineStatus">Ініціалізація 3D-світу…</div>
+        </div>
       </div>
 
       <div class="actions" role="group" aria-label="Дії">
         <button id="btnObserve" type="button">Спостерігати: увімк.</button>
         <button id="btnScene" type="button">Наступна сцена</button>
+        <button id="btnTravel" type="button">Подорожувати маєтком</button>
         <button id="btnEvening" type="button">Вечір / день</button>
         <button id="btnCamera" type="button">Камера</button>
         <button id="btnOverview" type="button">Огляд маєтку</button>
@@ -37,6 +42,8 @@
       </div>
       <button class="interact" id="btnInteract" type="button">E</button>
 
+      <div class="travel" id="travelPanel" hidden></div>
+      <div class="fade" id="fade"></div>
       <div class="dayline" id="dayline" role="group" aria-label="Сцени дня Маркіза"></div>
       <div class="help">
         <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> хода</span>

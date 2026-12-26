@@ -145,3 +145,38 @@ kbd {
   .toast { bottom: 118px; max-width: calc(100vw - 28px); }
   .dayline { bottom: 26px; }
 }
+
+/* Live broadcast framing */
+.livebox { display: grid; justify-items: end; gap: 5px; }
+.livebadge {
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(120, 18, 24, .82); color: #ffe9e4;
+  font: 700 11px 'Segoe UI', Arial, sans-serif; letter-spacing: .22em;
+  border: 1px solid rgba(255, 190, 170, .45);
+}
+.livedot {
+  width: 8px; height: 8px; border-radius: 50%; background: #ff5a4e;
+  box-shadow: 0 0 10px #ff5a4e; animation: livepulse 1.6s ease-in-out infinite;
+}
+@keyframes livepulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.livetime { color: #e8d9ba; font: italic 13px Georgia, serif; letter-spacing: .04em; }
+.travel {
+  position: fixed; top: 86px; right: 196px; display: grid; gap: 6px;
+  padding: 12px; border-radius: 12px; max-height: 70vh; overflow: auto;
+  background: rgba(18,14,10,.88); border: 1px solid rgba(202,171,119,.35);
+  backdrop-filter: blur(10px); z-index: 5;
+}
+.travel[hidden] { display: none; }
+.travel button {
+  text-align: left; border: 0; border-radius: 8px; cursor: pointer;
+  background: transparent; color: #f0dfc2; padding: 8px 12px;
+  font: 500 13px Georgia, serif;
+}
+.travel button:hover { background: rgba(202,171,119,.18); }
+.fade {
+  position: fixed; inset: 0; background: #0d0a07; opacity: 0;
+  pointer-events: none; transition: opacity .4s ease; z-index: 8;
+}
+.fade.on { opacity: 1; }
+@media (max-width: 700px) { .travel { right: 12px; top: auto; bottom: 300px; } }
