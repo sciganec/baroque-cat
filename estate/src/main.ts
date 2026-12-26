@@ -1317,6 +1317,27 @@ function makeInterior(): void {
     cylinder("demo-piece", -1.05 + px * 0.3, -1.05 + py * 0.3, 0.13, 0.2, 0.05,
       white ? porcelain : ebonyMat(), demo, 14).rotation.x = Math.PI / 2;
   }
+  // Jeweler's bench in the diamond room: balance scale, loupe, cushions.
+  const bench = new TransformNode("jeweler-bench", scene);
+  bench.position.set(11.8, 0, 4.6);
+  bench.rotation.y = -0.6;
+  box("bench-top", 0, 0.95, 0, 2.2, 0.12, 1.0, wood, bench);
+  for (const dx of [-0.95, 0.95]) box("bench-leg", dx, 0.45, 0, 0.14, 0.9, 0.85, wood, bench);
+  cylinder("scale-post", -0.55, 1.45, 0, 0.07, 0.9, gold, bench, 10);
+  box("scale-beam", -0.55, 1.92, 0, 1.15, 0.06, 0.06, gold, bench);
+  for (const side of [-1, 1]) {
+    cylinder("scale-chain", -0.55 + side * 0.52, 1.72, 0, 0.02, 0.36, gold, bench, 6);
+    cylinder("scale-pan", -0.55 + side * 0.52, 1.52, 0, 0.42, 0.06, gold, bench, 16);
+  }
+  sphere("scale-gem", -1.07, 1.62, 0, 0.16, diamondMat, bench).scaling.y = 1.4;
+  cylinder("scale-weight", -0.03, 1.60, 0, 0.14, 0.12, ebonyMat(), bench, 12);
+  torus("loupe", 0.45, 1.25, 0.15, 0.42, 0.05, gold, bench).rotation.x = 0.5;
+  cylinder("loupe-handle", 0.72, 1.08, 0.28, 0.05, 0.4, wood, bench, 8).rotation.z = 0.8;
+  for (let cushion = 0; cushion < 3; cushion++) {
+    box("gem-cushion", 0.15 + cushion * 0.42, 1.06, -0.28, 0.36, 0.1, 0.36, velvet, bench);
+    sphere("cushion-gem", 0.15 + cushion * 0.42, 1.2, -0.28, 0.13, diamondMat, bench).scaling.y = 1.4;
+  }
+  circles.push({ x: 11.8, z: 4.6, r: 1.0 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
