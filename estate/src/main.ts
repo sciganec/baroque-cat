@@ -739,6 +739,49 @@ function makeServiceYard(): void {
     cylinder("barrel", x, 0.55, z, 0.95, 1.1, woodLight);
     torus("barrel-hoop", x, 0.85, z, 0.98, 0.05, marble).rotation.x = Math.PI / 2;
     circles.push({ x, z, r: 0.65 });
+  // Dovecote tower, well and a cart in the service yard.
+  cylinder("dovecote-tower", -40, 3.4, -12, 2.6, 6.8, lightStone, undefined, 18);
+  cone("dovecote-roof", -40, 7.9, -12, 3.4, 2.4, roofMat);
+  sphere("dovecote-finial", -40, 9.35, -12, 0.4, gold);
+  for (let hole = 0; hole < 12; hole++) {
+    const a = hole / 12 * Math.PI * 2;
+    box("dovecote-hole", -40 + Math.cos(a) * 1.28, 5.6 + (hole % 2) * 0.7, -12 + Math.sin(a) * 1.28,
+      0.34, 0.44, 0.1, ebonyMat()).rotation.y = -a + Math.PI / 2;
+  }
+  for (let dove = 0; dove < 5; dove++) {
+    const a = dove / 5 * Math.PI * 2 + 0.5;
+    const dx = -40 + Math.cos(a) * 1.55, dz = -12 + Math.sin(a) * 1.55;
+    sphere("dove-body", dx, 6.35, dz, 0.30, porcelain);
+    sphere("dove-head", dx + Math.cos(a) * 0.14, 6.55, dz + Math.sin(a) * 0.14, 0.17, porcelain);
+    cone("dove-tail", dx - Math.cos(a) * 0.22, 6.32, dz - Math.sin(a) * 0.22, 0.16, 0.3, porcelain)
+      .rotation.z = Math.cos(a) * 1.2;
+  }
+  circles.push({ x: -40, z: -12, r: 1.7 });
+  cylinder("well-ring", -27, 0.55, -13, 1.9, 1.1, limestone, undefined, 18);
+  cylinder("well-water", -27, 0.95, -13, 1.55, 0.08, waterMat, undefined, 18);
+  for (const side of [-1, 1]) box("well-post", -27 + side * 0.95, 1.5, -13, 0.16, 3.0, 0.16, wood);
+  const wellRoof = cone("well-roof", -27, 3.55, -13, 2.9, 1.3, roofMat, undefined);
+  wellRoof.scaling.z = 0.75;
+  cylinder("well-roller", -27, 2.75, -13, 0.22, 1.9, woodLight).rotation.z = Math.PI / 2;
+  cylinder("well-rope", -27, 1.95, -13, 0.045, 1.6, wood, undefined, 6);
+  cylinder("well-bucket", -27, 1.15, -13, 0.5, 0.55, woodLight, undefined, 12);
+  circles.push({ x: -27, z: -13, r: 1.3 });
+  const cart = new TransformNode("cart", scene);
+  cart.position.set(-33, 0, -10.5);
+  cart.rotation.y = 0.5;
+  box("cart-bed", 0, 1.05, 0, 3.2, 0.18, 1.7, woodLight, cart);
+  for (const side of [-1, 1]) {
+    box("cart-side", 0, 1.45, side * 0.8, 3.2, 0.65, 0.1, wood, cart);
+    torus("cart-wheel", -0.4, 0.85, side * 0.95, 1.7, 0.12, wood, cart);
+    for (let spoke = 0; spoke < 4; spoke++) {
+      const sp = box("cart-spoke", -0.4, 0.85, side * 0.95, 0.09, 1.55, 0.07, woodLight, cart);
+      sp.rotation.z = spoke * Math.PI / 4;
+    }
+    cylinder("cart-shaft", 2.3, 0.95, side * 0.55, 0.09, 2.4, wood, cart, 8).rotation.z = Math.PI / 2 - 0.12;
+  }
+  cylinder("cart-barrel", -0.7, 1.65, 0, 0.95, 1.05, woodLight, cart);
+  sphere("cart-sack", 0.8, 1.55, 0.2, 0.95, material("sack", new Color3(0.78, 0.68, 0.5)), cart);
+  circles.push({ x: -33, z: -10.5, r: 2.0 });
   }
 }
 
