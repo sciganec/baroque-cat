@@ -22,6 +22,35 @@ import {
   Vector3,
 } from "@babylonjs/core";
 import HavokPhysics from "@babylonjs/havok";
+
+// Observer state lives at the top: UI wiring below references it before
+// the observer section, and TDZ must never black-screen the estate.
+interface DayScene {
+  title: string; text: string;
+  path: Array<[number, number]>;
+  dwell: number; face: number; radius: number;
+  hotspot?: string; evening?: boolean;
+}
+const DAY_SCENES: DayScene[] = [
+  { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
+  { title: "Оранжерея", text: "Цитруси під склом. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
+  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
+  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
+  { title: "Армілярна сфера", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
+  { title: "Хід конем", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
+  { title: "Рояль", text: "Бах. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
+  { title: "Клепсидра і Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша — три речі, які не потребують пояснень.", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
+  { title: "Повернення", text: "День завершено так, як і почався: одним точним жестом. Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
+];
+let observerMode = true;
+let sceneIndex = 0;
+let pathIndex = 0;
+let dwellLeft = DAY_SCENES[0].dwell;
+let sceneAnnounced = false;
+let lastCameraTouch = -100;
+
+
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
 
 /**
@@ -1573,31 +1602,6 @@ function interact(): void {
 // ---------------------------------------------------------------- observer mode
 // The estate lives by its own laws: the Marquis keeps his day, we watch
 // from the third person, as in Delirium. WASD takes over at any moment.
-interface DayScene {
-  title: string; text: string;
-  path: Array<[number, number]>;
-  dwell: number; face: number; radius: number;
-  hotspot?: string; evening?: boolean;
-}
-const DAY_SCENES: DayScene[] = [
-  { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
-  { title: "Оранжерея", text: "Цитруси під склом. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
-  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
-  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
-  { title: "Армілярна сфера", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
-  { title: "Хід конем", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
-  { title: "Рояль", text: "Бах. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
-  { title: "Клепсидра і Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша — три речі, які не потребують пояснень.", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
-  { title: "Повернення", text: "День завершено так, як і почався: одним точним жестом. Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
-];
-let observerMode = true;
-let sceneIndex = 0;
-let pathIndex = 0;
-let dwellLeft = DAY_SCENES[0].dwell;
-let sceneAnnounced = false;
-let lastCameraTouch = -100;
-
 function syncObserveButton(): void {
   const btn = document.getElementById("btnObserve");
   if (btn) btn.textContent = observerMode ? "Спостерігати: увімк." : "Спостерігати";

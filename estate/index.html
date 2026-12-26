@@ -67,6 +67,7 @@
           panel.hidden = false;
           panel.textContent = "Не вдалося запустити 3D-світ: " +
             (event.message || "невідома помилка") +
+            (event.error && event.error.stack ? " [" + String(event.error.stack).split("\n").slice(0, 3).join(" | ") + "]" : "") +
             ". Спробуйте оновити сторінку або інший браузер із WebGL 2.";
         }
       });
