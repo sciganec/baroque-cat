@@ -146,3 +146,24 @@ that slot.
 ## Acceptance checklist
 
 See [../docs/MARQUIS_ESTATE_TEST_PLAN.md](../docs/MARQUIS_ESTATE_TEST_PLAN.md) from this directory for manual runtime, physics, navigation, build and offline test cases.
+
+## Current state (release v1.0, 2026-12-26)
+
+By default the estate is a **live broadcast of the Marquis's life**
+(«НАЖИВО»): he walks his day autonomously through 13 scenes and the
+viewer watches from third person, with estate travel to any scene.
+WASD takeover remains available but is not the default concept.
+Everything follows the canon dossier; there is no surreal/delirium layer.
+
+Day route: Під'їзна алея → Зимовий сад → Фонтан → Шаховий газон
+(giant lawn chess pieces, ivory vs ebony) → Великий салон →
+Шаховий кабінет → Музичний салон → Сонячна пляма → Бібліотека. Earl Grey →
+Кухня → Діамантова кімната → Різдвяний салон → Повернення.
+All eight dossier rooms are present. Automatic smartphone/tablet
+profile: compact HUD, short button labels, portrait camera distance,
+reduced post-processing.
+
+Publishing: `npm run build:pages`, copy `estate/dist/` to
+`estate-live/`, commit to `main`; GitHub Pages serves it at
+https://sciganec.github.io/baroque-cat/estate-live/ — verify with a
+cache-busting `?v=<commit>` URL before announcing.
