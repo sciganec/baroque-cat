@@ -1756,6 +1756,40 @@ function makeInterior(): void {
     }
     circles.push({ x: 16.1, z: cz, r: 0.4 });
   }
+  // Bedroom dressing: rug, slippers, nightstand book and tea, screen.
+  const by = 5.2;
+  box("bedroom-rug", -18.2, by + 0.06, 3.4, 4.6, 0.05, 3.6,
+    material("rug-blue", new Color3(0.16, 0.22, 0.48)));
+  box("bedroom-rug-inner", -18.2, by + 0.09, 3.4, 3.9, 0.03, 2.9, velvet);
+  for (const dz of [-0.28, 0.28]) {
+    const slipper = sphere("slipper", -17.15, by + 0.14, 3.6 + dz, 0.42, velvet);
+    slipper.scaling.set(1.5, 0.45, 0.75);
+    sphere("slipper-pompom", -16.88, by + 0.26, 3.6 + dz, 0.16, porcelain);
+  }
+  box("nightstand-book", -20.85, by + 1.02, 2.15, 0.55, 0.1, 0.75,
+    material("book-cover", new Color3(0.14, 0.3, 0.22)));
+  box("nightstand-pages", -20.85, by + 1.09, 2.15, 0.48, 0.04, 0.68, porcelain);
+  cylinder("night-tea-cup", -20.7, by + 1.06, 2.95, 0.26, 0.16, porcelain, undefined, 14);
+  cylinder("night-tea", -20.7, by + 1.15, 2.95, 0.22, 0.03,
+    material("tea", new Color3(0.55, 0.32, 0.12)), undefined, 14);
+  cylinder("night-saucer", -20.7, by + 0.99, 2.95, 0.4, 0.04, porcelain, undefined, 14);
+  const screen = new TransformNode("bedroom-screen", scene);
+  screen.position.set(-16.2, by, 5.6); screen.rotation.y = 0.5;
+  for (let panel = 0; panel < 3; panel++) {
+    const px = (panel - 1) * 0.95;
+    const pz = panel === 1 ? 0 : 0.28;
+    const leaf = box("screen-panel", px, 1.05, pz, 0.92, 2.1, 0.07,
+      material("screen-silk", new Color3(0.85, 0.78, 0.62)), screen);
+    leaf.rotation.y = (panel - 1) * 0.45;
+    box("screen-frame-top", px, 2.12, pz, 0.98, 0.09, 0.1, wood, screen).rotation.y = (panel - 1) * 0.45;
+    sphere("screen-bird", px, 1.45, pz + 0.07, 0.3,
+      material("screen-bird", new Color3(0.2, 0.45, 0.6)), screen).scaling.z = 0.2;
+  }
+  box("bed-throw", -18.55, by + 1.06, 3.6, 1.5, 0.12, 2.15,
+    material("throw-emerald", new Color3(0.1, 0.42, 0.3)));
+  for (const dz of [-0.7, 0, 0.7]) {
+    sphere("throw-tassel", -17.78, by + 0.95, 3.6 + dz, 0.13, gold);
+  }
   makeHouseRooms();
 }
 
