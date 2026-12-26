@@ -1485,6 +1485,54 @@ function makeInterior(): void {
     for (const dz of [-0.25, 0.25]) cylinder("garden-chair-leg", side * 1.25, 0.27, dz, 0.06, 0.55, gold, teaTable, 8);
   }
   circles.push({ x: 33, z: -15.5, r: 1.5 });
+  // Library: book cart, manuscript case, fireplace tools.
+  const cart = new TransformNode("book-cart", scene);
+  cart.position.set(6.2, 0, -3.4);
+  cart.rotation.y = 0.4;
+  for (const shelfY of [0.45, 1.05]) {
+    box("cart-shelf", 0, shelfY, 0, 1.5, 0.08, 0.8, wood, cart);
+    for (let book = 0; book < 6; book++) {
+      box("cart-book", -0.58 + book * 0.23, shelfY + 0.26, 0, 0.17, 0.44, 0.55,
+        material("book-spine", new Color3(0.35 + (book % 3) * 0.22, 0.16 + (book % 2) * 0.2, 0.30)), cart)
+        .rotation.z = book === 5 ? -0.18 : 0;
+    }
+  }
+  for (const dx of [-0.7, 0.7]) box("cart-side", dx, 0.8, 0, 0.08, 1.15, 0.8, wood, cart);
+  cylinder("cart-handle", 0.95, 1.25, 0, 0.05, 0.8, gold, cart, 8).rotation.x = Math.PI / 2;
+  for (const dx of [-0.6, 0.6]) for (const dz of [-0.3, 0.3])
+    sphere("cart-wheel", dx, 0.14, dz, 0.26, ebonyMat(), cart);
+  circles.push({ x: 6.2, z: -3.4, r: 0.85 });
+  const manuscript = new TransformNode("manuscript-case", scene);
+  manuscript.position.set(10.6, 0, -4.6);
+  manuscript.rotation.y = -0.35;
+  box("case-pedestal", 0, 0.55, 0, 1.6, 1.1, 0.9, wood, manuscript);
+  const openBook = box("manuscript-book", 0, 1.22, 0, 1.25, 0.09, 0.8, porcelain, manuscript);
+  openBook.rotation.x = -0.22;
+  box("manuscript-spine", 0, 1.2, 0, 0.07, 0.12, 0.8, velvet, manuscript).rotation.x = -0.22;
+  for (let line = 0; line < 4; line++) {
+    box("manuscript-line", -0.32, 1.29 - line * 0.015, -0.24 + line * 0.16, 0.45, 0.015, 0.05, ebonyMat(), manuscript);
+    box("manuscript-line", 0.32, 1.29 - line * 0.015, -0.24 + line * 0.16, 0.45, 0.015, 0.05, ebonyMat(), manuscript);
+  }
+  box("case-glass", 0, 1.45, 0, 1.55, 0.75, 0.95, glass, manuscript).isPickable = false;
+  box("case-frame", 0, 1.86, 0, 1.65, 0.08, 1.05, gold, manuscript);
+  circles.push({ x: 10.6, z: -4.6, r: 0.9 });
+  const tools = new TransformNode("fireplace-tools", scene);
+  tools.position.set(14.1, 0, -1.2);
+  cylinder("tools-stand", 0, 0.65, 0, 0.07, 1.3, ebonyMat(), tools, 10);
+  cylinder("tools-base", 0, 0.06, 0, 0.55, 0.1, gold, tools, 18);
+  sphere("tools-finial", 0, 1.38, 0, 0.15, gold, tools);
+  for (let tool = 0; tool < 3; tool++) {
+    const a = tool / 3 * Math.PI * 2;
+    cylinder("fire-tool", Math.cos(a) * 0.3, 0.62, Math.sin(a) * 0.3, 0.035, 1.15, ebonyMat(), tools, 6)
+      .rotation.z = Math.cos(a) * 0.22;
+    sphere("tool-handle", Math.cos(a) * 0.42, 1.22, Math.sin(a) * 0.3, 0.09, gold, tools);
+  }
+  box("log-basket", 14.0, 0.32, -5.6, 1.1, 0.62, 0.8,
+    material("wicker", new Color3(0.62, 0.45, 0.25)), undefined, true);
+  for (let log = 0; log < 4; log++) {
+    cylinder("basket-log", 13.75 + (log % 2) * 0.5, 0.72, -5.8 + Math.floor(log / 2) * 0.4,
+      0.24, 0.95, wood, undefined, 10).rotation.x = Math.PI / 2;
+  }
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
