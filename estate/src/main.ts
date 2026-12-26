@@ -1121,6 +1121,42 @@ function makeInterior(): void {
   makePiano(-11.5, -3.6);
   makeKitchen();
   makeDiamondRoom();
+  // Library ladder leaning on the shelves, a globe, velvet curtains.
+  const ladder = new TransformNode("library-ladder", scene);
+  ladder.position.set(-6.8, 0, 4.55);
+  ladder.rotation.x = -0.16;
+  for (const side of [-1, 1]) box("ladder-rail", side * 0.42, 2.5, 0, 0.1, 5.0, 0.08, wood, ladder);
+  for (let rung = 0; rung < 9; rung++) {
+    cylinder("ladder-rung", 0, 0.45 + rung * 0.52, 0, 0.055, 0.84, woodLight, ladder, 10).rotation.z = Math.PI / 2;
+  }
+  const globeStand = new TransformNode("globe", scene);
+  globeStand.position.set(6.2, 0, 3.6);
+  cylinder("globe-base", 0, 0.55, 0, 0.75, 1.1, wood, globeStand, 16);
+  const globeBall = sphere("globe-ball", 0, 1.75, 0, 1.05,
+    material("globe-sea", new Color3(0.16, 0.32, 0.48)), globeStand);
+  globeBall.rotation.z = 0.41;
+  for (let land = 0; land < 7; land++) {
+    const a = land / 7 * Math.PI * 2;
+    sphere("globe-land", Math.cos(a) * 0.48, 1.75 + Math.sin(land * 2.3) * 0.3,
+      Math.sin(a) * 0.48, 0.30, material("globe-land-mat", new Color3(0.72, 0.60, 0.36)), globeStand);
+  }
+  torus("globe-meridian", 0, 1.75, 0, 1.12, 0.035, gold, globeStand).rotation.y = 0.6;
+  circles.push({ x: 6.2, z: 3.6, r: 0.65 });
+  for (const side of [-1, 1]) {
+    const curtain = box("velvet-curtain", side * 2.05, 3.7, 5.95, 0.85, 5.6, 0.22, velvet);
+    curtain.rotation.z = side * 0.05;
+    cylinder("curtain-rod-end", side * 2.6, 6.55, 5.95, 0.16, 0.3, gold).rotation.z = Math.PI / 2;
+    torus("curtain-tieback", side * 2.05, 2.1, 5.82, 0.5, 0.05, gold).rotation.x = Math.PI / 2;
+  }
+  cylinder("curtain-rod", 0, 6.55, 5.95, 0.07, 5.4, gold).rotation.z = Math.PI / 2;
+  // Mantel clock between the candles.
+  box("mantel-clock", 14.2, 4.55, 0, 0.42, 0.95, 0.85, wood);
+  const clockFace = cylinder("clock-face", 13.95, 4.62, 0, 0.62, 0.08, porcelain, undefined, 24);
+  clockFace.rotation.z = Math.PI / 2;
+  box("clock-hand-h", 13.89, 4.72, 0, 0.03, 0.26, 0.045, ebonyMat());
+  const minuteHand = box("clock-hand-m", 13.89, 4.62, 0.14, 0.03, 0.045, 0.34, ebonyMat());
+  minuteHand.rotation.x = 0.0;
+  cone("clock-finial", 14.2, 5.25, 0, 0.3, 0.45, gold);
 
   // Long salon sofa facing the fireplace axis.
   const sofa = new TransformNode("sofa", scene);
