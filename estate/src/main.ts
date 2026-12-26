@@ -547,7 +547,7 @@ function makeOrangery(): void {
     cylinder("citrus-trunk", x, 1.7, -15.5, 0.22, 1.4, wood);
     const crown = sphere("citrus-crown", x, 3.0, -15.5, 1.9, hedgeMat);
     swayingCrowns.push(crown);
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       sphere("orange", x + Math.sin(i * 2.4) * 0.8, 2.7 + (i % 3) * 0.35, -15.5 + Math.cos(i * 2.4) * 0.8, 0.22, flameMat);
     }
     circles.push({ x, z: -15.5, r: 0.8 });
@@ -881,8 +881,18 @@ function makeMarquis(): void {
     arm.parent = marquis;
     const sleeve = cylinder("kamzol-sleeve", side * 0.07, -0.24, 0, 0.24, 0.52, kamzol, arm);
     sleeve.rotation.z = side * 0.22;
-    cylinder("cuff", side * 0.13, -0.5, 0, 0.27, 0.16, whiteFur, arm);
-    sphere("paw", side * 0.15, -0.66, 0.02, 0.22, whiteFur, arm);
+    cylinder("cuff-gold-band", side * 0.12, -0.44, 0, 0.28, 0.07, gold, arm);
+    cylinder("cuff", side * 0.13, -0.53, 0, 0.30, 0.15, whiteFur, arm);
+    const paw = sphere("paw", side * 0.15, -0.68, 0.03, 0.23, whiteFur, arm);
+    paw.scaling.set(0.9, 1.05, 1.1);
+    for (let tI = -1; tI <= 1; tI++) {
+      sphere("paw-toe", side * 0.15 + tI * 0.07, -0.76, 0.12, 0.075, whiteFur, arm);
+    }
+    if (side === 1) {
+      const ring = torus("family-ring", side * 0.15, -0.70, 0.13, 0.085, 0.02, gold, arm);
+      ring.rotation.x = Math.PI / 2.4;
+      sphere("ring-emerald", side * 0.15, -0.65, 0.18, 0.05, velvetGreen, arm);
+    }
     return arm;
   };
   // Monocle on the right eye, gold rim.
@@ -895,9 +905,11 @@ function makeMarquis(): void {
     const leg = new TransformNode(`marquis-leg-${side}`, scene);
     leg.position.set(side * 0.19, 0.58, 0);
     leg.parent = marquis;
-    cylinder("marquis-thigh", 0, -0.22, 0, 0.26, 0.48, blackFur, leg);
-    const foot = sphere("marquis-foot", 0, -0.52, 0.09, 0.26, whiteFur, leg);
-    foot.scaling.set(0.85, 0.55, 1.35);
+    cylinder("marquis-thigh", 0, -0.18, 0, 0.27, 0.40, blackFur, leg);
+    cylinder("silk-stocking", 0, -0.42, 0, 0.20, 0.22, whiteFur, leg);
+    const foot = sphere("marquis-shoe", 0, -0.53, 0.10, 0.27, marble, leg);
+    foot.scaling.set(0.82, 0.52, 1.45);
+    box("shoe-buckle", 0, -0.47, 0.24, 0.11, 0.05, 0.04, gold, leg);
     return leg;
   };
   marquisParts.legL = makeLeg(-1);
@@ -908,11 +920,41 @@ function makeMarquis(): void {
   tail.position.set(0, 0.72, -0.30);
   tail.parent = marquis;
   marquisParts.tail = tail;
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const seg = sphere("tail-segment", 0, 0.10 + i * 0.13, -0.10 - i * 0.085,
-      0.17 - i * 0.012, i === 5 ? whiteFur : blackFur, tail);
+      0.20 - i * 0.013, i >= 6 ? whiteFur : blackFur, tail);
     seg.scaling.y = 1.25;
   }
+  // --- Refinement pass: face, lace, epaulettes, waistcoat ---
+  for (const side of [-1, 1]) {
+    const cheek = cone("cheek-tuft", side * 0.30, -0.02, 0.10, 0.20, 0.34, blackFur, head);
+    cheek.rotation.z = side * 1.25;
+    const brow = sphere("brow", side * 0.15, 0.27, 0.26, 0.13, blackFur, head);
+    brow.scaling.set(1.25, 0.42, 0.6);
+    sphere("eye-highlight", side * 0.12, 0.20, 0.345, 0.035,
+      material("eye-glint", new Color3(1, 1, 1), new Color3(0.9, 0.9, 0.9)), head);
+    const tuft = cone("ear-tuft", side * 0.24, 0.72, -0.02, 0.07, 0.22, blackFur, head);
+    tuft.rotation.z = -side * 0.3;
+    const epaulette = cylinder("epaulette", side * 0.44, 1.34, 0, 0.34, 0.07, gold, marquis);
+    epaulette.rotation.z = side * 0.25;
+    for (let f = 0; f < 5; f++) {
+      cylinder("epaulette-fringe", side * (0.52 + f * 0.015), 1.24, -0.12 + f * 0.06, 0.025, 0.16, gold, marquis);
+    }
+    sphere("waistcoat-button", side * 0.17, 1.22, 0.36, 0.07, gold, marquis);
+  }
+  const mouth = torus("mouth", 0, -0.10, 0.40, 0.13, 0.016, pink, head);
+  mouth.rotation.set(0.5, 0, Math.PI);
+  sphere("chin", 0, -0.17, 0.28, 0.16, whiteFur, head).scaling.set(1, 0.7, 0.8);
+  for (let i = 0; i < 3; i++) {
+    const lace = sphere("jabot-lace", 0, 1.34 - i * 0.13, 0.34 + i * 0.015, 0.30 - i * 0.035, whiteFur, marquis);
+    lace.scaling.set(0.85, 0.62, 0.42);
+  }
+  const waistcoat = sphere("waistcoat", 0, 1.02, 0.27, 0.46,
+    material("ivory-silk", new Color3(0.93, 0.88, 0.76)), marquis);
+  waistcoat.scaling.set(0.62, 1.05, 0.42);
+  const skirt = cylinder("kamzol-skirt", 0, 0.66, 0, 0.86, 0.34, kamzol, marquis);
+  skirt.scaling.z = 0.88;
+  torus("skirt-hem", 0, 0.50, 0, 0.84, 0.035, gold, marquis).rotation.x = Math.PI / 2;
   for (const mesh of marquis.getChildMeshes(false)) {
     shadows.addShadowCaster(mesh);
   }
@@ -962,7 +1004,7 @@ function makeSky(): void {
   moon.material = (moon.material as StandardMaterial);
   (moon.material as StandardMaterial).disableLighting = true;
 
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     const root = new TransformNode("bird", scene);
     const body = sphere("bird-body", 0, 0, 0, 0.34, blackFur, root);
     body.scaling.set(0.8, 0.7, 1.6);
@@ -1069,7 +1111,7 @@ makeParticles();
   const roseRed = material("rose-red", new Color3(0.50, 0.10, 0.16));
   const rosePink = material("rose-pink", new Color3(0.78, 0.42, 0.48));
   for (const side of [-1, 1]) {
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 8; i++) {
       const z = -34 + i * 4.6;
       sphere("rose-bush", side * 5.6, 0.42, z, 1.15, hedgeMat).scaling.y = 0.75;
       for (let j = 0; j < 7; j++) {
@@ -1855,6 +1897,7 @@ engine.runRenderLoop(() => {
     let guard = 0;
     while (blockedAt(camera.position.x, camera.position.z) && camera.radius > 3.2 && guard < 8) {
       camera.radius *= 0.82;
+      camera.beta = Math.max(0.55, camera.beta - 0.06);
       guard += 1;
     }
     if (camera.position.y < 1.1) camera.beta = Math.min(camera.beta, 1.38);
