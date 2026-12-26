@@ -1417,7 +1417,7 @@ function makeInterior(): void {
   const carriage = new TransformNode("carriage", scene);
   carriage.position.set(-30, 0, -18);
   carriage.rotation.y = 0.35;
-  const carriageBody = box("carriage-body", 0, 1.55, 0, 3.4, 1.7, 1.9,
+  box("carriage-body", 0, 1.55, 0, 3.4, 1.7, 1.9,
     material("carriage-blue", new Color3(0.10, 0.16, 0.42)), carriage);
   box("carriage-roof", 0, 2.52, 0, 3.6, 0.22, 2.05, ebonyMat(), carriage);
   box("carriage-trim", 0, 0.78, 0, 3.5, 0.16, 2.0, gold, carriage);
