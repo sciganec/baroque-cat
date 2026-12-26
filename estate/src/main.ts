@@ -40,7 +40,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 8.8, hotspot: "chess" },
   { cam: 0.55, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-10.3, -2.9]], dwell: 6, start: 900, face: -0.8, radius: 7.2, hotspot: "piano" },
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 7 },
-  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: 1.57, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
   { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, start: 1110, face: -1.9, radius: 5.4 },
   { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, start: 1170, face: 0.8, radius: 7.6 },
   { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, start: 1230, face: 1.57, radius: 7.6, hotspot: "fireplace", evening: true },
@@ -1150,13 +1150,13 @@ function makeInterior(): void {
   }
   cylinder("curtain-rod", 0, 6.55, -6.0, 0.07, 5.4, gold).rotation.z = Math.PI / 2;
   // Mantel clock between the candles.
-  box("mantel-clock", 14.2, 4.55, 0, 0.42, 0.95, 0.85, wood);
-  const clockFace = cylinder("clock-face", 13.95, 4.62, 0, 0.62, 0.08, porcelain, undefined, 24);
+  box("mantel-clock", 13.95, 4.62, 0, 0.5, 1.15, 1.0, wood);
+  const clockFace = cylinder("clock-face", 13.66, 4.70, 0, 0.78, 0.08, porcelain, undefined, 24);
   clockFace.rotation.z = Math.PI / 2;
-  box("clock-hand-h", 13.89, 4.72, 0, 0.03, 0.26, 0.045, ebonyMat());
-  const minuteHand = box("clock-hand-m", 13.89, 4.62, 0.14, 0.03, 0.045, 0.34, ebonyMat());
+  box("clock-hand-h", 13.60, 4.82, 0, 0.03, 0.26, 0.045, ebonyMat());
+  const minuteHand = box("clock-hand-m", 13.60, 4.70, 0.16, 0.03, 0.045, 0.34, ebonyMat());
   minuteHand.rotation.x = 0.0;
-  cone("clock-finial", 14.2, 5.25, 0, 0.3, 0.45, gold);
+  cone("clock-finial", 13.95, 5.42, 0, 0.3, 0.45, gold);
 
   // Long salon sofa facing the fireplace axis.
   const sofa = new TransformNode("sofa", scene);
