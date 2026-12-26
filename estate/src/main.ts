@@ -1021,11 +1021,11 @@ makeParticles();
 {
   const royalBlue = material("royal-blue", new Color3(0.10, 0.16, 0.38));
   for (const side of [-1, 1]) {
-    const banner = box("house-banner", side * 6.2, 4.4, -7.55, 1.5, 3.2, 0.08, royalBlue);
+    const banner = box("house-banner", side * 9.2, 4.4, -7.55, 1.5, 3.2, 0.08, royalBlue);
     banner.rotation.x = 0.04;
-    cylinder("banner-rod", side * 6.2, 6.1, -7.55, 0.05, 1.9, gold).rotation.z = Math.PI / 2;
-    sphere("banner-fleur", side * 6.2, 5.1, -7.48, 0.34, gold).scaling.set(0.7, 1.5, 0.35);
-    sphere("banner-diamond", side * 6.2, 3.9, -7.48, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
+    cylinder("banner-rod", side * 9.2, 6.1, -7.55, 0.05, 1.9, gold).rotation.z = Math.PI / 2;
+    sphere("banner-fleur", side * 9.2, 5.1, -7.48, 0.34, gold).scaling.set(0.7, 1.5, 0.35);
+    sphere("banner-diamond", side * 9.2, 3.9, -7.48, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
   const tree = new TransformNode("christmas-tree", scene);
   tree.position.set(10.6, 0, 3.7);
@@ -1748,7 +1748,7 @@ showToast("Maison de Kotsky",
   "Маркіз починає свій день. Ми лише спостерігаємо: миша — огляд, WASD — узяти керування, P — спостереження.");
 
 engine.runRenderLoop(() => {
-  const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
+  const dt = Math.min(engine.getDeltaTime() / 1000, 0.12);
   const t = performance.now() / 1000;
   updatePlayer(dt);
   updateEnvironment(dt, t);
