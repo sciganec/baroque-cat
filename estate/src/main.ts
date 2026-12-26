@@ -1233,6 +1233,31 @@ function makeInterior(): void {
   makeArmchair(-7.5, -2.9, Math.PI, velvet);
   makeArmchair(-7.5, 1.7, 0, velvetGreen);
   makePiano(-11.5, -3.6);
+  // Tea trolley with porcelain service near the armchairs.
+  const trolley = new TransformNode("tea-trolley", scene);
+  trolley.position.set(4.2, 0, 2.2);
+  trolley.rotation.y = -0.4;
+  for (const ty of [0.45, 0.95]) box("trolley-shelf", 0, ty, 0, 1.5, 0.07, 0.95, wood, trolley);
+  for (const dx of [-0.65, 0.65]) for (const dz of [-0.38, 0.38]) {
+    cylinder("trolley-leg", dx, 0.5, dz, 0.06, 1.0, gold, trolley, 8);
+    torus("trolley-wheel", dx, 0.14, dz, 0.28, 0.045, gold, trolley);
+  }
+  sphere("teapot", -0.35, 1.18, 0, 0.42, porcelain, trolley).scaling.y = 0.85;
+  cone("teapot-lid", -0.35, 1.42, 0, 0.2, 0.16, gold, trolley);
+  cylinder("teapot-spout", -0.62, 1.22, 0, 0.07, 0.34, porcelain, trolley, 8).rotation.z = 0.9;
+  torus("teapot-handle", -0.08, 1.2, 0, 0.24, 0.04, gold, trolley).rotation.y = Math.PI / 2;
+  for (const cx of [0.25, 0.58]) {
+    cylinder("trolley-cup", cx, 1.06, 0.15, 0.2, 0.14, porcelain, trolley, 14);
+    cylinder("trolley-saucer", cx, 1.0, 0.15, 0.3, 0.03, gold, trolley, 14);
+  }
+  cylinder("cake-stand", 0.35, 0.62, -0.1, 0.55, 0.05, gold, trolley, 18);
+  cylinder("cake", 0.35, 0.78, -0.1, 0.48, 0.26, material("cake", new Color3(0.92, 0.78, 0.62)), trolley, 18);
+  for (let berry = 0; berry < 6; berry++) {
+    const a = berry / 6 * Math.PI * 2;
+    sphere("cake-berry", 0.35 + Math.cos(a) * 0.16, 0.95, -0.1 + Math.sin(a) * 0.16, 0.09,
+      material("berry-red", new Color3(0.72, 0.12, 0.2)), trolley);
+  }
+  circles.push({ x: 4.2, z: 2.2, r: 0.85 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
