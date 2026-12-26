@@ -366,6 +366,8 @@ fireLight.range = 12;
 
 // ---------------------------------------------------------------- exterior
 const swayingCrowns: Mesh[] = [];
+const snowCaps: Mesh[] = [];
+const snowMat = material("snow", new Color3(0.94, 0.96, 0.99));
 const fountainWaters: Mesh[] = [];
 const lampMeshes: Mesh[] = [];
 
@@ -401,12 +403,14 @@ function makeTree(x: number, z: number, scale = 1, autumn = false): void {
 
 function makeHedge(x: number, z: number, sx: number, sz: number): void {
   box("formal-hedge", x, 0.75, z, sx, 1.5, sz, hedgeMat, undefined, true);
+  snowCaps.push(box("snow-cap", x, 1.56, z, sx * 0.98, 0.14, sz * 0.98, snowMat));
 }
 
 function makeLamp(x: number, z: number): void {
   cylinder("lamp-post", x, 1.8, z, 0.16, 3.6, marble);
   const globe = sphere("lamp-globe", x, 3.85, z, 0.62, lampGlow);
   cone("lamp-cap", x, 4.35, z, 0.9, 0.5, gold);
+  snowCaps.push(cone("snow-cap", x, 4.52, z, 0.95, 0.42, snowMat));
   lampMeshes.push(globe);
   circles.push({ x, z, r: 0.35 });
 }
@@ -1496,6 +1500,7 @@ function applySeason(announce = false): void {
     leafSystem.color2 = new Color4(season.p2[0], season.p2[1], season.p2[2], season.p2[3]);
     leafSystem.emitRate = season.emit;
   }
+  for (const cap of snowCaps) cap.setEnabled(seasonIndex === 3);
   if (announce) showToast(`Сезон: ${season.name}`, season.text);
 }
 function advanceSeason(): void {
