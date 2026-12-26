@@ -245,3 +245,8 @@ body.observing .joystick, body.observing .interact { display: none !important; }
   .prompt { bottom: calc(196px + env(safe-area-inset-bottom)); }
   .travel { bottom: calc(196px + env(safe-area-inset-bottom)); }
 }
+@media (pointer: coarse), (max-width: 900px) {
+  .toast { padding: 10px 14px; }
+  .toast strong { font-size: 15px; }
+  .toast span { font-size: 12px; line-height: 1.35; }
+}
