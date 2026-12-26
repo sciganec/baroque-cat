@@ -444,7 +444,76 @@ function makeGrounds(): void {
 
   // Chess parterre behind the palace: a lawn board the Marquis can survey.
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
-    if ((i + j) % 2) box("lawn-chess", -7 + i * 2, 0.045, 34 + j * 2, 1.96, 0.05, 1.96, lightStone);
+    box("lawn-chess", -7 + i * 2, 0.045, 34 + j * 2, 1.96, 0.05, 1.96, (i + j) % 2 ? lightStone : velvetGreen);
+  }
+
+  // Giant lawn chess pieces: a game at garden scale, mid-position.
+  const ivoryPiece = material("chess-ivory", new Color3(0.94, 0.90, 0.80));
+  const ebonyPiece = material("chess-ebony", new Color3(0.10, 0.09, 0.11));
+  const lawnPiece = (kind: string, x: number, z: number, mat: StandardMaterial, h: number): void => {
+    const root = new TransformNode(`lawn-${kind}`, scene);
+    root.position.set(x, 0, z);
+    cylinder("piece-base", 0, 0.18, 0, 1.25, 0.36, mat, root, 24);
+    cylinder("piece-plinth", 0, 0.48, 0, 0.95, 0.28, gold, root, 24);
+    cylinder("piece-stem", 0, 0.62 + h * 0.28, 0, 0.62, h * 0.56, mat, root, 20);
+    torus("piece-collar", 0, 0.68 + h * 0.52, 0, 0.72, 0.10, gold, root).rotation.x = Math.PI / 2;
+    const topY = 0.75 + h * 0.62;
+    if (kind === "pawn") {
+      sphere("pawn-head", 0, topY + 0.32, 0, 0.78, mat, root);
+    } else if (kind === "rook") {
+      cylinder("rook-top", 0, topY + 0.30, 0, 0.95, 0.62, mat, root, 20);
+      for (let c = 0; c < 4; c++) {
+        const a = c / 4 * Math.PI * 2 + Math.PI / 4;
+        box("rook-crenel", Math.cos(a) * 0.34, topY + 0.72, Math.sin(a) * 0.34, 0.30, 0.28, 0.30, mat, root);
+      }
+    } else if (kind === "bishop") {
+      const mitre = cone("bishop-mitre", 0, topY + 0.55, 0, 0.85, 1.25, mat, root);
+      mitre.rotation.z = 0.12;
+      sphere("bishop-ball", 0.08, topY + 1.28, 0, 0.26, gold, root);
+    } else if (kind === "knight") {
+      const neck = box("knight-neck", 0, topY + 0.42, 0, 0.52, 1.05, 0.72, mat, root);
+      neck.rotation.x = -0.28;
+      const muzzle = box("knight-muzzle", 0, topY + 0.78, 0.42, 0.44, 0.42, 0.95, mat, root);
+      muzzle.rotation.x = 0.35;
+      cone("knight-ear", 0, topY + 1.12, -0.18, 0.24, 0.5, mat, root);
+      sphere("knight-eye", 0.24, topY + 0.88, 0.28, 0.09, gold, root);
+      sphere("knight-eye", -0.24, topY + 0.88, 0.28, 0.09, gold, root);
+      for (let mane = 0; mane < 4; mane++) {
+        cone("knight-mane", 0, topY + 0.95 - mane * 0.28, -0.42, 0.30, 0.5, gold, root).rotation.x = -0.5;
+      }
+    } else if (kind === "queen") {
+      cone("queen-crown", 0, topY + 0.42, 0, 0.95, 0.9, mat, root);
+      for (let c = 0; c < 6; c++) {
+        const a = c / 6 * Math.PI * 2;
+        sphere("queen-point", Math.cos(a) * 0.38, topY + 0.92, Math.sin(a) * 0.38, 0.17, gold, root);
+      }
+      sphere("queen-orb", 0, topY + 1.05, 0, 0.30, gold, root);
+    } else {
+      cylinder("king-crown", 0, topY + 0.34, 0, 0.85, 0.7, mat, root, 20);
+      box("king-cross-v", 0, topY + 1.05, 0, 0.16, 0.72, 0.16, gold, root);
+      box("king-cross-h", 0, topY + 1.12, 0, 0.48, 0.15, 0.16, gold, root);
+    }
+    for (const mesh of root.getChildMeshes(false)) shadows.addShadowCaster(mesh);
+    circles.push({ x, z, r: 0.85 });
+  };
+  // A readable mid-game: ivory advances from the palace side.
+  const setup: Array<[string, number, number, StandardMaterial, number]> = [
+    ["king", -1, 34, ivoryPiece, 2.5], ["queen", 1, 34, ivoryPiece, 2.3],
+    ["rook", -7, 34, ivoryPiece, 1.8], ["rook", 7, 34, ivoryPiece, 1.8],
+    ["bishop", -3, 36, ivoryPiece, 2.0], ["knight", 3, 38, ivoryPiece, 1.9],
+    ["pawn", -5, 38, ivoryPiece, 1.25], ["pawn", -1, 40, ivoryPiece, 1.25],
+    ["pawn", 5, 38, ivoryPiece, 1.25],
+    ["king", 1, 44, ebonyPiece, 2.5], ["queen", -1, 44, ebonyPiece, 2.3],
+    ["rook", -7, 44, ebonyPiece, 1.8], ["rook", 7, 44, ebonyPiece, 1.8],
+    ["bishop", 3, 42, ebonyPiece, 2.0], ["knight", -3, 40, ebonyPiece, 1.9],
+    ["pawn", 5, 40, ebonyPiece, 1.25], ["pawn", 1, 38, ebonyPiece, 1.25],
+    ["pawn", -5, 42, ebonyPiece, 1.25],
+  ];
+  for (const [kind, x, z, mat, h] of setup) lawnPiece(kind, x, z, mat, h);
+  // Gold coordinate markers along the board edge.
+  for (let i = 0; i < 8; i++) {
+    sphere("board-marker", -7 + i * 2, 0.22, 32.6, 0.34, gold);
+    sphere("board-marker", -8.6, 0.22, 34 + i * 2, 0.34, gold);
   }
 
   let treeIndex = 0;
