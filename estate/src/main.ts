@@ -1157,7 +1157,7 @@ function ebonyMat(): StandardMaterial {
 
 function makeDiamondRoom(): void {
   // East back corner: vitrines, velvet rope, one grand diamond turning.
-  const diamondMat = material("grand-diamond", new Color3(0.82, 0.93, 1), new Color3(0.35, 0.48, 0.62));
+  const diamondMat = material("grand-diamond", new Color3(0.62, 0.78, 0.92), new Color3(0.10, 0.16, 0.24));
   cylinder("diamond-pedestal", 12.2, 0.65, 4.2, 1.05, 1.3, marble, undefined, 24);
   cylinder("pedestal-cap", 12.2, 1.36, 4.2, 1.25, 0.14, gold, undefined, 24);
   grandDiamond = cone("grand-diamond", 12.2, 2.25, 4.2, 1.15, 1.45, diamondMat);
