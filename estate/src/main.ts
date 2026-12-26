@@ -34,9 +34,9 @@ interface DayScene {
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
   { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
-  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
-  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
-  { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
+  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
+  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
+  { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
   { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
   { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
@@ -447,7 +447,7 @@ function makeGrounds(): void {
       treeIndex++;
     }
   }
-  for (const x of [-24, -8, 8, 24]) {
+  for (const x of [-27, -8, 8, 27]) {
     cylinder("statue-plinth", x, 0.8, 5, 1.5, 1.6, lightStone);
     sphere("garden-statue", x, 2.1, 5, 1.1, gold);
     circles.push({ x, z: 5, r: 0.9 });
@@ -1499,8 +1499,12 @@ function observerMove(dt: number): Vector3 {
     noProgressTime = 0;
   } else {
     noProgressTime += dt;
-    if (noProgressTime > 5) {
-      // This waypoint cannot be reached gracefully; the day moves on.
+    if (noProgressTime > 2.5) {
+      // Broadcast cut: never let the viewer watch the Marquis push a wall.
+      const fade = document.getElementById("fade");
+      if (fade) fade.classList.add("on");
+      marquis.position.set(tx, 0, tz);
+      window.setTimeout(() => fade?.classList.remove("on"), 350);
       pathIndex += 1;
       bestTargetDist = Infinity;
       noProgressTime = 0;
