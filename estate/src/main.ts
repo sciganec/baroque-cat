@@ -37,12 +37,12 @@ const DAY_SCENES: DayScene[] = [
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
-  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
-  { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
+  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
+  { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
   { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
-  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
-  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
+  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
+  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
@@ -52,6 +52,10 @@ let sceneAnnounced = false;
 let lastCameraTouch = -100;
 let stuckTime = 0;
 let lastObserverPos = { x: 0, z: -24 };
+let sidestepTime = 0;
+let sidestepSign = 1;
+let bestTargetDist = Infinity;
+let noProgressTime = 0;
 
 
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
@@ -1432,6 +1436,34 @@ function arriveScene(scene: DayScene): void {
     persist();
   }
 }
+// Navigation probe: is a point inside any collider (with body margin)?
+function blockedAt(x: number, z: number): boolean {
+  const m = 0.48;
+  for (const c of colliders) {
+    if (x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m) return true;
+  }
+  for (const c of circles) {
+    const dx = x - c.x, dz = z - c.z, rr = c.r + m;
+    if (dx * dx + dz * dz < rr * rr) return true;
+  }
+  return Math.abs(x) > 44.2 || Math.abs(z) > 44.2;
+}
+// Steering: try the direct line, then fan out to either side and take the
+// first clear heading. The Marquis slides around furniture and corners
+// instead of pushing into them.
+function steer(dir: Vector3): Vector3 {
+  const px = marquis.position.x, pz = marquis.position.z;
+  const probe = 1.25;
+  if (!blockedAt(px + dir.x * probe, pz + dir.z * probe)) return dir;
+  for (const deg of [28, -28, 55, -55, 85, -85, 120, -120, 160, -160]) {
+    const a = deg * Math.PI / 180;
+    const cos = Math.cos(a), sin = Math.sin(a);
+    const rx = dir.x * cos - dir.z * sin;
+    const rz = dir.x * sin + dir.z * cos;
+    if (!blockedAt(px + rx * probe, pz + rz * probe)) return new Vector3(rx, 0, rz);
+  }
+  return dir;
+}
 // Returns the desired move direction for the autonomous Marquis.
 function observerMove(dt: number): Vector3 {
   const scene = DAY_SCENES[sceneIndex];
@@ -1447,22 +1479,47 @@ function observerMove(dt: number): Vector3 {
     }
     return Vector3.Zero();
   }
-  const movedDist = Math.hypot(marquis.position.x - lastObserverPos.x, marquis.position.z - lastObserverPos.z);
-  if (movedDist < dt * 0.4) {
-    stuckTime += dt;
-    if (stuckTime > 3) { stuckTime = 0; pathIndex += 1; return Vector3.Zero(); }
-  } else {
-    stuckTime = 0;
-  }
-  lastObserverPos = { x: marquis.position.x, z: marquis.position.z };
   const [tx, tz] = scene.path[pathIndex];
   const dx = tx - marquis.position.x;
   const dz = tz - marquis.position.z;
-  if (Math.hypot(dx, dz) < 0.45) {
+  const dist = Math.hypot(dx, dz);
+  if (dist < 0.9) {
     pathIndex += 1;
+    bestTargetDist = Infinity;
+    noProgressTime = 0;
     return Vector3.Zero();
   }
-  return new Vector3(dx, 0, dz).normalize();
+  if (dist < bestTargetDist - 0.05) {
+    bestTargetDist = dist;
+    noProgressTime = 0;
+  } else {
+    noProgressTime += dt;
+    if (noProgressTime > 5) {
+      // This waypoint cannot be reached gracefully; the day moves on.
+      pathIndex += 1;
+      bestTargetDist = Infinity;
+      noProgressTime = 0;
+      return Vector3.Zero();
+    }
+  }
+  const movedDist = Math.hypot(marquis.position.x - lastObserverPos.x, marquis.position.z - lastObserverPos.z);
+  lastObserverPos = { x: marquis.position.x, z: marquis.position.z };
+  if (sidestepTime > 0) {
+    sidestepTime -= dt;
+    const base = new Vector3(dx, 0, dz).normalize();
+    return steer(new Vector3(-base.z * sidestepSign, 0, base.x * sidestepSign));
+  }
+  if (movedDist < dt * 0.5) {
+    stuckTime += dt;
+    if (stuckTime > 1.1) {
+      stuckTime = 0;
+      sidestepTime = 0.85;
+      sidestepSign = -sidestepSign;
+    }
+  } else {
+    stuckTime = 0;
+  }
+  return steer(new Vector3(dx, 0, dz).normalize());
 }
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
@@ -1595,7 +1652,7 @@ function updatePlayer(dt: number): void {
     let diff = targetHeading - heading;
     while (diff > Math.PI) diff -= Math.PI * 2;
     while (diff < -Math.PI) diff += Math.PI * 2;
-    heading += diff * Math.min(1, dt * 10);
+    heading += Math.max(-dt * 3.4, Math.min(dt * 3.4, diff * Math.min(1, dt * 7)));
     marquis.position.addInPlace(move.scale(speed * dt));
     resolveCollisions(marquis.position);
     movingAmount = Math.min(1, movingAmount + dt * 6);
@@ -1640,7 +1697,7 @@ function updatePlayer(dt: number): void {
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
   const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
-  camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
+  camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 3.6)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
     // so the camera never leaves the room through a wall.
