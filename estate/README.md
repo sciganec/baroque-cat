@@ -1,6 +1,11 @@
 # Marquis Estate — 3D subsystem
 
-A local-first browser 3D prototype for Maison de Kotsky. This package is intentionally independent of the root Python/Streamlit application.
+A local-first browser 3D world for Maison de Kotsky, the estate of
+Marquis Kotsky («маркіз Коцький»). This package is intentionally
+independent of the root Python/Streamlit application.
+
+Canon source of truth: [`../docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md`](../docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md).
+Roadmap: [`../docs/MARQUIS_ESTATE_ROADMAP.md`](../docs/MARQUIS_ESTATE_ROADMAP.md).
 
 ## Stack
 
@@ -41,31 +46,121 @@ Build output: `estate/dist/`. Do not commit `node_modules/` or `dist/`.
 
 | Input | Action |
 |---|---|
-| Click viewport | Capture pointer |
-| WASD | Move |
-| Mouse | Look |
-| Shift | Faster movement |
-| V | Toggle first-/third-person camera |
-| Esc | Release pointer |
+| `W` `A` `S` `D` / touch joystick | Walk as the Marquis |
+| Mouse drag / wheel | Orbit and zoom the camera |
+| `Shift` | Trot |
+| `Space` | Hop |
+| `E` / on-screen `E` | Interact with the nearest canonical object |
+| `V` | First-person / third-person camera |
+| `O` | Overview of the whole estate (WASD pans it) |
+| `N` | Evening / day |
+| `R` | Restart the visit on the approach avenue |
+| `G` | Grow another Delirium layer on the same form |
+| `L` | Cycle the Delirium look (palette + ornament) |
+| `M` | Delirium machinery motion on/off |
 
-## Implemented in Sprint 01
+## Implemented in Sprint 02 — the inhabited estate
 
-- Babylon.js scene, basic lighting and a low-cost shadow setup
-- Palace massing blockout, central entrance gap, garden lawn, path and boundary walls
-- First-person and follow-camera modes
-- Collision-based player placeholder
-- Havok static ground and dynamic test crate
-- Local UI and runtime error panel
+Sprint 01 was an exterior blockout viewed from an orbiting camera.
+Sprint 02 turns it into a first inhabited slice of the world:
+
+- **The Marquis is present.** A procedural placeholder character built
+  from Babylon primitives under the canon silhouette rules: tuxedo
+  markings, white blaze and chest, golden eyes, burgundy kamzol with
+  gold trim, cravat, diamond brooch, animated tail, walk cycle,
+  breathing and idle head movement. He is the player character until a
+  canonical glTF model replaces him.
+- **The palace can be entered.** The main body is hollow; the double
+  doors open as the Marquis approaches (and block the doorway while
+  closed). Inside is the salon-library: parquet, rug, four bookcases,
+  fireplace with flickering fire, velvet armchairs, sofa, grand piano,
+  chandelier with candles, paintings and the house coat of arms.
+- **Canonical objects are interactive** (`E` near them, with a prompt
+  and a short canon line): the armillary sphere with its diamond-star
+  (one touch sets the rings spinning faster), the chess knight (it
+  makes its L-move), the clepsydra (flip it — time works, the Marquis
+  does not), Earl Grey with the teaspoon already in the cup from the
+  first frame, fireplace, piano, fountain, orangery and the lawn
+  chessboard behind the palace.
+- **The grounds live.** Formal parterres, two fountains with particle
+  spray, a lawn chessboard, orangery with citrus trees, service yard
+  with barrels and a Havok physics crate, lamps along the avenues,
+  boundary walls and gates, swaying trees (some autumnal), drifting
+  clouds and circling birds.
+- **Day and evening** (`N` or the button): sun and sky fade, windows
+  and lamps glow, stars and fireflies appear, the salon and fireplace
+  take over the lighting.
+- **Local save.** Position, heading, evening state and visit count are
+  kept in `localStorage`; reopening the page returns the Marquis to
+  where he was. Nothing leaves the machine.
+- **Touch controls**: virtual joystick and an interact button on
+  coarse-pointer devices.
+
+## Delirium layer — ornamental machinery grows on the estate
+
+Inspired by [snicker02/Delirium](https://snicker02.github.io/Delirium/)
+(MIT, Brad Stefanov), where gears, pipes, ribs, staircases, armillary
+rings and tiny figures accrete on a chosen form, each part printed with
+its own ornament and colors. The estate keeps its Babylon engine, but
+grows the same kind of machinery on Maison de Kotsky itself:
+
+- parts are placed **largest-first** on the palace facade, roofline,
+  wings, orangery and stables, and rejected when they would collide
+  with what has already grown — so small parts sit on large ones;
+- the vocabulary is the house's own: gears, pipes with valve wheels,
+  rib arches, miniature staircases with climbers, armillary rings,
+  bead scrolls, blinking eyes, tiny tuxedo cats (some in top hats),
+  teapots, clocks and fleur-de-lis clusters;
+- every part carries a procedural ornament (diamonds, rings or
+  hatching) in one of five **looks**: «Бароко», «Смарагд і золото»,
+  «Чорнило й порцеляна», «Захід над садом», «Нічна оранжерея»;
+- `G` grows another layer from a new seed, `L` cycles the look, `M`
+  stills the machinery, and the **Деліріум** button removes it entirely
+  for the clean canonical estate. The doorway and coat of arms are
+  always kept clear — canon first, delirium second;
+- a painterly post-process (bloom, vignette, grain, slight chromatic
+  fringing) gives the scene the engraved warmth of the reference.
+
+This is an original implementation of the accretion principle inside
+Babylon, not a port of the Delirium engine (which is a dependency-free
+custom WebGL renderer with an SDF placement grid — a possible future
+reference if the layer ever needs true surface-hugging growth on
+imported models).
+
+## Character pipeline note — google/GNM evaluated
+
+[google/GNM](https://github.com/google/GNM) (Generative aNthropometric
+Model, Apache 2.0) is a state-of-the-art parametric **human** model:
+GNM Head and a preview GNM Body with pose and facial expression,
+plus monocular head prediction from RGB. It is not a cat model and
+not a world engine, so it cannot produce the Marquis himself.
+
+Where it can help later, as an **offline** asset pipeline (never a
+runtime dependency — the estate stays local-first):
+
+- human guests / NPCs in the salon and garden, generated in Python
+  and exported to GLB for the Babylon GLTF loader (GNM already has
+  GLB export code in its OpenXR avatar path);
+- a visitor avatar fitted from a photo via GNM Head Prediction.
+
+The Marquis himself still needs a bespoke model (Blender → glTF)
+under the dossier's canon rules; the procedural placeholder marks
+that slot.
 
 ## Known limitations
 
-- This is a technical blockout, not the final Maison de Kotsky architecture.
-- The player is an invisible capsule placeholder; the canonical Marquis model and animations are not included.
-- The palace is not yet an explorable furnished interior; most of its current geometry is a visual/collision blockout.
-- Door, furniture and object interactions are not implemented.
-- The world editor, save/load, seasons, weather, sound and NPC behavior are future roadmap work.
-- The player controller currently uses Babylon mesh collision movement; it is not yet a fully simulated Havok character controller.
-- Offline readiness must be verified with the production bundle on the target machine. Initial dependency installation requires network access.
+- The Marquis is a procedural placeholder, not the final canonical
+  model; there is no skeletal animation or autonomous NPC behaviour yet.
+- Only the central salon-library interior exists; wings, orangery and
+  stables are exterior shells (the orangery interior is visible
+  through glass but not enterable).
+- Collision is a hand-rolled AABB/circle solver for the player;
+  Havok currently runs the service-yard crate and ground, not a full
+  character controller.
+- No world editor, seasons, weather, sound or multiplayer yet — see
+  the roadmap stages 5–8.
+- Offline readiness must be verified with the production bundle on the
+  target machine. Initial dependency installation requires network access.
 
 ## Troubleshooting
 
