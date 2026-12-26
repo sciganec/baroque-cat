@@ -694,9 +694,9 @@ function makePalace(): void {
     box("wing-ceiling", cx, 9.85, 1, 6.8, 0.3, 10.8, interiorWall);
     // Room partition across the wing (door gap at the wing centre).
     for (const floorY of [0, 5.2]) {
-      box("wing-partition-w", cx - 2.1, floorY + 2.4, 0.6, 2.6, 4.8, 0.35, interiorWall, undefined, true);
-      box("wing-partition-e", cx + 2.1, floorY + 2.4, 0.6, 2.6, 4.8, 0.35, interiorWall, undefined, true);
-      box("wing-partition-lintel", cx, floorY + 4.05, 0.6, 1.7, 1.5, 0.35, interiorWall);
+      box("wing-partition-w", cx - 2.1, floorY + 1.8, 0.6, 2.6, 3.6, 0.35, interiorWall, undefined, true);
+      box("wing-partition-e", cx + 2.1, floorY + 1.8, 0.6, 2.6, 3.6, 0.35, interiorWall, undefined, true);
+      box("wing-partition-lintel", cx, floorY + 3.5, 0.6, 1.7, 0.35, 0.35, interiorWall);
     }
     // Windows both floors, front and outer side; floor band and cornice.
     for (const wy of [2.6, 7.4]) {
@@ -1676,9 +1676,9 @@ function makeHouseRooms(): void {
   // Main ground floor partitions with doors on the corridor axis z=-1:
   // music | chess | grand salon (double height) | library | Christmas.
   for (const px of [-9.5, -4, 4, 10]) {
-    box("room-partition-f", px, 2.5, -4.05, 0.35, 5, 4.3, interiorWall, undefined, true);
-    box("room-partition-b", px, 2.5, 3.05, 0.35, 5, 6.3, interiorWall, undefined, true);
-    box("room-door-lintel", px, 4.15, -1, 0.35, 1.7, 1.8, interiorWall);
+    box("room-partition-f", px, 1.8, -4.05, 0.35, 3.6, 4.3, interiorWall, undefined, true);
+    box("room-partition-b", px, 1.8, 3.05, 0.35, 3.6, 6.3, interiorWall, undefined, true);
+    box("room-door-lintel", px, 3.5, -1, 0.35, 0.35, 1.8, interiorWall);
     box("room-door-frame", px, 3.38, -1, 0.5, 0.24, 2.05, gold);
     const leaf = box("room-door-leaf", px + 0.55, 1.65, -0.05, 0.09, 3.3, 1.55, wood);
     leaf.rotation.y = 0.5;
@@ -1706,6 +1706,13 @@ function makeHouseRooms(): void {
       cylinder("stair-post", sx - side * 0.8, 0.9 + post * 1.05, -3.7 + post * 0.9, 0.06, 1.1, gold, undefined, 8);
     }
     addCollider(sx, -1.9, 1.9, 4.6);
+  }
+  for (const [lx, ly, lz] of [[-18.5, 4.2, 3.4], [-18.5, 4.2, -2.2], [18.5, 4.2, 3.4], [18.5, 4.2, -2.2],
+    [-12, 4.4, 0], [-7, 4.4, 0], [7, 4.4, 0], [12.5, 4.4, 0], [-18.5, 9.2, 3.4], [18.5, 9.2, 3.4]] as const) {
+    const roomLight = new PointLight("room-light", new Vector3(lx, ly, lz), scene);
+    roomLight.diffuse = new Color3(1, 0.85, 0.62);
+    roomLight.intensity = 0.55;
+    roomLight.range = 11;
   }
   // Dining room (west wing north): table for six, sideboard with porcelain.
   const dining = new TransformNode("dining-room", scene);
@@ -2840,7 +2847,7 @@ function updatePlayer(dt: number): void {
     // so the camera never leaves the room through a wall.
     const camBase = DAY_SCENES[sceneIndex].cam;
     if (camBase !== undefined) {
-      const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.38;
+      const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.10;
       let diff = wantAlpha - camera.alpha;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
@@ -2858,7 +2865,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.cam === undefined ? 1.24 : 1.13) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.cam === undefined ? 1.24 : 1.02) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
@@ -2877,7 +2884,7 @@ function updateEnvironment(dt: number, t: number): void {
   sun.intensity = lerp(0.12, 1.12, d);
   sun.diffuse = lerpColor(new Color3(1, 0.96, 0.88), new Color3(0.55, 0.65, 0.95), d);
   hemi.intensity = lerp(0.32, 0.80, d);
-  salonLight.intensity = lerp(1.15, 0.5, d);
+  salonLight.intensity = lerp(1.6, 0.85, d);
   fireLight.intensity = lerp(1.25, 0.65, d) + Math.sin(t * 11) * 0.08 + Math.sin(t * 23) * 0.05;
   windowGlow.emissiveColor = lerpColor(new Color3(0.02, 0.03, 0.04), new Color3(0.55, 0.36, 0.14), d);
   lampGlow.emissiveColor = lerpColor(new Color3(0.25, 0.18, 0.05), new Color3(0.95, 0.68, 0.28), d);
@@ -3043,7 +3050,7 @@ engine.runRenderLoop(() => {
         px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ);
       if (inWall) {
         const clear = camera.radius * (i - 1) / 12;
-        if (clear >= 6) camera.radius = Math.max(6, clear * 0.94);
+        if (clear >= 2.4) camera.radius = Math.max(2.4, clear * 0.94);
         break;
       }
     }
