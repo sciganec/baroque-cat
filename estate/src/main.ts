@@ -1790,6 +1790,46 @@ function makeInterior(): void {
   for (const dz of [-0.7, 0, 0.7]) {
     sphere("throw-tassel", -17.78, by + 0.95, 3.6 + dz, 0.13, gold);
   }
+  // Dining room: chandelier, epergne, decanter, sideboard silver.
+  const chand = new TransformNode("dining-chandelier", scene);
+  chand.position.set(-18.5, 0, -2.2);
+  cylinder("chand-chain", 0, 4.35, 0, 0.05, 1.3, gold, chand, 8);
+  cylinder("chand-ring", 0, 3.55, 0, 1.9, 0.1, gold, chand, 24);
+  sphere("chand-orb", 0, 3.25, 0, 0.42, gold, chand);
+  for (let arm = 0; arm < 8; arm++) {
+    const a = arm / 8 * Math.PI * 2;
+    cylinder("chand-candle", Math.cos(a) * 0.92, 3.85, Math.sin(a) * 0.92, 0.09, 0.5, porcelain, chand, 8);
+    sphere("chand-flame", Math.cos(a) * 0.92, 4.2, Math.sin(a) * 0.92, 0.14,
+      material("flame", new Color3(1, 0.72, 0.3), new Color3(0.9, 0.45, 0.1)), chand).scaling.y = 1.7;
+    sphere("chand-crystal", Math.cos(a + 0.39) * 0.92, 3.32, Math.sin(a + 0.39) * 0.92, 0.16,
+      material("crystal", new Color3(0.85, 0.92, 1), new Color3(0.25, 0.3, 0.38)), chand).scaling.y = 1.8;
+  }
+  const silver = material("silver", new Color3(0.82, 0.85, 0.9));
+  cylinder("epergne-stem", -18.5, 1.35, -2.2, 0.16, 0.7, silver, undefined, 12);
+  sphere("epergne-bowl", -18.5, 1.78, -2.2, 0.95, silver).scaling.y = 0.42;
+  for (let fruit = 0; fruit < 7; fruit++) {
+    const a = fruit / 7 * Math.PI * 2;
+    sphere("epergne-fruit", -18.5 + Math.cos(a) * 0.34, 2.02 + (fruit % 2) * 0.14, -2.2 + Math.sin(a) * 0.34, 0.3,
+      material("fruit", fruit % 3 === 0 ? new Color3(0.85, 0.45, 0.15)
+        : fruit % 3 === 1 ? new Color3(0.75, 0.15, 0.2) : new Color3(0.55, 0.75, 0.3)));
+  }
+  sphere("epergne-top", -18.5, 2.32, -2.2, 0.34,
+    material("peach", new Color3(0.98, 0.72, 0.5)));
+  const decanter = sphere("decanter", -17.55, 1.22, -1.55, 0.5,
+    material("wine-glass", new Color3(0.45, 0.1, 0.18)));
+  decanter.scaling.y = 0.95;
+  cylinder("decanter-neck", -17.55, 1.62, -1.55, 0.14, 0.5,
+    material("wine-glass", new Color3(0.45, 0.1, 0.18)), undefined, 10);
+  sphere("decanter-stopper", -17.55, 1.94, -1.55, 0.17, silver);
+  for (const dz of [-3.6, -0.8]) {
+    cylinder("sideboard-candlestick", -21.25, 1.45, dz, 0.1, 0.75, silver, undefined, 10);
+    cylinder("sideboard-candle", -21.25, 1.98, dz, 0.09, 0.4, porcelain, undefined, 8);
+    sphere("sideboard-flame", -21.25, 2.28, dz, 0.13,
+      material("flame", new Color3(1, 0.72, 0.3), new Color3(0.9, 0.45, 0.1))).scaling.y = 1.7;
+  }
+  sphere("sideboard-tureen", -21.25, 1.28, -2.2, 0.72, silver).scaling.y = 0.62;
+  sphere("tureen-lid", -21.25, 1.58, -2.2, 0.5, silver).scaling.y = 0.45;
+  sphere("tureen-knob", -21.25, 1.82, -2.2, 0.16, gold);
   makeHouseRooms();
 }
 
