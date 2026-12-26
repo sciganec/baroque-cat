@@ -147,7 +147,7 @@ that slot.
 
 See [../docs/MARQUIS_ESTATE_TEST_PLAN.md](../docs/MARQUIS_ESTATE_TEST_PLAN.md) from this directory for manual runtime, physics, navigation, build and offline test cases.
 
-## Current state (release v1.0, 2026-12-26)
+## Current state (release v1.1, 2026-12-26)
 
 By default the estate is a **live broadcast of the Marquis's life**
 («НАЖИВО»): he walks his day autonomously through 13 scenes and the
@@ -159,7 +159,16 @@ Day route: Під'їзна алея → Зимовий сад → Фонтан �
 (giant lawn chess pieces, ivory vs ebony) → Великий салон →
 Шаховий кабінет → Музичний салон → Сонячна пляма → Бібліотека. Earl Grey →
 Кухня → Діамантова кімната → Різдвяний салон → Повернення.
-All eight dossier rooms are present. Automatic smartphone/tablet
+All eight dossier rooms are present, with detailed cabinet chess
+(64 inlaid squares, turned pieces, animated knight), a grand piano
+with individual keys and sheet music, library ladder and globe,
+velvet curtains and a mantel clock. The facade has a columned
+portico with pediment and crest, balustrade, urns and a red runner;
+the grounds add wrought-iron gates, fountain jets and lilies,
+garden benches, a rose pergola, sundial, palace terrace, dovecote
+with doves, well, cart and a potager kitchen garden with beehives.
+The broadcast HUD carries the Maison de Kotsky gold/serif styling.
+Automatic smartphone/tablet
 profile: compact HUD, short button labels, portrait camera distance,
 reduced post-processing.
 
