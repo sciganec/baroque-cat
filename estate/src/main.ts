@@ -1642,6 +1642,28 @@ makeParticles();
     sphere("tree-ornament", Math.cos(angle) * r, 0.85 + tier * 0.85 + (i % 5) * 0.11,
       Math.sin(angle) * r, 0.11, i % 2 ? gold : redOrn, tree);
   }
+  // Candle garland spiralling up the tree, presents beneath.
+  const candleGlow = material("tree-candle", new Color3(1, 0.82, 0.45), new Color3(0.9, 0.55, 0.15));
+  for (let i = 0; i < 36; i++) {
+    const t = i / 36;
+    const angle = t * Math.PI * 7;
+    const r = 1.22 - t * 0.85;
+    sphere("tree-candle", Math.cos(angle) * r, 0.75 + t * 3.5, Math.sin(angle) * r, 0.085, candleGlow, tree);
+  }
+  const giftMats = [velvet, material("gift-blue", new Color3(0.14, 0.22, 0.48)),
+    material("gift-green", new Color3(0.10, 0.35, 0.22)), material("gift-cream", new Color3(0.88, 0.80, 0.62))];
+  const gifts: Array<[number, number, number, number]> = [
+    [-1.15, 0.55, 0.62, 0.4], [0.95, 0.75, 0.5, -0.3], [0.15, 1.25, 0.72, 0.15], [-0.75, -0.85, 0.45, 0.7],
+  ];
+  gifts.forEach(([gx, gz, size, rot], gi) => {
+    const gift = new TransformNode("gift", scene);
+    gift.position.set(12.9 + gx, 0, -3.9 + gz);
+    gift.rotation.y = rot;
+    box("gift-box", 0, size / 2, 0, size, size, size, giftMats[gi % giftMats.length], gift);
+    box("gift-ribbon-a", 0, size / 2 + 0.01, 0, size + 0.03, size + 0.03, 0.12, gold, gift);
+    box("gift-ribbon-b", 0, size / 2 + 0.01, 0, 0.12, size + 0.03, size + 0.03, gold, gift);
+    sphere("gift-bow", 0, size + 0.09, 0, 0.16, gold, gift).scaling.y = 0.55;
+  });
   sphere("tree-star", 0, 4.65, 0, 0.30,
     material("tree-star", new Color3(0.95, 0.80, 0.35), new Color3(0.55, 0.38, 0.08)), tree)
     .scaling.set(0.45, 1.7, 0.45);
