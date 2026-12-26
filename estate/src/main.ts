@@ -1291,6 +1291,32 @@ function makeInterior(): void {
   sphere("violin-scroll", 0, 2.48, 0, 0.13, wood, violinStand);
   cylinder("violin-bow", 0.42, 1.6, 0.1, 0.025, 1.5, woodLight, violinStand, 6).rotation.z = 0.12;
   circles.push({ x: -8.2, z: -5.2, r: 0.55 });
+  // Trophy cabinet and demonstration board in the chess cabinet.
+  const trophy = new TransformNode("trophy-cabinet", scene);
+  trophy.position.set(-7.2, 0, -5.55);
+  box("trophy-case", 0, 1.5, 0, 2.6, 3.0, 0.55, wood, trophy);
+  box("trophy-glass", 0, 1.65, 0.3, 2.35, 2.5, 0.06, glass, trophy).isPickable = false;
+  for (const shelfY of [0.75, 1.55, 2.35]) {
+    box("trophy-shelf", 0, shelfY, 0.12, 2.35, 0.07, 0.42, woodLight, trophy);
+    for (let cup = 0; cup < 3; cup++) {
+      const cx = -0.75 + cup * 0.75;
+      cylinder("trophy-stem", cx, shelfY + 0.16, 0.12, 0.09, 0.26, gold, trophy, 10);
+      cone("trophy-cup", cx, shelfY + 0.48, 0.12, 0.42, 0.42, gold, trophy).rotation.x = Math.PI;
+      torus("trophy-rim", cx, shelfY + 0.68, 0.12, 0.42, 0.035, gold, trophy).rotation.x = Math.PI / 2;
+    }
+  }
+  circles.push({ x: -7.2, z: -5.55, r: 1.0 });
+  const demo = new TransformNode("demo-board", scene);
+  demo.position.set(-1.8, 3.4, -6.02);
+  box("demo-frame", 0, 0, 0, 2.5, 2.5, 0.12, wood, demo);
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
+    box("demo-square", -1.05 + i * 0.3, -1.05 + j * 0.3, 0.08, 0.29, 0.29, 0.03,
+      (i + j) % 2 ? ebonyMat() : porcelain, demo);
+  }
+  for (const [px, py, white] of [[0, 0, 1], [7, 0, 1], [4, 0, 1], [2, 2, 1], [5, 3, 0], [4, 7, 0], [0, 7, 0], [7, 7, 0]] as const) {
+    cylinder("demo-piece", -1.05 + px * 0.3, -1.05 + py * 0.3, 0.13, 0.2, 0.05,
+      white ? porcelain : ebonyMat(), demo, 14).rotation.x = Math.PI / 2;
+  }
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
