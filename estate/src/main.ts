@@ -702,9 +702,7 @@ function makeOrangery(): void {
     box("orangery-frame", x - 1.55, 3.5, -19.4, 0.14, 6.1, 0.15, gold);
   }
   box("orangery-lintel", 33, 6.6, -19.3, 17, 0.9, 0.3, limestone);
-  for (let mull = 0; mull < 9; mull++) {
-    box("orangery-mullion-h", 33, 1.6 + mull * 0.62, -19.42, 16.6, 0.07, 0.08, gold);
-  }
+  box("orangery-mullion-h", 33, 3.5, -19.42, 16.6, 0.09, 0.08, gold);
   for (const px of [29.5, 36.5]) {
     cylinder("palm-pot", px, 0.6, -12.5, 1.2, 1.2, autumnLeaf, undefined, 16);
     const trunk = cylinder("palm-trunk", px, 2.6, -12.5, 0.28, 3.2, wood, undefined, 10);
