@@ -1330,8 +1330,8 @@ try {
 } catch { /* local-first: a broken save must not break the estate */ }
 save.visits += 1;
 
-marquis.position.set(save.x, 0, save.z);
-let heading = save.heading;
+marquis.position.set(0, 0, -24); // the day always begins on the avenue
+let heading = 0;
 marquis.rotation.y = heading;
 
 let evening = save.evening;
@@ -1357,6 +1357,7 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight", "Space"].includes(event.code)) {
     event.preventDefault();
     keys.add(event.code);
+    if (observerMode && ["KeyW", "KeyA", "KeyS", "KeyD"].includes(event.code)) setObserver(false);
   }
   if (event.repeat) return;
   if (event.code === "KeyE") interact();
@@ -1367,6 +1368,7 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (event.code === "KeyG") growAnother();
   if (event.code === "KeyL") cycleLook();
   if (event.code === "KeyM") toggleDeliriumMotion();
+  if (event.code === "KeyP") setObserver(!observerMode);
 }, true);
 document.addEventListener("keyup", (event: KeyboardEvent) => keys.delete(event.code), true);
 window.addEventListener("blur", () => keys.clear());
@@ -1449,6 +1451,9 @@ document.getElementById("btnEvening")?.addEventListener("click", toggleEvening);
 document.getElementById("btnCamera")?.addEventListener("click", toggleFirstPerson);
 document.getElementById("btnOverview")?.addEventListener("click", toggleOverview);
 document.getElementById("btnInteract")?.addEventListener("click", () => interact());
+document.getElementById("btnObserve")?.addEventListener("click", () => setObserver(!observerMode));
+document.getElementById("btnScene")?.addEventListener("click", nextScene);
+syncObserveButton();
 
 // Touch joystick.
 const joyBase = document.getElementById("joystick");
@@ -1565,6 +1570,97 @@ function interact(): void {
   persist();
 }
 
+
+// ---------------------------------------------------------------- observer mode
+// The estate lives by its own laws: the Marquis keeps his day, we watch
+// from the third person, as in Delirium. WASD takes over at any moment.
+interface DayScene {
+  title: string; text: string;
+  path: Array<[number, number]>;
+  dwell: number; face: number; radius: number;
+  hotspot?: string; evening?: boolean;
+}
+const DAY_SCENES: DayScene[] = [
+  { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
+  { title: "Оранжерея", text: "Цитруси під склом. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
+  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -12], [21, 4], [17.5, 13]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
+  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[10, 24], [3, 29]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
+  { title: "Армілярна сфера", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[12, 18], [18, 4], [18, -14], [6, -17], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 7.5, hotspot: "armillary" },
+  { title: "Хід конем", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
+  { title: "Рояль", text: "Бах. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
+  { title: "Клепсидра і Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша — три речі, які не потребують пояснень.", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
+  { title: "Повернення", text: "День завершено так, як і почався: одним точним жестом. Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
+];
+let observerMode = true;
+let sceneIndex = 0;
+let pathIndex = 0;
+let dwellLeft = DAY_SCENES[0].dwell;
+let sceneAnnounced = false;
+let lastCameraTouch = -100;
+
+function syncObserveButton(): void {
+  const btn = document.getElementById("btnObserve");
+  if (btn) btn.textContent = observerMode ? "Спостерігати: увімк." : "Спостерігати";
+}
+function setObserver(on: boolean): void {
+  observerMode = on;
+  syncObserveButton();
+  if (on) {
+    cameraMode = "third";
+    marquis.setEnabled(true);
+    showToast("Спостереження", "Маркіз живе за законами маєтку, ми лише дивимося. Миша — огляд, WASD — узяти керування.");
+  } else {
+    showToast("Керування", "Тепер ви ведете Маркіза: WASD, Shift — рись, Space — стрибок, E — взаємодія.");
+  }
+}
+function nextScene(): void {
+  sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
+  pathIndex = 0;
+  dwellLeft = DAY_SCENES[sceneIndex].dwell;
+  sceneAnnounced = false;
+  if (!observerMode) setObserver(true);
+}
+function arriveScene(scene: DayScene): void {
+  if (sceneAnnounced) return;
+  sceneAnnounced = true;
+  showToast(scene.title, scene.text);
+  if (scene.hotspot) {
+    hotspots.find((h) => h.id === scene.hotspot)?.action?.();
+    if (scene.hotspot === "clepsydra") hotspots.find((h) => h.id === "tea")?.action?.();
+  }
+  if (scene.evening !== undefined && scene.evening !== evening) {
+    evening = scene.evening;
+    dayTarget = evening ? 0 : 1;
+    persist();
+  }
+}
+// Returns the desired move direction for the autonomous Marquis.
+function observerMove(dt: number): Vector3 {
+  const scene = DAY_SCENES[sceneIndex];
+  if (pathIndex >= scene.path.length) {
+    arriveScene(scene);
+    dwellLeft -= dt;
+    if (dwellLeft <= 0) {
+      sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
+      pathIndex = 0;
+      dwellLeft = DAY_SCENES[sceneIndex].dwell;
+      sceneAnnounced = false;
+    }
+    return Vector3.Zero();
+  }
+  const [tx, tz] = scene.path[pathIndex];
+  const dx = tx - marquis.position.x;
+  const dz = tz - marquis.position.z;
+  if (Math.hypot(dx, dz) < 0.45) {
+    pathIndex += 1;
+    return Vector3.Zero();
+  }
+  return new Vector3(dx, 0, dz).normalize();
+}
+canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
+canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
+
 // ---------------------------------------------------------------- movement
 let walkPhase = 0;
 let movingAmount = 0;
@@ -1631,7 +1727,10 @@ function updatePlayer(dt: number): void {
   }
 
   const fast = keys.has("ShiftLeft") || keys.has("ShiftRight");
-  const speed = fast ? 7.2 : 4.1;
+  const speed = observerMode ? 2.7 : fast ? 7.2 : 4.1;
+  if (observerMode) {
+    move.copyFrom(observerMove(dt));
+  }
   if (move.lengthSquared() > 0) {
     move.normalize();
     const targetHeading = Math.atan2(move.x, move.z);
@@ -1673,9 +1772,24 @@ function updatePlayer(dt: number): void {
     marquisParts.head.position.y = 1.62 + Math.sin(t * 1.9) * 0.012;
   }
 
+  if (observerMode && movingAmount < 0.05) {
+    const face = DAY_SCENES[sceneIndex].face;
+    let diff = face - heading;
+    while (diff > Math.PI) diff -= Math.PI * 2;
+    while (diff < -Math.PI) diff += Math.PI * 2;
+    heading += diff * Math.min(1, dt * 2.2);
+    marquis.rotation.y = heading;
+  }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
   const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
+  if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
+    // Delirium-like drift: slow orbit, scene-framed radius.
+    camera.alpha += dt * 0.045;
+    const wantRadius = DAY_SCENES[sceneIndex].radius;
+    camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
+    camera.beta += (1.06 - camera.beta) * Math.min(1, dt * 0.5);
+  }
 }
 
 // ---------------------------------------------------------------- day / evening
@@ -1792,7 +1906,7 @@ if (statusEl) {
 if (errorPanel) { errorPanel.hidden = true; errorPanel.textContent = ""; }
 camera.target.set(marquis.position.x, 1.35, marquis.position.z);
 showToast("Maison de Kotsky",
-  "Маркіз на під'їзній алеї. WASD — хода, миша — огляд, E — взаємодія. Палац відчинено.");
+  "Маркіз починає свій день. Ми лише спостерігаємо: миша — огляд, WASD — узяти керування, P — спостереження.");
 
 engine.runRenderLoop(() => {
   const dt = Math.min(engine.getDeltaTime() / 1000, 0.05);
@@ -1824,4 +1938,4 @@ void (async () => {
   }
 })();
 
-console.log("Maison de Kotsky — Sprint 02 inhabited estate initialized.");
+console.log("Maison de Kotsky — Sprint 03 observer estate initialized.");
