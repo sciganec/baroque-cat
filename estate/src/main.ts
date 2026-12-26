@@ -1362,6 +1362,43 @@ function makeInterior(): void {
   torus("bowl-rim", -10.9, 0.28, 3.1, 0.72, 0.045, gold).rotation.x = Math.PI / 2;
   cylinder("bowl-milk", -10.9, 0.26, 3.1, 0.6, 0.04,
     material("milk", new Color3(0.97, 0.95, 0.90)), undefined, 20);
+  // Writing desk: letters, quill, wax seal — and a telescope.
+  const desk = new TransformNode("writing-desk", scene);
+  desk.position.set(-3.4, 0, 4.4);
+  desk.rotation.y = 0.25;
+  box("desk-top", 0, 0.92, 0, 2.4, 0.12, 1.15, wood, desk);
+  for (const dx of [-1.05, 1.05]) box("desk-pedestal", dx, 0.45, 0, 0.45, 0.9, 1.0, wood, desk);
+  for (const dx of [-1.05, 1.05]) for (let drawer = 0; drawer < 3; drawer++) {
+    box("desk-drawer", dx, 0.25 + drawer * 0.28, 0.52, 0.38, 0.2, 0.04, woodLight, desk);
+    sphere("drawer-knob", dx, 0.25 + drawer * 0.28, 0.56, 0.07, gold, desk);
+  }
+  box("letter-paper", -0.25, 1.0, 0.05, 0.85, 0.03, 0.6, porcelain, desk).rotation.y = 0.15;
+  cylinder("wax-seal", 0.02, 1.04, 0.22, 0.17, 0.045,
+    material("wax", new Color3(0.62, 0.10, 0.14)), desk, 16);
+  sphere("seal-stamp", 0.35, 1.08, -0.25, 0.13, gold, desk);
+  cylinder("seal-handle", 0.35, 1.22, -0.25, 0.06, 0.22, wood, desk, 10);
+  cylinder("inkwell", -0.85, 1.06, -0.3, 0.2, 0.16, ebonyMat(), desk, 14);
+  const quill = cone("quill", -0.62, 1.22, -0.12, 0.14, 0.62, porcelain, desk);
+  quill.rotation.z = 0.9; quill.scaling.z = 0.25;
+  for (let env = 0; env < 3; env++) {
+    box("envelope", 0.72, 1.0 + env * 0.035, 0.28, 0.62, 0.03, 0.42, porcelain, desk)
+      .rotation.y = env * 0.22 - 0.2;
+  }
+  circles.push({ x: -3.4, z: 4.4, r: 1.15 });
+  const scope = new TransformNode("telescope", scene);
+  scope.position.set(2.8, 0, 4.9);
+  scope.rotation.y = -0.4;
+  for (let leg = 0; leg < 3; leg++) {
+    const a = leg / 3 * Math.PI * 2;
+    cylinder("scope-leg", Math.cos(a) * 0.42, 0.65, Math.sin(a) * 0.42, 0.06, 1.4, wood, scope, 8)
+      .rotation.z = Math.cos(a) * 0.55;
+  }
+  const tube = cylinder("scope-tube", 0, 1.75, 0, 0.34, 1.9, gold, scope, 18);
+  tube.rotation.z = 1.05;
+  const tubeEnd = cylinder("scope-eyepiece", -0.82, 1.32, 0, 0.16, 0.4, ebonyMat(), scope, 12);
+  tubeEnd.rotation.z = 1.05;
+  torus("scope-ring", 0.55, 2.08, 0, 0.37, 0.05, ebonyMat(), scope).rotation.y = Math.PI / 2 - 0.5;
+  circles.push({ x: 2.8, z: 4.9, r: 0.8 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
