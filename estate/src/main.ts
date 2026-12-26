@@ -33,7 +33,7 @@ interface DayScene {
 }
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
-  { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [26, -24], [33, -21]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
+  { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
@@ -454,6 +454,21 @@ function makeGrounds(): void {
   }
   for (const x of [-6.5, 6.5]) for (const z of [-36, -26, -16]) makeLamp(x, z);
   for (const x of [-6.5, 6.5]) for (const z of [14, 24, 34]) makeLamp(x, z);
+  // Topiary cones and flower rings frame the avenue like a portrait.
+  for (const side of [-1, 1]) {
+    for (const z of [-38, -30, -22, -14]) {
+      cylinder("topiary-pot", side * 8.6, 0.35, z, 0.9, 0.7, autumnLeaf);
+      const coneTop = cone("topiary", side * 8.6, 1.85, z, 1.25, 2.6, hedgeMat);
+      shadows.addShadowCaster(coneTop);
+      sphere("topiary-ball", side * 8.6, 3.35, z, 0.42, gold);
+      circles.push({ x: side * 8.6, z, r: 0.65 });
+      for (let f = 0; f < 7; f++) {
+        const a = f / 7 * Math.PI * 2;
+        sphere("avenue-flower", side * 8.6 + Math.cos(a) * 0.85, 0.32, z + Math.sin(a) * 0.85,
+          0.20, f % 2 ? flameMat : velvet);
+      }
+    }
+  }
 
   // Boundary: low stone wall with iron-green hedge, gates on the avenue.
   for (const side of [-1, 1]) {
@@ -541,6 +556,7 @@ function makeOrangery(): void {
     box("orangery-frame", x - 1.55, 3.5, -19.4, 0.14, 6.1, 0.15, gold);
   }
   box("orangery-lintel", 33, 6.6, -19.3, 17, 0.9, 0.3, limestone);
+  addCollider(33, -19.4, 17, 0.4);
   // Citrus trees in terracotta pots, visible through the glass.
   for (const x of [28, 31, 35, 38]) {
     cylinder("citrus-pot", x, 0.55, -15.5, 1.1, 1.1, autumnLeaf);
@@ -860,7 +876,7 @@ function makeMarquis(): void {
   blaze.scaling.set(0.55, 1.5, 0.5);
   cone("marquis-nose", 0, 0.02, 0.42, 0.11, 0.09, pink, head).rotation.x = Math.PI / 2;
   for (const side of [-1, 1]) {
-    sphere("marquis-eye", side * 0.15, 0.16, 0.27, 0.13, goldenEye, head);
+    sphere("marquis-eye", side * 0.15, 0.16, 0.27, 0.145, goldenEye, head);
     const pupil = sphere("marquis-pupil", side * 0.15, 0.16, 0.335, 0.055, blackFur, head);
     pupil.scaling.set(0.45, 1.25, 0.4);
     const ear = cone("marquis-ear", side * 0.20, 0.48, -0.02, 0.26, 0.42, blackFur, head);
@@ -942,6 +958,21 @@ function makeMarquis(): void {
     }
     sphere("waistcoat-button", side * 0.17, 1.22, 0.36, 0.07, gold, marquis);
   }
+  for (const side of [-1, 1]) {
+    for (let d = 0; d < 3; d++) {
+      sphere("whisker-pad-dot", side * (0.08 + d * 0.055), -0.03 - (d % 2) * 0.03, 0.415, 0.018, marble, head);
+    }
+    // Gold vine embroidery down the kamzol front.
+    for (let v = 0; v < 5; v++) {
+      sphere("embroidery", side * (0.26 + Math.sin(v * 1.4) * 0.035), 1.28 - v * 0.16, 0.335, 0.032, gold, marquis);
+    }
+    for (let sc = 0; sc < 6; sc++) {
+      const a = sc / 6 * Math.PI * 2;
+      sphere("cuff-scallop", side * 0.55 + Math.cos(a) * 0.13, 0.72 + Math.sin(a) * 0.05, Math.sin(a) * 0.13, 0.05, whiteFur, marquis);
+    }
+  }
+  blackFur.specularColor = new Color3(0.35, 0.35, 0.42);
+  kamzol.specularColor = new Color3(0.30, 0.18, 0.20);
   const mouth = torus("mouth", 0, -0.10, 0.40, 0.13, 0.016, pink, head);
   mouth.rotation.set(0.5, 0, Math.PI);
   sphere("chin", 0, -0.17, 0.28, 0.16, whiteFur, head).scaling.set(1, 0.7, 0.8);
@@ -1891,10 +1922,32 @@ camera.target.set(marquis.position.x, 1.35, marquis.position.z);
 showToast("Maison de Kotsky",
   "Маркіз починає свій день. Ми лише спостерігаємо: миша — огляд, WASD — узяти керування, P — спостереження.");
 
+let fpsAccum = 0;
+let fpsFrames = 0;
+let qualityLevel = 0;
 engine.runRenderLoop(() => {
-  const dt = Math.min(engine.getDeltaTime() / 1000, 0.12);
+  const rawDt = engine.getDeltaTime() / 1000;
+  const dt = Math.min(rawDt, 0.25);
   const t = performance.now() / 1000;
-  updatePlayer(dt);
+  // Substeps: slow devices keep real-time broadcast without tunneling
+  // through colliders in one large step.
+  const steps = Math.max(1, Math.min(6, Math.ceil(dt / 0.045)));
+  for (let i = 0; i < steps; i++) updatePlayer(dt / steps);
+  // Adaptive quality: protect frame rate on phones, restore on headroom.
+  fpsAccum += rawDt;
+  fpsFrames += 1;
+  if (fpsAccum >= 3) {
+    const fps = fpsFrames / fpsAccum;
+    fpsAccum = 0;
+    fpsFrames = 0;
+    if (fps < 24 && qualityLevel < 3) {
+      qualityLevel += 1;
+      engine.setHardwareScalingLevel(1 + qualityLevel * 0.35);
+    } else if (fps > 50 && qualityLevel > 0) {
+      qualityLevel -= 1;
+      engine.setHardwareScalingLevel(1 + qualityLevel * 0.35);
+    }
+  }
   // Camera safeguards: never inside geometry, never under ground, never lost.
   if (!Number.isFinite(marquis.position.x) || !Number.isFinite(marquis.position.z)) {
     const p = DAY_SCENES[sceneIndex].path;
