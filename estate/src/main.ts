@@ -3029,7 +3029,7 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.45 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.02)) - camera.beta) * Math.min(1, dt * 0.5);
   }
@@ -3161,6 +3161,26 @@ showToast("Maison de Kotsky",
     if (!dynamic.test(mesh.name) && !mesh.parent) mesh.freezeWorldMatrix();
   }
 }
+// Dollhouse walls: when the Marquis is inside the house, walls fade to
+// glass so the broadcast can actually see the rooms; from the avenue
+// the facade stays solid limestone.
+const wallMaterials: StandardMaterial[] = [];
+{
+  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-)/;
+  const clones = new Map<StandardMaterial, StandardMaterial>();
+  for (const mesh of scene.meshes) {
+    if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
+    let clone = clones.get(mesh.material);
+    if (!clone) {
+      clone = mesh.material.clone(mesh.material.name + "-wall");
+      clone.transparencyMode = StandardMaterial.MATERIAL_ALPHABLEND;
+      clones.set(mesh.material, clone);
+      wallMaterials.push(clone);
+    }
+    mesh.material = clone;
+  }
+}
+let wallAlpha = 1;
 let fpsAccum = 0;
 let smoothedDt = 1 / 60;
 let fpsFrames = 0;
@@ -3220,6 +3240,14 @@ engine.runRenderLoop(() => {
         break;
       }
     }
+  }
+  const insideHouse = Math.abs(marquis.position.x) < 23
+    && marquis.position.z > -7.5 && marquis.position.z < 7.5;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.14 : 1;
+  wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 2.2);
+  for (const m of wallMaterials) {
+    m.alpha = wallAlpha;
+    m.disableDepthWrite = wallAlpha <= 0.6;
   }
   updateEnvironment(dt, t);
   scene.render();
