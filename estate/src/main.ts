@@ -32,7 +32,7 @@ interface DayScene {
   hotspot?: string; evening?: boolean; cam?: number; start: number; floorY?: number; beta?: number;
 }
 const DAY_SCENES: DayScene[] = [
-  { cam: -1.57, title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 27, beta: 1.22, evening: false },
+  { cam: -1.57, title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 34, beta: 1.38, evening: false },
   { cam: -1.57, title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, start: 450, face: 0.4, radius: 13, hotspot: "orangery" },
   { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 15, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
@@ -47,7 +47,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: 0, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [17.4, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 3.9 },
   { cam: -1.2, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 4.4, hotspot: "fireplace", evening: true },
   { cam: -1.2, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 3.4, floorY: 5.2, evening: true },
-  { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 27, beta: 1.22 },
+  { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
@@ -2232,7 +2232,7 @@ makeParticles();
 }
 
 // ---------------------------------------------------------------- camera & player
-const camera = new ArcRotateCamera("estateCamera", -Math.PI / 2, 1.22, 27, new Vector3(0, 3, -14), scene);
+const camera = new ArcRotateCamera("estateCamera", -Math.PI / 2, 1.38, 34, new Vector3(0, 3, -14), scene);
 camera.lowerRadiusLimit = 2.2;
 camera.upperRadiusLimit = 95;
 camera.wheelPrecision = 30;
