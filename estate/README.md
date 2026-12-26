@@ -59,9 +59,6 @@ Build output: `estate/dist/`. Do not commit `node_modules/` or `dist/`.
 | `O` | Overview of the whole estate (WASD pans it) |
 | `N` | Evening / day |
 | `R` | Restart the visit on the approach avenue |
-| `G` | Grow another Delirium layer on the same form |
-| `L` | Cycle the Delirium look (palette + ornament) |
-| `M` | Delirium machinery motion on/off |
 
 ## Implemented in Sprint 02 — the inhabited estate
 
@@ -100,36 +97,6 @@ Sprint 02 turns it into a first inhabited slice of the world:
 - **Touch controls**: virtual joystick and an interact button on
   coarse-pointer devices.
 
-## Delirium layer — ornamental machinery grows on the estate
-
-Inspired by [snicker02/Delirium](https://snicker02.github.io/Delirium/)
-(MIT, Brad Stefanov), where gears, pipes, ribs, staircases, armillary
-rings and tiny figures accrete on a chosen form, each part printed with
-its own ornament and colors. The estate keeps its Babylon engine, but
-grows the same kind of machinery on Maison de Kotsky itself:
-
-- parts are placed **largest-first** on the palace facade, roofline,
-  wings, orangery and stables, and rejected when they would collide
-  with what has already grown — so small parts sit on large ones;
-- the vocabulary is the house's own: gears, pipes with valve wheels,
-  rib arches, miniature staircases with climbers, armillary rings,
-  bead scrolls, blinking eyes, tiny tuxedo cats (some in top hats),
-  teapots, clocks and fleur-de-lis clusters;
-- every part carries a procedural ornament (diamonds, rings or
-  hatching) in one of five **looks**: «Бароко», «Смарагд і золото»,
-  «Чорнило й порцеляна», «Захід над садом», «Нічна оранжерея»;
-- `G` grows another layer from a new seed, `L` cycles the look, `M`
-  stills the machinery, and the **Деліріум** button removes it entirely
-  for the clean canonical estate. The doorway and coat of arms are
-  always kept clear — canon first, delirium second;
-- a painterly post-process (bloom, vignette, grain, slight chromatic
-  fringing) gives the scene the engraved warmth of the reference.
-
-This is an original implementation of the accretion principle inside
-Babylon, not a port of the Delirium engine (which is a dependency-free
-custom WebGL renderer with an SDF placement grid — a possible future
-reference if the layer ever needs true surface-hugging growth on
-imported models).
 
 ## Character pipeline note — google/GNM evaluated
 

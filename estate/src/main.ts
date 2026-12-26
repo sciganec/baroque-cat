@@ -40,8 +40,8 @@ const DAY_SCENES: DayScene[] = [
   { title: "Хід конем", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію.", path: [[-4, 0.6], [-6.1, -0.6]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
   { title: "Рояль", text: "Бах. Одна прелюдія — і салон знову має пропорції.", path: [[-9, -2], [-10.5, -3.4]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
   { title: "Клепсидра і Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-4, -1.2], [4, -1.2], [9.3, 0.4]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша — три речі, які не потребують пояснень.", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
-  { title: "Повернення", text: "День завершено так, як і почався: одним точним жестом. Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
+  { title: "Камін", text: "Вечір. Вогонь, оксамит і тиша. «Найкращий хід іноді полягає в тому, щоб не робити жодного».", path: [[11.1, 0]], dwell: 9, face: 1.57, radius: 8.5, hotspot: "fireplace", evening: true },
+  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1], [0, -4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
@@ -1011,324 +1011,53 @@ makeMarquis();
 makeSky();
 makeParticles();
 
-// ---------------------------------------------------------------- delirium layer
-/**
- * A Delirium-inspired accretion layer (after snicker02/Delirium, MIT):
- * ornamental machinery grows on the form of the estate — gears, pipes,
- * ribs, staircases, armillary rings, scrolls, eyes, tiny cats and gizmos,
- * each part printed with its own ornament and palette. This is an original
- * Babylon implementation of that principle, not a port of their engine:
- * parts are placed largest-first on the palace surfaces and rejected when
- * they would collide with what has already grown, so small parts end up
- * sitting on large ones, as in the reference.
- */
-interface DeliriumLook { name: string; colors: string[] }
-const DELIRIUM_LOOKS: DeliriumLook[] = [
-  { name: "Бароко", colors: ["#7a1f2b", "#c6a46b", "#1f4d3a", "#27436b", "#e8dcc4", "#3a2a4a"] },
-  { name: "Смарагд і золото", colors: ["#0e5c46", "#d4af37", "#123332", "#7fb069", "#f2e8cf", "#8c5a2b"] },
-  { name: "Чорнило й порцеляна", colors: ["#17171c", "#e9e4d8", "#8e2f38", "#2e5e6e", "#c6a46b", "#5b4a68"] },
-  { name: "Захід над садом", colors: ["#b3541e", "#e0a458", "#5c374c", "#2a6f5e", "#f4e1c1", "#7a2e3f"] },
-  { name: "Нічна оранжерея", colors: ["#14213d", "#fca311", "#1b4332", "#e5e5e5", "#6a4c93", "#1982c4"] },
-];
-let deliriumRoot: TransformNode | null = null;
-let deliriumOn = true;
-let deliriumMotion = true;
-let deliriumSeed = 20261225;
-let deliriumLook = 0;
-const deliriumAnimated: Array<{ node: TransformNode; kind: string; speed: number; phase: number }> = [];
 
-try {
-  const raw = localStorage.getItem("marquis-estate-delirium-v1");
-  if (raw) {
-    const parsed = JSON.parse(raw) as { on?: boolean; seed?: number; look?: number };
-    deliriumOn = parsed.on ?? true;
-    deliriumSeed = parsed.seed ?? deliriumSeed;
-    deliriumLook = Math.min(parsed.look ?? 0, DELIRIUM_LOOKS.length - 1);
+// ---------------------------------------------------------------- canon details
+// Per dossier v1.0: ivory, old gold, royal blue, burgundy, velvet black,
+// emerald. Christmas salon, diamond vitrine, house banners, rose beds.
+{
+  const royalBlue = material("royal-blue", new Color3(0.10, 0.16, 0.38));
+  for (const side of [-1, 1]) {
+    const banner = box("house-banner", side * 6.2, 5.2, -6.85, 1.5, 3.4, 0.08, royalBlue);
+    banner.rotation.x = 0.04;
+    cylinder("banner-rod", side * 6.2, 7.0, -6.85, 0.05, 1.9, gold).rotation.z = Math.PI / 2;
+    sphere("banner-fleur", side * 6.2, 5.9, -6.78, 0.34, gold).scaling.set(0.7, 1.5, 0.35);
+    sphere("banner-diamond", side * 6.2, 4.7, -6.78, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
-} catch { /* defaults stand */ }
-
-function persistDelirium(): void {
-  try {
-    localStorage.setItem("marquis-estate-delirium-v1",
-      JSON.stringify({ on: deliriumOn, seed: deliriumSeed, look: deliriumLook }));
-  } catch { /* private mode */ }
-}
-
-function mulberry32(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-function ornamentMaterials(look: DeliriumLook): StandardMaterial[] {
-  return look.colors.map((hex, i) => canvasTexture(`delirium-ornament-${i}`, 128, (ctx, s) => {
-    ctx.fillStyle = hex; ctx.fillRect(0, 0, s, s);
-    ctx.strokeStyle = "rgba(255,244,214,.5)";
-    ctx.fillStyle = "rgba(255,244,214,.55)";
-    ctx.lineWidth = 2;
-    if (i % 3 === 0) {
-      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
-        ctx.save(); ctx.translate(16 + x * 32, 16 + y * 32); ctx.rotate(Math.PI / 4);
-        ctx.strokeRect(-8, -8, 16, 16); ctx.restore();
-      }
-    } else if (i % 3 === 1) {
-      for (let x = 0; x < 4; x++) for (let y = 0; y < 4; y++) {
-        ctx.beginPath(); ctx.arc(16 + x * 32, 16 + y * 32, 5, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(16 + x * 32, 16 + y * 32, 11, 0, Math.PI * 2); ctx.stroke();
-      }
-    } else {
-      for (let k = -4; k < 8; k++) {
-        ctx.beginPath(); ctx.moveTo(k * 24, s); ctx.lineTo(k * 24 + s, 0); ctx.stroke();
-      }
-    }
-  }));
-}
-
-function growDelirium(): void {
-  if (deliriumRoot) {
-    deliriumRoot.dispose(false, true);
-    deliriumRoot = null;
+  const tree = new TransformNode("christmas-tree", scene);
+  tree.position.set(-8.2, 0, 3.6);
+  cylinder("tree-trunk", 0, 0.35, 0, 0.22, 0.7, wood, tree);
+  const pine = material("pine-green", new Color3(0.08, 0.24, 0.13));
+  for (let i = 0; i < 4; i++) cone("tree-tier", 0, 1.1 + i * 0.85, 0, 2.5 - i * 0.48, 1.5, pine, tree);
+  const redOrn = material("ornament-red", new Color3(0.55, 0.08, 0.12), new Color3(0.12, 0.01, 0.02));
+  for (let i = 0; i < 42; i++) {
+    const tier = i % 4; const angle = i * 2.399; const r = 1.12 - tier * 0.22;
+    sphere("tree-ornament", Math.cos(angle) * r, 0.85 + tier * 0.85 + (i % 5) * 0.11,
+      Math.sin(angle) * r, 0.11, i % 2 ? gold : redOrn, tree);
   }
-  deliriumAnimated.length = 0;
-  const root = new TransformNode("delirium-layer", scene);
-  deliriumRoot = root;
-  root.setEnabled(deliriumOn);
-  const rand = mulberry32(deliriumSeed);
-  const mats = ornamentMaterials(DELIRIUM_LOOKS[deliriumLook]);
-  const pick = (): StandardMaterial => mats[Math.floor(rand() * mats.length)];
-
-  const part = (x: number, y: number, z: number, rotY = 0): TransformNode => {
-    const node = new TransformNode("delirium-part", scene);
-    node.position.set(x, y, z);
-    node.rotation.y = rotY;
-    node.parent = root;
-    return node;
-  };
-
-  const builders: Array<(node: TransformNode, s: number) => void> = [
-    // Gear with teeth, hub and spokes.
-    (node, s) => {
-      const mat = pick();
-      torus("gear-rim", 0, 0, 0, 1.5 * s, 0.16 * s, mat, node);
-      for (let i = 0; i < 9; i++) {
-        const a = (i / 9) * Math.PI * 2;
-        const tooth = box("gear-tooth", Math.cos(a) * 0.85 * s, Math.sin(a) * 0.85 * s, 0,
-          0.24 * s, 0.34 * s, 0.18 * s, mat, node);
-        tooth.rotation.z = a + Math.PI / 2;
-      }
-      for (let i = 0; i < 3; i++) {
-        const spoke = box("gear-spoke", 0, 0, 0, 1.45 * s, 0.13 * s, 0.12 * s, pick(), node);
-        spoke.rotation.z = (i / 3) * Math.PI;
-      }
-      cylinder("gear-hub", 0, 0, 0.05 * s, 0.42 * s, 0.3 * s, gold, node).rotation.x = Math.PI / 2;
-      deliriumAnimated.push({ node, kind: "gear", speed: 0.25 + rand() * 0.5, phase: rand() * 6 });
-    },
-    // Pipe with elbow and valve wheel.
-    (node, s) => {
-      const mat = pick();
-      cylinder("pipe-rise", 0, 0.7 * s, 0, 0.3 * s, 1.5 * s, mat, node);
-      torus("pipe-elbow", 0.35 * s, 1.45 * s, 0, 0.7 * s, 0.28 * s, mat, node);
-      cylinder("pipe-run", 0.85 * s, 1.8 * s, 0, 0.3 * s, 1.1 * s, mat, node).rotation.z = Math.PI / 2;
-      for (const y of [0.25, 1.15]) {
-        torus("pipe-collar", 0, y * s, 0, 0.42 * s, 0.1 * s, gold, node).rotation.x = Math.PI / 2;
-      }
-      const valve = torus("valve-wheel", 0, 0.85 * s, 0.34 * s, 0.55 * s, 0.07 * s, pick(), node);
-      deliriumAnimated.push({ node: valve as unknown as TransformNode, kind: "valve", speed: 0.4 + rand() * 0.6, phase: rand() * 6 });
-    },
-    // Rib arch.
-    (node, s) => {
-      const mat = pick();
-      for (let i = 0; i < 3; i++) {
-        const radius = (0.85 - i * 0.17) * s;
-        const points: Vector3[] = [];
-        for (let k = 0; k <= 16; k++) {
-          const a = (k / 16) * Math.PI;
-          points.push(new Vector3(Math.cos(a) * radius, Math.sin(a) * radius, i * 0.16 * s));
-        }
-        const rib = MeshBuilder.CreateTube("rib", {
-          path: points, radius: 0.055 * s, tessellation: 10,
-        }, scene);
-        rib.material = i === 1 ? gold : mat;
-        rib.parent = node;
-      }
-      sphere("rib-finial", 0, 0.92 * s, 0.16 * s, 0.24 * s, pick(), node);
-    },
-    // Miniature staircase with a tiny climber.
-    (node, s) => {
-      const mat = pick();
-      for (let i = 0; i < 6; i++) {
-        box("mini-step", -0.75 * s + i * 0.3 * s, 0.12 * s + i * 0.24 * s, 0,
-          0.34 * s, 0.12 * s, 0.62 * s, i % 2 ? mat : gold, node);
-      }
-      const climber = new TransformNode("tiny-climber", scene);
-      climber.position.set(0.35 * s, 1.28 * s, 0);
-      climber.parent = node;
-      sphere("climber-body", 0, 0.22 * s, 0, 0.3 * s, pick(), climber);
-      sphere("climber-head", 0, 0.52 * s, 0, 0.24 * s, porcelain, climber);
-      cone("climber-hat", 0, 0.74 * s, 0, 0.3 * s, 0.34 * s, pick(), climber);
-      deliriumAnimated.push({ node: climber, kind: "bob", speed: 1.6 + rand(), phase: rand() * 6 });
-    },
-    // Armillary rings.
-    (node, s) => {
-      cylinder("mini-stand", 0, 0.3 * s, 0, 0.12 * s, 0.6 * s, gold, node);
-      const rings = new TransformNode("mini-armillary", scene);
-      rings.position.set(0, 1.05 * s, 0);
-      rings.parent = node;
-      sphere("mini-sun", 0, 0, 0, 0.26 * s, gold, rings);
-      for (let i = 0; i < 3; i++) {
-        const ring = torus("mini-ring", 0, 0, 0, (1.25 - i * 0.24) * s, 0.05 * s, i ? pick() : gold, rings);
-        ring.rotation.set(i * 0.9, i * 1.3, i * 0.5);
-      }
-      deliriumAnimated.push({ node: rings, kind: "rings", speed: 0.5 + rand() * 0.7, phase: rand() * 6 });
-    },
-    // Scroll: a tapering spiral of beads coiling out of the wall.
-    (node, s) => {
-      const mat = pick();
-      for (let i = 0; i < 14; i++) {
-        const t = i / 13;
-        const a = t * Math.PI * 3.4;
-        const r = (0.72 - t * 0.5) * s;
-        sphere("scroll-bead", Math.cos(a) * r, Math.sin(a) * r + 0.72 * s, t * 0.55 * s,
-          (0.30 - t * 0.17) * s, i % 4 === 3 ? gold : mat, node);
-      }
-      deliriumAnimated.push({ node, kind: "breathe", speed: 0.8 + rand() * 0.6, phase: rand() * 6 });
-    },
-    // Eye that blinks.
-    (node, s) => {
-      const eye = new TransformNode("delirium-eye", scene);
-      eye.parent = node;
-      const white = sphere("eye-white", 0, 0.45 * s, 0, 0.85 * s, porcelain, eye);
-      white.scaling.set(1, 0.82, 0.55);
-      sphere("eye-iris", 0, 0.45 * s, 0.36 * s, 0.42 * s, pick(), eye).scaling.z = 0.4;
-      sphere("eye-pupil", 0, 0.45 * s, 0.48 * s, 0.2 * s, blackFur, eye).scaling.z = 0.35;
-      for (let i = 0; i < 5; i++) {
-        const lash = cone("eye-lash", -0.32 * s + i * 0.16 * s, 0.92 * s, 0.1 * s, 0.07 * s, 0.3 * s, gold, eye);
-        lash.rotation.z = 0.5 - i * 0.25;
-      }
-      deliriumAnimated.push({ node: eye, kind: "blink", speed: 0.5 + rand() * 0.7, phase: rand() * 6 });
-    },
-    // Tiny cat, some in a top hat: the house critter.
-    (node, s) => {
-      const cat = new TransformNode("tiny-cat", scene);
-      cat.parent = node;
-      const body = sphere("tiny-cat-body", 0, 0.34 * s, 0, 0.55 * s, blackFur, cat);
-      body.scaling.set(0.9, 1.05, 0.85);
-      sphere("tiny-cat-chest", 0, 0.36 * s, 0.2 * s, 0.34 * s, whiteFur, cat);
-      sphere("tiny-cat-head", 0, 0.82 * s, 0, 0.46 * s, blackFur, cat);
-      sphere("tiny-cat-muzzle", 0, 0.76 * s, 0.18 * s, 0.26 * s, whiteFur, cat);
-      for (const side of [-1, 1]) {
-        cone("tiny-cat-ear", side * 0.15 * s, 1.12 * s, 0, 0.18 * s, 0.3 * s, blackFur, cat);
-        sphere("tiny-cat-eye", side * 0.11 * s, 0.88 * s, 0.2 * s, 0.09 * s, goldenEye, cat);
-      }
-      if (rand() > 0.45) {
-        cylinder("top-hat-brim", 0, 1.14 * s, 0, 0.62 * s, 0.06 * s, pick(), cat);
-        cylinder("top-hat", 0, 1.42 * s, 0, 0.42 * s, 0.55 * s, pick(), cat);
-      }
-      for (let i = 0; i < 4; i++) {
-        sphere("tiny-cat-tail", 0.3 * s + i * 0.1 * s, 0.18 * s + i * 0.16 * s, -0.2 * s,
-          0.14 * s, i === 3 ? whiteFur : blackFur, cat);
-      }
-      deliriumAnimated.push({ node: cat, kind: "bob", speed: 1.2 + rand(), phase: rand() * 6 });
-    },
-    // Gizmo: teapot or clock, by lot.
-    (node, s) => {
-      const mat = pick();
-      if (rand() > 0.5) {
-        const pot = sphere("teapot", 0, 0.5 * s, 0, 0.95 * s, mat, node);
-        pot.scaling.y = 0.82;
-        cone("teapot-spout", 0.58 * s, 0.62 * s, 0, 0.24 * s, 0.65 * s, mat, node).rotation.z = -0.9;
-        torus("teapot-handle", -0.55 * s, 0.55 * s, 0, 0.5 * s, 0.08 * s, gold, node);
-        sphere("teapot-lid", 0, 0.95 * s, 0, 0.22 * s, gold, node);
-      } else {
-        cylinder("clock-case", 0, 0.62 * s, 0, 1.05 * s, 0.24 * s, mat, node).rotation.x = Math.PI / 2;
-        cylinder("clock-face", 0, 0.62 * s, 0.14 * s, 0.88 * s, 0.06 * s, porcelain, node).rotation.x = Math.PI / 2;
-        const hour = box("clock-hand", 0.12 * s, 0.72 * s, 0.2 * s, 0.07 * s, 0.42 * s, 0.04 * s, blackFur, node);
-        hour.rotation.z = -0.7;
-        const minute = box("clock-hand", -0.05 * s, 0.82 * s, 0.2 * s, 0.05 * s, 0.58 * s, 0.04 * s, blackFur, node);
-        minute.rotation.z = 0.35;
-        deliriumAnimated.push({ node: minute as unknown as TransformNode, kind: "clock", speed: 0.5, phase: 0 });
-      }
-    },
-    // Fleur-de-lis ornament cluster.
-    (node, s) => {
-      const mat = pick();
-      cone("fleur-center", 0, 0.85 * s, 0, 0.42 * s, 1.1 * s, mat, node);
-      for (const side of [-1, 1]) {
-        const petal = cone("fleur-petal", side * 0.42 * s, 0.55 * s, 0, 0.34 * s, 0.8 * s, mat, node);
-        petal.rotation.z = side * 0.65;
-        sphere("fleur-dot", side * 0.62 * s, 0.18 * s, 0, 0.2 * s, gold, node);
-      }
-      torus("fleur-band", 0, 0.34 * s, 0, 0.72 * s, 0.1 * s, gold, node).rotation.x = Math.PI / 2;
-      sphere("fleur-gem", 0, 0.34 * s, 0.3 * s, 0.2 * s, pick(), node);
-    },
-  ];
-
-  // Surfaces the machinery can grow on: facade, roofline, wings,
-  // orangery, garden statues and the avenue lamps' neighbourhood.
-  interface Surface { x: [number, number]; y: [number, number]; z: number; rotY: number }
-  const surfaces: Surface[] = [
-    { x: [-14, 14], y: [1.2, 9.6], z: -7.05, rotY: Math.PI },
-    { x: [-14, 14], y: [10.6, 11.9], z: -5.4, rotY: Math.PI },
-    { x: [-21.5, -15.5], y: [1.5, 7.6], z: -4.8, rotY: Math.PI },
-    { x: [15.5, 21.5], y: [1.5, 7.6], z: -4.8, rotY: Math.PI },
-    { x: [26, 40], y: [7.6, 8.6], z: -16.5, rotY: Math.PI },
-    { x: [-40, -26], y: [6.9, 7.8], z: -23.5, rotY: Math.PI },
-  ];
-  const grown: Array<{ x: number; y: number; z: number; r: number }> = [];
-  const sizes = [2.3, 1.9, 1.6, 1.35, 1.15, 0.95, 0.8, 0.68];
-  let placed = 0;
-  for (const size of sizes) {
-    for (let attempt = 0; attempt < 26 && placed < 64; attempt++) {
-      const surface = surfaces[Math.floor(rand() * surfaces.length)];
-      const x = surface.x[0] + rand() * (surface.x[1] - surface.x[0]);
-      const y = surface.y[0] + rand() * (surface.y[1] - surface.y[0]);
-      const z = surface.z - rand() * 0.35;
-      // Keep the doorway and the coat of arms clear: canon first.
-      if (Math.abs(x) < 2.6 && y < 6.2 && z > -8) continue;
-      if (Math.abs(x) < 1.9 && y > 6.2 && y < 9.2 && z > -8) continue;
-      const r = size * 0.95;
-      if (grown.some((g) => Math.hypot(g.x - x, g.y - y, g.z - z) < (g.r + r) * 0.82)) continue;
-      grown.push({ x, y, z, r });
-      const node = part(x, y, z, surface.rotY + (rand() - 0.5) * 0.16);
-      builders[Math.floor(rand() * builders.length)](node, size * (0.85 + rand() * 0.35));
-      placed++;
-    }
+  sphere("tree-star", 0, 4.65, 0, 0.30,
+    material("tree-star", new Color3(0.95, 0.80, 0.35), new Color3(0.55, 0.38, 0.08)), tree)
+    .scaling.set(0.45, 1.7, 0.45);
+  box("vitrine-base", 6.2, 0.55, 3.9, 1.7, 1.1, 0.8, wood);
+  box("vitrine-glass", 6.2, 1.45, 3.9, 1.6, 0.7, 0.7, glass).isPickable = false;
+  for (let i = 0; i < 5; i++) {
+    sphere("vitrine-diamond", 5.65 + i * 0.28, 1.32, 3.9, 0.13,
+      material(`diamond-${i}`, new Color3(0.85, 0.93, 1), new Color3(0.25, 0.35, 0.45))).scaling.y = 1.5;
   }
-  root.getChildMeshes(false).forEach((mesh) => { mesh.isPickable = false; });
-}
-
-function updateDelirium(dt: number, t: number): void {
-  if (!deliriumOn || !deliriumMotion) return;
-  for (const item of deliriumAnimated) {
-    const node = item.node;
-    switch (item.kind) {
-      case "gear": node.rotation.z += dt * item.speed; break;
-      case "valve": node.rotation.z += dt * item.speed * 2; break;
-      case "rings":
-        node.rotation.y += dt * item.speed;
-        node.rotation.x = Math.sin(t * 0.6 + item.phase) * 0.45;
-        break;
-      case "bob": node.position.y += Math.sin(t * item.speed * 3 + item.phase) * dt * 0.14; break;
-      case "breathe": {
-        const s = 1 + Math.sin(t * item.speed + item.phase) * 0.07;
-        node.scaling.set(s, s, s);
-        break;
+  const roseRed = material("rose-red", new Color3(0.50, 0.10, 0.16));
+  const rosePink = material("rose-pink", new Color3(0.78, 0.42, 0.48));
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 6; i++) {
+      const z = -34 + i * 4.6;
+      sphere("rose-bush", side * 5.6, 0.42, z, 1.15, hedgeMat).scaling.y = 0.75;
+      for (let j = 0; j < 7; j++) {
+        const a = j * 0.9 + i;
+        sphere("rose", side * 5.6 + Math.cos(a) * 0.42, 0.72 + (j % 3) * 0.12,
+          z + Math.sin(a) * 0.42, 0.13, j % 2 ? roseRed : rosePink);
       }
-      case "blink": {
-        const cycle = (t * item.speed + item.phase) % 4;
-        node.scaling.y = cycle > 3.82 ? 0.12 : 1;
-        break;
-      }
-      case "clock": node.rotation.z -= dt * item.speed; break;
     }
   }
 }
-
-growDelirium();
 
 // ---------------------------------------------------------------- camera & player
 const camera = new ArcRotateCamera("estateCamera", -Math.PI / 2, 1.08, 15, new Vector3(0, 2, -18), scene);
@@ -1406,9 +1135,6 @@ document.addEventListener("keydown", (event: KeyboardEvent) => {
   if (event.code === "KeyO") toggleOverview();
   if (event.code === "KeyN") toggleEvening();
   if (event.code === "KeyR") resetVisit();
-  if (event.code === "KeyG") growAnother();
-  if (event.code === "KeyL") cycleLook();
-  if (event.code === "KeyM") toggleDeliriumMotion();
   if (event.code === "KeyP") setObserver(!observerMode);
 }, true);
 document.addEventListener("keyup", (event: KeyboardEvent) => keys.delete(event.code), true);
@@ -1452,42 +1178,6 @@ function resetVisit(): void {
   showToast("Під'їзна алея", "Візит починається спочатку — з гідністю і без поспіху.");
 }
 
-function syncDeliriumButton(): void {
-  const btn = document.getElementById("btnDelirium");
-  if (btn) btn.textContent = deliriumOn ? "Деліріум: увімк." : "Деліріум: вимк.";
-}
-function toggleDelirium(): void {
-  deliriumOn = !deliriumOn;
-  deliriumRoot?.setEnabled(deliriumOn);
-  persistDelirium(); syncDeliriumButton();
-  showToast("Деліріум", deliriumOn
-    ? "Орнаментальна машинерія знову росте на палаці: шестерні, сувої, очі й крихітні коти."
-    : "Машинерія зникла. Маєток знову стриманий і канонічний.");
-}
-function growAnother(): void {
-  deliriumSeed = (deliriumSeed * 1103515245 + 12345) >>> 0;
-  deliriumOn = true;
-  growDelirium();
-  persistDelirium(); syncDeliriumButton();
-  showToast("Вирощено ще", `Нова машинерія на тій самій формі. Вигляд: «${DELIRIUM_LOOKS[deliriumLook].name}».`);
-}
-function cycleLook(): void {
-  deliriumLook = (deliriumLook + 1) % DELIRIUM_LOOKS.length;
-  deliriumOn = true;
-  growDelirium();
-  persistDelirium(); syncDeliriumButton();
-  showToast("Вигляд", `«${DELIRIUM_LOOKS[deliriumLook].name}» — та сама форма, інший орнамент і палітра.`);
-}
-function toggleDeliriumMotion(): void {
-  deliriumMotion = !deliriumMotion;
-  showToast("Рух машинерії", deliriumMotion
-    ? "Шестерні й кільця рушають, очі кліпають, крихітні коти підстрибують."
-    : "Машинерія завмерла, як гравюра.");
-}
-document.getElementById("btnDelirium")?.addEventListener("click", toggleDelirium);
-document.getElementById("btnGrow")?.addEventListener("click", growAnother);
-document.getElementById("btnLook")?.addEventListener("click", cycleLook);
-syncDeliriumButton();
 document.getElementById("btnEvening")?.addEventListener("click", toggleEvening);
 document.getElementById("btnCamera")?.addEventListener("click", toggleFirstPerson);
 document.getElementById("btnOverview")?.addEventListener("click", toggleOverview);
@@ -1613,7 +1303,7 @@ function interact(): void {
 
 // ---------------------------------------------------------------- observer mode
 // The estate lives by its own laws: the Marquis keeps his day, we watch
-// from the third person, as in Delirium. WASD takes over at any moment.
+// from the third person. WASD takes over at any moment.
 function syncObserveButton(): void {
   const btn = document.getElementById("btnObserve");
   if (btn) btn.textContent = observerMode ? "Спостерігати: увімк." : "Спостерігати";
@@ -1829,7 +1519,7 @@ function updatePlayer(dt: number): void {
   const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 7)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
-    // Delirium-like drift: slow orbit, scene-framed radius.
+    // Cinematic drift: slow orbit, scene-framed radius.
     camera.alpha += dt * 0.034;
     const wantRadius = DAY_SCENES[sceneIndex].radius;
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
@@ -1958,7 +1648,6 @@ engine.runRenderLoop(() => {
   const t = performance.now() / 1000;
   updatePlayer(dt);
   updateEnvironment(dt, t);
-  updateDelirium(dt, t);
   scene.render();
 });
 
@@ -1983,4 +1672,4 @@ void (async () => {
   }
 })();
 
-console.log("Maison de Kotsky — Sprint 04 design pass initialized.");
+console.log("Maison de Kotsky — canon estate, dossier v1.0.");
