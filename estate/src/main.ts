@@ -56,6 +56,7 @@ const DAY_SCENES: DayScene[] = [
 ];
 let observerMode = true;
 let sceneIndex = 0;
+let livingPortraitVideo: HTMLVideoElement | null = null;
 let sceneAnnounced = false;
 let displaySceneIndex = 0;
 let lastCameraTouch = -100;
@@ -3317,7 +3318,6 @@ const wallMaterials: StandardMaterial[] = [];
   }
 }
 let wallAlpha = 1;
-let livingPortraitVideo: HTMLVideoElement | null = null;
 let portraitPlaying = false;
 let fpsAccum = 0;
 let smoothedDt = 1 / 60;
