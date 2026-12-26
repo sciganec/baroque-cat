@@ -1469,6 +1469,39 @@ const clouds: TransformNode[] = [];
 const birds: Array<{ root: TransformNode; wingL: Mesh; wingR: Mesh; phase: number; radius: number; height: number }> = [];
 let starMat: StandardMaterial;
 let fireflySystem: ParticleSystem;
+let leafSystem: ParticleSystem | undefined;
+// Seasons per dossier §11: advance with each full day of the broadcast.
+const SEASONS = [
+  { name: "Весна", text: "Сад прокидається, оранжерея пахне цитрусом. Маркіз перевіряє, чи все на місці.",
+    lawn: [0.18, 0.38, 0.16], hedge: [0.14, 0.34, 0.16], accent: [0.85, 0.55, 0.65],
+    p1: [0.95, 0.70, 0.80, 0.9], p2: [0.85, 0.50, 0.62, 0.85], emit: 16 },
+  { name: "Літо", text: "Тераса, холодний чай, персики й сієста. Фонтани працюють — Маркіз відпочиває.",
+    lawn: [0.13, 0.32, 0.13], hedge: [0.09, 0.26, 0.12], accent: [0.20, 0.42, 0.16],
+    p1: [0.6, 0.8, 0.5, 0.6], p2: [0.4, 0.65, 0.35, 0.5], emit: 0 },
+  { name: "Осінь", text: "Улюблена пора: шахи, філософія, чай і золоте листя. «Листя падає без наказу. Чому я повинен поспішати?»",
+    lawn: [0.14, 0.27, 0.12], hedge: [0.10, 0.22, 0.12], accent: [0.55, 0.30, 0.10],
+    p1: [0.85, 0.52, 0.16, 0.9], p2: [0.62, 0.30, 0.10, 0.85], emit: 26 },
+  { name: "Зима", text: "Камін, оксамит, гарячий чай і ялинка величної постави. Wu-wei у чистому вигляді.",
+    lawn: [0.82, 0.85, 0.88], hedge: [0.35, 0.42, 0.40], accent: [0.75, 0.78, 0.82],
+    p1: [1, 1, 1, 0.95], p2: [0.88, 0.92, 0.98, 0.9], emit: 42 },
+] as const;
+let seasonIndex = [3, 3, 0, 0, 0, 1, 1, 1, 2, 2, 2, 3][new Date().getMonth()];
+function applySeason(announce = false): void {
+  const season = SEASONS[seasonIndex];
+  lawn.diffuseColor.set(season.lawn[0], season.lawn[1], season.lawn[2]);
+  hedgeMat.diffuseColor.set(season.hedge[0], season.hedge[1], season.hedge[2]);
+  autumnLeaf.diffuseColor.set(season.accent[0], season.accent[1], season.accent[2]);
+  if (leafSystem) {
+    leafSystem.color1 = new Color4(season.p1[0], season.p1[1], season.p1[2], season.p1[3]);
+    leafSystem.color2 = new Color4(season.p2[0], season.p2[1], season.p2[2], season.p2[3]);
+    leafSystem.emitRate = season.emit;
+  }
+  if (announce) showToast(`Сезон: ${season.name}`, season.text);
+}
+function advanceSeason(): void {
+  seasonIndex = (seasonIndex + 1) % SEASONS.length;
+  applySeason(true);
+}
 
 function dotTexture(): Texture {
   const tex = new DynamicTexture("particle-dot", { width: 64, height: 64 }, scene, false);
@@ -1654,6 +1687,7 @@ makeParticles();
   cylinder("decanter-neck", 10.35, 1.48, 0.85, 0.11, 0.34, glass);
   // Autumn leaves over the avenue — his favourite season.
   const leaves = new ParticleSystem("autumn-leaves", 220, scene);
+  leafSystem = leaves;
   leaves.particleTexture = dotTexture();
   leaves.emitter = new Vector3(0, 9, -20);
   leaves.minEmitBox = new Vector3(-16, 0, -18);
@@ -1669,6 +1703,7 @@ makeParticles();
   leaves.minEmitPower = 0.6; leaves.maxEmitPower = 1.1;
   leaves.gravity = new Vector3(0.15, -0.35, 0);
   leaves.start();
+  applySeason();
 }
 
 // ---------------------------------------------------------------- camera & player
@@ -2031,6 +2066,7 @@ function observerMove(dt: number): Vector3 {
     arriveScene(scene);
     dwellLeft -= dt;
     if (dwellLeft <= 0) {
+      if (sceneIndex === DAY_SCENES.length - 1) advanceSeason();
       sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
       pathIndex = 0;
       dwellLeft = DAY_SCENES[sceneIndex].dwell;
@@ -2136,7 +2172,7 @@ window.setInterval(() => {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
-  clock.textContent = `${DAY_SCENES[displaySceneIndex].title} · ${hh}:${mm}`;
+  clock.textContent = `${SEASONS[seasonIndex].name} · ${DAY_SCENES[displaySceneIndex].title} · ${hh}:${mm}`;
 }, 1000);
 
 // ---------------------------------------------------------------- movement
