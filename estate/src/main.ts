@@ -1816,7 +1816,7 @@ function updatePlayer(dt: number): void {
     } else {
       // Front three-quarter framing: the viewer sees the Marquis's face,
       // jabot and monocle, with a slow cinematic sway around that angle.
-      const wantAlpha = -Math.PI / 2 - heading + 0.65
+      const wantAlpha = Math.PI / 2 - heading + 1.30
         + Math.sin(performance.now() / 1000 * 0.05) * 0.35;
       let diff = wantAlpha - camera.alpha;
       while (diff > Math.PI) diff -= Math.PI * 2;
