@@ -1584,6 +1584,16 @@ const hotspots: Hotspot[] = [
     text: "Цитруси під склом: літо, яке погодилося жити за розкладом дому.",
   },
   {
+    id: "kitchen", x: -11.6, z: 2.8, radius: 2.6,
+    prompt: "E — кухня", title: "Кухня",
+    text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.",
+  },
+  {
+    id: "diamond", x: 12.2, z: 4.2, radius: 2.6,
+    prompt: "E — діамантова кімната", title: "Діамантова кімната",
+    text: "Діамант не блищить для інших; він просто не тьмяніє.",
+  },
+  {
     id: "chess-lawn", x: 0, z: 31, radius: 4.2,
     prompt: "E — шаховий газон", title: "Шаховий газон",
     text: "Партія розміром із сад. Маркіз уже бачить третій хід.",
@@ -1684,8 +1694,8 @@ function arriveScene(scene: DayScene): void {
   }
 }
 // Navigation probe: is a point inside any collider (with body margin)?
-function blockedAt(x: number, z: number): boolean {
-  const m = 0.48;
+function blockedAt(x: number, z: number, margin = 0.48): boolean {
+  const m = margin;
   for (const c of colliders) {
     if (x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m) return true;
   }
@@ -2084,7 +2094,7 @@ function updateEnvironment(dt: number, t: number): void {
     if (dist < spot.radius && dist < best) { best = dist; activeHotspot = spot; }
   }
   if (promptEl) {
-    if (activeHotspot && cameraMode !== "overview") {
+    if (activeHotspot && cameraMode !== "overview" && !observerMode) {
       promptEl.textContent = activeHotspot.prompt;
       promptEl.classList.add("visible");
     } else {
@@ -2143,6 +2153,19 @@ engine.runRenderLoop(() => {
       guard += 1;
     }
     if (camera.position.y < 1.1) camera.beta = Math.min(camera.beta, 1.38);
+    // Occlusion: sample the sight segment Marquis -> camera; if a wall,
+    // hedge or tree crosses it, pull the camera in front of the blocker.
+    // The observer framing eases radius back out when the view clears.
+    const cx = camera.position.x, cz = camera.position.z;
+    const mx = marquis.position.x, mz = marquis.position.z;
+    for (let i = 3; i <= 12; i++) {
+      const f = i / 12;
+      if (blockedAt(mx + (cx - mx) * f, mz + (cz - mz) * f, 0.12)) {
+        const clear = camera.radius * (i - 1) / 12;
+        if (clear >= 3.0) camera.radius = Math.max(3.0, clear * 0.94);
+        break;
+      }
+    }
   }
   updateEnvironment(dt, t);
   scene.render();
