@@ -29,36 +29,32 @@ interface DayScene {
   title: string; text: string;
   path: Array<[number, number]>;
   dwell: number; face: number; radius: number;
-  hotspot?: string; evening?: boolean; cam?: number;
+  hotspot?: string; evening?: boolean; cam?: number; start: number;
 }
 const DAY_SCENES: DayScene[] = [
-  { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, face: 0, radius: 16, evening: false },
-  { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, face: 0.4, radius: 13, hotspot: "orangery" },
-  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, face: 0.7, radius: 12, hotspot: "fountain" },
-  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, face: 0, radius: 15, hotspot: "chess-lawn" },
-  { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, face: 0, radius: 6.5, hotspot: "armillary" },
-  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, face: -1.2, radius: 7, hotspot: "chess" },
-  { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, face: -0.8, radius: 8, hotspot: "piano" },
-  { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, face: 2.6, radius: 7 },
-  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, face: 1.3, radius: 7, hotspot: "clepsydra" },
-  { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, face: -1.9, radius: 5.4 },
-  { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, face: 0.8, radius: 7.6 },
-  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
-  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, face: 3.14, radius: 17 },
+  { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 16, evening: false },
+  { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, start: 450, face: 0.4, radius: 13, hotspot: "orangery" },
+  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 12, hotspot: "fountain" },
+  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
+  { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, start: 720, face: 0, radius: 6.5, hotspot: "armillary" },
+  { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 7, hotspot: "chess" },
+  { cam: 0.35, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-8.6, -1.4], [-9.7, -2.5]], dwell: 6, start: 900, face: -0.8, radius: 8, hotspot: "piano" },
+  { cam: -0.9, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-6, 1.8], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 7 },
+  { cam: 2.65, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[-3, -1.7], [3, -1.7], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 7, hotspot: "clepsydra" },
+  { cam: -0.95, title: "Кухня", text: "Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1.7], [-4, -1.7], [-10.4, 1.4]], dwell: 7, start: 1110, face: -1.9, radius: 5.4 },
+  { cam: -1.80, title: "Діамантова кімната", text: "Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-4, -1.7], [4, -1.7], [9.7, 2.1]], dwell: 7, start: 1170, face: 0.8, radius: 7.6 },
+  { cam: 3.05, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[10.1, 0.9]], dwell: 9, start: 1230, face: 1.57, radius: 6, hotspot: "fireplace", evening: true },
+  { title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[6, -1.7], [0, -3.4], [0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 17 },
+  { cam: 3.05, title: "Нічний відпочинок", text: "Маєток спить. Маркіз — теж, у оксамиті, біля вогню, що догоряє. Завтра знову буде ранок, і він знову нікуди не поспішатиме.", path: [[6, -1.7], [9.8, 0.6]], dwell: 9, face: 1.57, radius: 6, evening: true, start: 1350 },
 ];
 let observerMode = true;
 let sceneIndex = 0;
-let pathIndex = 0;
-let dwellLeft = DAY_SCENES[0].dwell;
 let sceneAnnounced = false;
 let displaySceneIndex = 0;
 let lastCameraTouch = -100;
-let stuckTime = 0;
-let lastObserverPos = { x: 0, z: -24 };
-let sidestepTime = 0;
-let sidestepSign = 1;
-let bestTargetDist = Infinity;
-let noProgressTime = 0;
+let clockMoving = false;
+let visitIndex = -1;
+let visitUntil = 0;
 
 
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
@@ -1652,35 +1648,34 @@ function syncDayline(): void {
   });
 }
 function jumpToScene(i: number): void {
-  // Travelling the estate: a soft fade, and we rejoin the Marquis where
-  // his day has taken him. The broadcast never stops.
+  // Travelling the estate: we visit a place. The Marquis is wherever
+  // the real clock has him; if that is here, we rejoin him, if not,
+  // the room waits for its hour. After 25s the broadcast returns to him.
   const fade = document.getElementById("fade");
   if (fade) fade.classList.add("on");
   window.setTimeout(() => {
-    sceneIndex = i;
-    const scene = DAY_SCENES[sceneIndex];
+    const scene = DAY_SCENES[i];
     const [x, z] = scene.path[scene.path.length - 1];
-    marquis.position.set(x, 0, z);
-    heading = scene.face;
-    pathIndex = scene.path.length;
-    dwellLeft = scene.dwell;
-    sceneAnnounced = false;
+    visitIndex = i;
+    visitUntil = performance.now() / 1000 + 25;
     displaySceneIndex = i;
     camera.target.set(x, 1.35, z);
     camera.radius = scene.radius * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
-    syncDayline();
+    const hh = String(Math.floor(scene.start / 60)).padStart(2, "0");
+    const mm = String(scene.start % 60).padStart(2, "0");
+    if (i === sceneIndex) {
+      showToast(scene.title, scene.text);
+    } else {
+      showToast(scene.title,
+        `Тут Маркіз буває о ${hh}:${mm}. Зараз він — ${DAY_SCENES[sceneIndex].title.toLowerCase()}. Ефір повернеться до нього за мить.`);
+    }
     if (fade) fade.classList.remove("on");
   }, 420);
 }
 function nextScene(): void {
-  sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
-  pathIndex = 0;
-  dwellLeft = DAY_SCENES[sceneIndex].dwell;
-  sceneAnnounced = false;
-  if (!observerMode) setObserver(true);
-  syncDayline();
+  jumpToScene(((visitIndex >= 0 ? visitIndex : sceneIndex) + 1) % DAY_SCENES.length);
 }
 function arriveScene(scene: DayScene): void {
   if (sceneAnnounced) return;
@@ -1691,10 +1686,11 @@ function arriveScene(scene: DayScene): void {
     hotspots.find((h) => h.id === scene.hotspot)?.action?.();
     if (scene.hotspot === "clepsydra") hotspots.find((h) => h.id === "tea")?.action?.();
   }
-  if (scene.evening !== undefined && scene.evening !== evening) {
-    evening = scene.evening;
+  const hour = new Date().getHours() + new Date().getMinutes() / 60;
+  const shouldEvening = hour >= 18.5 || hour < 6.5;
+  if (shouldEvening !== evening) {
+    evening = shouldEvening;
     dayTarget = evening ? 0 : 1;
-    persist();
   }
 }
 // Navigation probe: is a point inside any collider (with body margin)?
@@ -1709,82 +1705,62 @@ function blockedAt(x: number, z: number, margin = 0.48): boolean {
   }
   return Math.abs(x) > 44.2 || Math.abs(z) > 44.2;
 }
-// Steering: try the direct line, then fan out to either side and take the
-// first clear heading. The Marquis slides around furniture and corners
-// instead of pushing into them.
-function steer(dir: Vector3): Vector3 {
-  const px = marquis.position.x, pz = marquis.position.z;
-  const probe = 1.25;
-  if (!blockedAt(px + dir.x * probe, pz + dir.z * probe)) return dir;
-  for (const deg of [28, -28, 55, -55, 85, -85, 120, -120, 160, -160]) {
-    const a = deg * Math.PI / 180;
-    const cos = Math.cos(a), sin = Math.sin(a);
-    const rx = dir.x * cos - dir.z * sin;
-    const rz = dir.x * sin + dir.z * cos;
-    if (!blockedAt(px + rx * probe, pz + rz * probe)) return new Vector3(rx, 0, rz);
+// The estate runs on the real clock. Scene, position and steps are a
+// deterministic function of the time of day: open the page at 11:40 and
+// you see exactly what the Marquis is doing at 11:40. Each scene window
+// opens with a walk from the previous place (real minutes at a dignified
+// pace), then he dwells there until his next hour.
+function clockSceneIndex(minutes: number): number {
+  let idx = DAY_SCENES.length - 1;
+  for (let i = 0; i < DAY_SCENES.length; i++) {
+    if (minutes >= DAY_SCENES[i].start) idx = i;
   }
-  return dir;
+  return idx;
 }
-// Returns the desired move direction for the autonomous Marquis.
-function observerMove(dt: number): Vector3 {
-  const scene = DAY_SCENES[sceneIndex];
-  if (pathIndex >= scene.path.length) {
+function observerMove(_dt: number): Vector3 {
+  const now = new Date();
+  const minutes = now.getHours() * 60 + now.getMinutes() + now.getSeconds() / 60;
+  const idx = clockSceneIndex(minutes);
+  if (idx !== sceneIndex) {
+    sceneIndex = idx;
+    sceneAnnounced = false;
+    if (visitIndex < 0) displaySceneIndex = idx;
+    syncDayline();
+  }
+  const scene = DAY_SCENES[idx];
+  const prev = DAY_SCENES[(idx + DAY_SCENES.length - 1) % DAY_SCENES.length];
+  const elapsed = (minutes - scene.start + 1440) % 1440;
+  const pts: Array<[number, number]> = [prev.path[prev.path.length - 1], ...scene.path];
+  let total = 0;
+  const segs: number[] = [];
+  for (let i = 1; i < pts.length; i++) {
+    const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+    segs.push(d);
+    total += d;
+  }
+  // Walk at ~0.55 units per real second of estate time, compressed into
+  // the opening minutes of the window so the hour itself is dwelling.
+  const walkMin = Math.max(1.2, Math.min(6, total / 33));
+  clockMoving = elapsed < walkMin && total > 0.5;
+  if (clockMoving) {
+    let dist = total * (elapsed / walkMin);
+    for (let i = 1; i < pts.length; i++) {
+      if (dist <= segs[i - 1] || i === pts.length - 1) {
+        const f = segs[i - 1] > 0 ? Math.min(1, dist / segs[i - 1]) : 1;
+        marquis.position.x = pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * f;
+        marquis.position.z = pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * f;
+        heading = Math.atan2(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        break;
+      }
+      dist -= segs[i - 1];
+    }
+  } else {
+    const [x, z] = scene.path[scene.path.length - 1];
+    marquis.position.x = x;
+    marquis.position.z = z;
     arriveScene(scene);
-    dwellLeft -= dt;
-    if (dwellLeft <= 0) {
-      sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
-      pathIndex = 0;
-      dwellLeft = DAY_SCENES[sceneIndex].dwell;
-      sceneAnnounced = false;
-      syncDayline();
-    }
-    return Vector3.Zero();
   }
-  const [tx, tz] = scene.path[pathIndex];
-  const dx = tx - marquis.position.x;
-  const dz = tz - marquis.position.z;
-  const dist = Math.hypot(dx, dz);
-  if (dist < 0.9) {
-    pathIndex += 1;
-    bestTargetDist = Infinity;
-    noProgressTime = 0;
-    return Vector3.Zero();
-  }
-  if (dist < bestTargetDist - 0.05) {
-    bestTargetDist = dist;
-    noProgressTime = 0;
-  } else {
-    noProgressTime += dt;
-    if (noProgressTime > 2.5) {
-      // Broadcast cut: never let the viewer watch the Marquis push a wall.
-      const fade = document.getElementById("fade");
-      if (fade) fade.classList.add("on");
-      marquis.position.set(tx, 0, tz);
-      window.setTimeout(() => fade?.classList.remove("on"), 350);
-      pathIndex += 1;
-      bestTargetDist = Infinity;
-      noProgressTime = 0;
-      return Vector3.Zero();
-    }
-  }
-  const movedDist = Math.hypot(marquis.position.x - lastObserverPos.x, marquis.position.z - lastObserverPos.z);
-  lastObserverPos = { x: marquis.position.x, z: marquis.position.z };
-  if (sidestepTime > 0) {
-    sidestepTime -= dt;
-    const base = new Vector3(dx, 0, dz).normalize();
-    return steer(new Vector3(-base.z * sidestepSign, 0, base.x * sidestepSign));
-  }
-  if (movedDist < dt * 0.5) {
-    stuckTime += dt;
-    if (stuckTime > 1.1) {
-      stuckTime = 0;
-      sidestepTime = 0.85;
-      sidestepSign = -sidestepSign;
-    }
-  } else {
-    stuckTime = 0;
-  }
-  return steer(new Vector3(dx, 0, dz).normalize());
+  return Vector3.Zero();
 }
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
@@ -1910,6 +1886,10 @@ function updatePlayer(dt: number): void {
   const speed = observerMode ? 3.4 : fast ? 7.2 : 4.1;
   if (observerMode) {
     move.copyFrom(observerMove(dt));
+    if (clockMoving) {
+      movingAmount = Math.min(1, movingAmount + dt * 6);
+      walkPhase += dt * 8;
+    }
   }
   if (move.lengthSquared() > 0) {
     move.normalize();
@@ -1973,12 +1953,17 @@ function updatePlayer(dt: number): void {
     marquis.rotation.y = heading;
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
-  const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
+  const visiting = visitIndex >= 0 && performance.now() / 1000 < visitUntil;
+  if (visitIndex >= 0 && !visiting) { visitIndex = -1; displaySceneIndex = sceneIndex; }
+  const visitPt = visiting ? DAY_SCENES[visitIndex].path[DAY_SCENES[visitIndex].path.length - 1] : null;
+  const desired = visitPt
+    ? new Vector3(visitPt[0], eyeHeight, visitPt[1])
+    : new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
     // so the camera never leaves the room through a wall.
-    const camBase = DAY_SCENES[sceneIndex].cam;
+    const camBase = DAY_SCENES[visiting ? visitIndex : sceneIndex].cam;
     if (camBase !== undefined) {
       const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.38;
       let diff = wantAlpha - camera.alpha;
@@ -1995,7 +1980,8 @@ function updatePlayer(dt: number): void {
       while (diff < -Math.PI) diff += Math.PI * 2;
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
-    const wantRadius = Math.max(DAY_SCENES[sceneIndex].cam === undefined ? 12.5 : 0, DAY_SCENES[sceneIndex].radius * portraitRadiusFactor());
+    const frameScene = DAY_SCENES[visiting ? visitIndex : sceneIndex];
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
   }
