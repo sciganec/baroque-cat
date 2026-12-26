@@ -1706,6 +1706,56 @@ function makeInterior(): void {
     material("cloak-blue", new Color3(0.12, 0.18, 0.45)), coatStand).rotation.x = Math.PI;
   cylinder("umbrella", 0.25, 0.75, 0.42, 0.16, 1.5, velvet, coatStand, 10).rotation.z = 0.16;
   circles.push({ x: 3.3, z: -5.2, r: 0.55 });
+  // Gallery paintings: framed landscapes on the partition wall.
+  const painting = (x: number, z: number, sky: Color3, kind: string) => {
+    const p = new TransformNode("painting", scene);
+    p.position.set(x, 0, z); p.rotation.y = -Math.PI / 2;
+    box("paint-frame", 0, 3.1, 0, 2.5, 1.9, 0.14, gold, p);
+    box("paint-canvas", 0, 3.1, 0.09, 2.2, 1.6, 0.05, material("canvas", sky), p);
+    if (kind === "mountains") {
+      for (const [mx, mh] of [[-0.6, 0.9], [0.1, 1.15], [0.7, 0.8]] as const) {
+        cone("paint-peak", mx, 2.75 + mh / 2, 0.14, 0.95, mh,
+          material("peak", new Color3(0.35, 0.42, 0.55)), p).scaling.z = 0.12;
+        cone("paint-snow", mx, 2.75 + mh - 0.12, 0.15, 0.34, 0.3, porcelain, p).scaling.z = 0.12;
+      }
+      sphere("paint-sun", 0.78, 3.62, 0.14, 0.34,
+        material("paint-sun", new Color3(0.98, 0.8, 0.35), new Color3(0.5, 0.35, 0.1)), p).scaling.z = 0.15;
+    } else if (kind === "sea") {
+      box("paint-sea", 0, 2.72, 0.13, 2.2, 0.75, 0.04,
+        material("paint-sea", new Color3(0.14, 0.38, 0.55)), p);
+      box("paint-ship-hull", 0.25, 3.02, 0.16, 0.85, 0.18, 0.05, wood, p);
+      cone("paint-sail", 0.25, 3.5, 0.16, 0.7, 0.95, porcelain, p).scaling.z = 0.1;
+      sphere("paint-moon", -0.8, 3.66, 0.14, 0.3, porcelain, p).scaling.z = 0.15;
+    } else {
+      box("paint-table", 0, 2.62, 0.13, 2.2, 0.35, 0.04, wood, p);
+      cylinder("paint-vase", -0.35, 3.15, 0.15, 0.42, 0.75, porcelain, p, 12).scaling.z = 0.25;
+      for (let f = 0; f < 6; f++) {
+        sphere("paint-flower", -0.35 + Math.sin(f * 2.4) * 0.34, 3.68 + (f % 2) * 0.16, 0.16, 0.24,
+          material("paint-flower", new Color3(0.85, 0.35, 0.45)), p).scaling.z = 0.2;
+      }
+      sphere("paint-lemon", 0.55, 2.95, 0.16, 0.3,
+        material("lemon", new Color3(0.95, 0.8, 0.2)), p).scaling.z = 0.25;
+      sphere("paint-grape", 0.88, 2.92, 0.16, 0.34,
+        material("grape", new Color3(0.35, 0.2, 0.5)), p).scaling.z = 0.25;
+    }
+  };
+  painting(15.45, -4.6, new Color3(0.72, 0.82, 0.9), "mountains");
+  painting(15.45, -1.9, new Color3(0.25, 0.32, 0.5), "sea");
+  painting(15.45, 3.4, new Color3(0.88, 0.8, 0.66), "still");
+  // Gallery bench and candelabra pair.
+  box("gallery-bench", 18.4, 0.62, -2.4, 0.85, 0.22, 2.6, velvet);
+  for (const dz of [-1.05, 1.05]) box("bench-leg", 18.4, 0.28, -2.4 + dz, 0.7, 0.55, 0.16, wood);
+  circles.push({ x: 18.4, z: -2.4, r: 0.85 });
+  for (const cz of [-4.9, 0.1]) {
+    cylinder("candelabra-pole", 16.1, 0.95, cz, 0.09, 1.9, gold, undefined, 10);
+    cylinder("candelabra-base", 16.1, 0.08, cz, 0.55, 0.14, gold, undefined, 14);
+    for (const dx of [-0.32, 0, 0.32]) {
+      cylinder("candelabra-candle", 16.1 + dx, 2.08, cz, 0.09, 0.42, porcelain, undefined, 8);
+      sphere("candelabra-flame", 16.1 + dx, 2.38, cz, 0.13,
+        material("flame", new Color3(1, 0.72, 0.3), new Color3(0.9, 0.45, 0.1))).scaling.y = 1.7;
+    }
+    circles.push({ x: 16.1, z: cz, r: 0.4 });
+  }
   makeHouseRooms();
 }
 
