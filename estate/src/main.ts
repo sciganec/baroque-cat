@@ -47,6 +47,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: 0.55, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [16.9, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 4.8, beta: 1.34 },
   { cam: -1.2, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 4.4, hotspot: "fireplace", evening: true },
   { cam: 0.55, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 3.6, floorY: 5.2, evening: false },
+  { cam: 0.55, title: "Гостьова кімната", text: "Гості салону не сплять у салоні. Чиста постіль, вода в глечику, тиша.", path: [[16.8, -2.2]], dwell: 6, start: 1290, face: 1.57, radius: 3.6, floorY: 5.2, evening: false },
   { cam: -1.2, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 3.4, floorY: 5.2, evening: true },
   { cam: 0.55, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 3.6, floorY: 5.2, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
@@ -1909,6 +1910,39 @@ function makeInterior(): void {
     box("cabinet-key", 19.08 + key * 0.09, cy + 1.05, 3.3 + key * 0.05, 0.05, 0.03, 0.34, gold)
       .rotation.y = key * 0.4;
   }
+  // Guest room dressing: open trunk, washstand, guest book, towel rail.
+  const gy = 5.2;
+  const trunk = new TransformNode("guest-trunk", scene);
+  trunk.position.set(19.8, gy, -3.9); trunk.rotation.y = -0.25;
+  box("trunk-body", 0, 0.42, 0, 1.7, 0.84, 0.95, wood, trunk);
+  for (const dx of [-0.55, 0, 0.55]) box("trunk-strap", dx, 0.44, 0, 0.14, 0.88, 0.99, gold, trunk);
+  const trunkLid = box("trunk-lid", 0, 1.18, -0.62, 1.7, 0.12, 0.95, wood, trunk);
+  trunkLid.rotation.x = -1.15;
+  box("trunk-linen", -0.35, 0.92, 0, 0.8, 0.22, 0.7, porcelain, trunk);
+  box("trunk-coat", 0.42, 0.95, 0, 0.65, 0.26, 0.65,
+    material("guest-coat", new Color3(0.1, 0.42, 0.3)), trunk);
+  box("washstand", 21.2, gy + 0.5, -1.4, 0.85, 1.0, 1.15, wood);
+  cylinder("wash-basin", 21.2, gy + 1.08, -1.4, 0.72, 0.2, porcelain, undefined, 18);
+  cylinder("wash-water", 21.2, gy + 1.17, -1.4, 0.62, 0.04,
+    material("wash-water", new Color3(0.45, 0.65, 0.8)), undefined, 18);
+  sphere("pitcher", 21.25, gy + 1.32, -2.05, 0.5, porcelain).scaling.y = 1.25;
+  cylinder("pitcher-neck", 21.25, gy + 1.72, -2.05, 0.3, 0.3, porcelain, undefined, 14);
+  const pitcherHandle = torus("pitcher-handle", 21.55, gy + 1.45, -2.05, 0.42, 0.07, porcelain);
+  pitcherHandle.rotation.y = Math.PI / 2;
+  cylinder("towel-rail", 20.72, gy + 1.55, -1.4, 0.05, 0.95, gold, undefined, 8).rotation.x = Math.PI / 2;
+  box("guest-towel", 20.72, gy + 1.12, -1.4, 0.06, 0.85, 0.62, porcelain);
+  box("guest-towel-stripe", 20.68, gy + 0.82, -1.4, 0.05, 0.12, 0.62,
+    material("towel-stripe", new Color3(0.16, 0.22, 0.48)));
+  box("guest-book-stand", 16.4, gy + 0.55, -4.1, 0.75, 1.1, 0.55, wood);
+  const guestBook = box("guest-book", 16.4, gy + 1.16, -4.1, 0.62, 0.09, 0.48,
+    material("guest-book", new Color3(0.32, 0.08, 0.13)));
+  guestBook.rotation.x = -0.28;
+  box("guest-book-pages", 16.4, gy + 1.22, -4.08, 0.54, 0.04, 0.4, porcelain).rotation.x = -0.28;
+  cylinder("guest-quill-pot", 16.75, gy + 1.18, -3.85, 0.16, 0.22, gold, undefined, 10);
+  box("guest-rug", 18.6, gy + 0.06, -2.2, 3.6, 0.05, 2.8,
+    material("guest-rug", new Color3(0.1, 0.42, 0.3)));
+  box("guest-rug-inner", 18.6, gy + 0.09, -2.2, 3.0, 0.03, 2.2,
+    material("guest-rug-inner", new Color3(0.85, 0.78, 0.62)));
   makeHouseRooms();
 }
 
