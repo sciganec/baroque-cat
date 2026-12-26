@@ -1671,6 +1671,41 @@ function makeInterior(): void {
     flameMeshes.push(cone("chandelier-flame", cx, 0.66, cz, 0.1, 0.28, flameMat, chandelier));
     sphere("crystal-drop", Math.cos(a + 0.31) * 1.3, -0.32, Math.sin(a + 0.31) * 1.3, 0.13, glass, chandelier);
   }
+  // Vestibule inside the main doors: mirror, console, coat stand, runner.
+  box("vestibule-runner", 0, 0.16, -3.2, 2.4, 0.05, 6.2, velvet);
+  box("runner-border-l", -1.25, 0.17, -3.2, 0.12, 0.03, 6.2, gold);
+  box("runner-border-r", 1.25, 0.17, -3.2, 0.12, 0.03, 6.2, gold);
+  const mirror = new TransformNode("vestibule-mirror", scene);
+  mirror.position.set(-3.55, 0, -5.7);
+  box("mirror-frame", 0, 2.5, 0, 1.7, 3.6, 0.14, gold, mirror);
+  box("mirror-glass", 0, 2.5, 0.09, 1.4, 3.3, 0.05,
+    material("mirror", new Color3(0.78, 0.86, 0.92), new Color3(0.18, 0.22, 0.26)), mirror);
+  sphere("mirror-crest", 0, 4.5, 0, 0.32, gold, mirror).scaling.y = 1.4;
+  box("console-table", -3.55, 0.95, -5.15, 1.9, 0.12, 0.65, marble);
+  for (const dx of [-0.8, 0.8]) cylinder("console-leg", -3.55 + dx, 0.45, -5.15, 0.08, 0.9, gold, undefined, 10);
+  cylinder("console-vase", -3.95, 1.3, -5.15, 0.34, 0.6, porcelain, undefined, 14);
+  for (let rose = 0; rose < 5; rose++) {
+    sphere("console-rose", -3.95 + Math.sin(rose * 2.2) * 0.2, 1.78 + (rose % 2) * 0.14,
+      -5.15 + Math.cos(rose * 2.2) * 0.2, 0.17,
+      material("rose-red", new Color3(0.72, 0.14, 0.22)));
+  }
+  sphere("console-bowl", -3.1, 1.08, -5.15, 0.42, gold).scaling.y = 0.45;
+  circles.push({ x: -3.55, z: -5.3, r: 0.8 });
+  const coatStand = new TransformNode("coat-stand", scene);
+  coatStand.position.set(3.3, 0, -5.2);
+  cylinder("coat-pole", 0, 1.1, 0, 0.09, 2.2, wood, coatStand, 10);
+  cylinder("coat-base", 0, 0.08, 0, 0.65, 0.14, wood, coatStand, 16);
+  for (let hook = 0; hook < 4; hook++) {
+    const a = hook / 4 * Math.PI * 2 + 0.4;
+    cylinder("coat-hook", Math.cos(a) * 0.3, 2.05, Math.sin(a) * 0.3, 0.045, 0.65, gold, coatStand, 8)
+      .rotation.z = Math.cos(a) * 1.1;
+  }
+  cylinder("top-hat", 0.42, 2.28, 0.1, 0.52, 0.55, ebonyMat(), coatStand, 18);
+  cylinder("top-hat-brim", 0.42, 2.02, 0.1, 0.85, 0.05, ebonyMat(), coatStand, 18);
+  cone("hanging-cloak", -0.45, 1.45, -0.1, 0.75, 1.5,
+    material("cloak-blue", new Color3(0.12, 0.18, 0.45)), coatStand).rotation.x = Math.PI;
+  cylinder("umbrella", 0.25, 0.75, 0.42, 0.16, 1.5, velvet, coatStand, 10).rotation.z = 0.16;
+  circles.push({ x: 3.3, z: -5.2, r: 0.55 });
   makeHouseRooms();
 }
 
