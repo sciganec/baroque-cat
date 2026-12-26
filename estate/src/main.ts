@@ -478,7 +478,7 @@ function makeGrounds(): void {
   const gnomon = cone("sundial-gnomon", 8.5, 1.75, 15.5, 0.5, 0.75, ebonyMat());
   gnomon.scaling.z = 0.18;
   circles.push({ x: 8.5, z: 15.5, r: 0.7 });
-  box("palace-terrace", 0, 0.28, 10.5, 26, 0.55, 5.5, lightStone);
+  box("palace-terrace", 0, 0.28, 10.5, 26, 0.55, 5.5, pathMat);
   for (let bal = 0; bal < 17; bal++) {
     cylinder("terrace-baluster", -12 + bal * 1.5, 0.95, 13.1, 0.16, 0.8, lightStone, undefined, 8);
   }
