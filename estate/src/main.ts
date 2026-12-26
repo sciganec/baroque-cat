@@ -1258,6 +1258,39 @@ function makeInterior(): void {
       material("berry-red", new Color3(0.72, 0.12, 0.2)), trolley);
   }
   circles.push({ x: 4.2, z: 2.2, r: 0.85 });
+  // Harp and violin on a stand in the music salon.
+  const harp = new TransformNode("harp", scene);
+  harp.position.set(-13.2, 0, 1.8);
+  harp.rotation.y = 0.7;
+  cylinder("harp-pillar", -0.55, 1.15, 0, 0.14, 2.3, gold, harp, 10);
+  box("harp-base", 0, 0.12, 0, 1.5, 0.24, 0.5, wood, harp);
+  const harpNeck = box("harp-neck", 0.05, 2.32, 0, 1.45, 0.16, 0.14, gold, harp);
+  harpNeck.rotation.z = -0.28;
+  const soundboard = box("harp-soundboard", 0.62, 1.05, 0, 0.16, 2.1, 0.42, woodLight, harp);
+  soundboard.rotation.z = 0.18;
+  for (let str = 0; str < 9; str++) {
+    const t = str / 8;
+    cylinder("harp-string", -0.45 + t * 0.95, 1.25, 0, 0.018, 2.05 - t * 0.55,
+      material("string", new Color3(0.92, 0.88, 0.72)), harp, 4);
+  }
+  sphere("harp-crown", -0.55, 2.42, 0, 0.24, gold, harp);
+  circles.push({ x: -13.2, z: 1.8, r: 0.8 });
+  const violinStand = new TransformNode("violin-stand", scene);
+  violinStand.position.set(-8.2, 0, -5.2);
+  violinStand.rotation.y = -0.5;
+  cylinder("stand-pole", 0, 0.75, 0, 0.06, 1.5, ebonyMat(), violinStand, 8);
+  for (let leg = 0; leg < 3; leg++) {
+    const a = leg / 3 * Math.PI * 2;
+    cylinder("stand-leg", Math.cos(a) * 0.3, 0.12, Math.sin(a) * 0.3, 0.045, 0.7, ebonyMat(), violinStand, 6)
+      .rotation.z = Math.cos(a) * 0.7;
+  }
+  const violinBody = sphere("violin-body", 0, 1.55, 0, 0.62,
+    material("violin", new Color3(0.55, 0.26, 0.10)), violinStand);
+  violinBody.scaling.set(0.85, 1.25, 0.32);
+  box("violin-neck", 0, 2.15, 0, 0.09, 0.55, 0.07, ebonyMat(), violinStand);
+  sphere("violin-scroll", 0, 2.48, 0, 0.13, wood, violinStand);
+  cylinder("violin-bow", 0.42, 1.6, 0.1, 0.025, 1.5, woodLight, violinStand, 6).rotation.z = 0.12;
+  circles.push({ x: -8.2, z: -5.2, r: 0.55 });
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
