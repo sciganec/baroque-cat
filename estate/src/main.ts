@@ -50,6 +50,8 @@ let pathIndex = 0;
 let dwellLeft = DAY_SCENES[0].dwell;
 let sceneAnnounced = false;
 let lastCameraTouch = -100;
+let stuckTime = 0;
+let lastObserverPos = { x: 0, z: -24 };
 
 
 import { HavokPlugin } from "@babylonjs/core/Physics/v2";
@@ -1019,11 +1021,11 @@ makeParticles();
 {
   const royalBlue = material("royal-blue", new Color3(0.10, 0.16, 0.38));
   for (const side of [-1, 1]) {
-    const banner = box("house-banner", side * 6.2, 5.2, -6.85, 1.5, 3.4, 0.08, royalBlue);
+    const banner = box("house-banner", side * 6.2, 5.2, -7.55, 1.5, 3.4, 0.08, royalBlue);
     banner.rotation.x = 0.04;
-    cylinder("banner-rod", side * 6.2, 7.0, -6.85, 0.05, 1.9, gold).rotation.z = Math.PI / 2;
-    sphere("banner-fleur", side * 6.2, 5.9, -6.78, 0.34, gold).scaling.set(0.7, 1.5, 0.35);
-    sphere("banner-diamond", side * 6.2, 4.7, -6.78, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
+    cylinder("banner-rod", side * 6.2, 7.0, -7.55, 0.05, 1.9, gold).rotation.z = Math.PI / 2;
+    sphere("banner-fleur", side * 6.2, 5.9, -7.48, 0.34, gold).scaling.set(0.7, 1.5, 0.35);
+    sphere("banner-diamond", side * 6.2, 4.7, -7.48, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
   const tree = new TransformNode("christmas-tree", scene);
   tree.position.set(10.6, 0, 3.7);
@@ -1413,6 +1415,14 @@ function observerMove(dt: number): Vector3 {
     }
     return Vector3.Zero();
   }
+  const movedDist = Math.hypot(marquis.position.x - lastObserverPos.x, marquis.position.z - lastObserverPos.z);
+  if (movedDist < dt * 0.4) {
+    stuckTime += dt;
+    if (stuckTime > 3) { stuckTime = 0; pathIndex += 1; return Vector3.Zero(); }
+  } else {
+    stuckTime = 0;
+  }
+  lastObserverPos = { x: marquis.position.x, z: marquis.position.z };
   const [tx, tz] = scene.path[pathIndex];
   const dx = tx - marquis.position.x;
   const dz = tz - marquis.position.z;
