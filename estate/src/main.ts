@@ -2162,11 +2162,10 @@ engine.runRenderLoop(() => {
     marquis.position.set(p[p.length - 1][0], 0, p[p.length - 1][1]);
   }
   if (cameraMode !== "overview") {
-    let guard = 0;
-    while (blockedAt(camera.position.x, camera.position.z) && camera.radius > 3.2 && guard < 8) {
-      camera.radius *= 0.82;
-      camera.beta = Math.max(0.55, camera.beta - 0.06);
-      guard += 1;
+    // Inside geometry: lift the angle, never crush the distance —
+    // a tree beside the lens must not turn the broadcast into a close-up.
+    if (blockedAt(camera.position.x, camera.position.z, 0.05)) {
+      camera.beta = Math.max(0.55, camera.beta - 0.04);
     }
     if (camera.position.y < 1.1) camera.beta = Math.min(camera.beta, 1.38);
     // Occlusion: sample the sight segment Marquis -> camera; if a wall,
