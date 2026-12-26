@@ -46,6 +46,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: 1.57, title: "Діамантова кімната", text: "Східне крило. Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-15, -1], [-4, -1], [4, -1], [10, -1], [15, -1], [16.9, 2.2]], dwell: 7, start: 1170, face: 0.8, radius: 3.6 },
   { cam: 0.55, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [16.9, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 4.8, beta: 1.34 },
   { cam: -1.2, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 4.4, hotspot: "fireplace", evening: true },
+  { cam: 0.55, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 3.6, floorY: 5.2, evening: false },
   { cam: -1.2, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 3.4, floorY: 5.2, evening: true },
   { cam: 0.55, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 3.6, floorY: 5.2, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
@@ -1870,6 +1871,44 @@ function makeInterior(): void {
   cone("valet-kamzol", 0, 1.05, 0.05, 0.95, 1.15,
     material("valet-kamzol", new Color3(0.12, 0.18, 0.45)), valet).rotation.x = Math.PI;
   box("valet-jabot", 0, 1.42, 0.22, 0.3, 0.5, 0.08, porcelain, valet);
+  // Cabinet dressing: abacus, coin stacks, estate map, strongbox keys.
+  const cy = 5.2;
+  const abacus = new TransformNode("abacus", scene);
+  abacus.position.set(18.15, cy + 1.02, 2.75); abacus.rotation.y = 0.35;
+  box("abacus-frame", 0, 0.32, 0, 0.95, 0.72, 0.07, wood, abacus);
+  for (let row = 0; row < 4; row++) {
+    cylinder("abacus-rod", 0, 0.12 + row * 0.15, 0.06, 0.025, 0.85, gold, abacus, 6).rotation.z = Math.PI / 2;
+    for (let bead = 0; bead < 6; bead++) {
+      sphere("abacus-bead", -0.34 + bead * 0.13 + (row % 2) * 0.05, 0.12 + row * 0.15, 0.07, 0.1,
+        material("bead", row % 2 ? new Color3(0.72, 0.52, 0.2) : new Color3(0.32, 0.08, 0.13)), abacus);
+    }
+  }
+  for (let stack = 0; stack < 4; stack++) {
+    const sx = 19.15 + (stack % 2) * 0.34, sz = 3.95 + Math.floor(stack / 2) * 0.34;
+    for (let coin = 0; coin < 5 + stack; coin++) {
+      cylinder("coin-stack", sx, cy + 1.04 + coin * 0.045, sz, 0.26, 0.04, gold, undefined, 16);
+    }
+  }
+  const estateMap = new TransformNode("estate-map", scene);
+  estateMap.position.set(21.55, cy, 3.4); estateMap.rotation.y = -Math.PI / 2;
+  box("map-frame", 0, 2.3, 0, 2.6, 1.9, 0.12, wood, estateMap);
+  box("map-parchment", 0, 2.3, 0.08, 2.35, 1.65, 0.05,
+    material("parchment", new Color3(0.88, 0.8, 0.62)), estateMap);
+  box("map-house", 0, 2.55, 0.12, 1.15, 0.4, 0.04, velvet, estateMap);
+  box("map-wing-l", -0.85, 2.5, 0.12, 0.4, 0.3, 0.04, velvet, estateMap);
+  box("map-wing-r", 0.85, 2.5, 0.12, 0.4, 0.3, 0.04, velvet, estateMap);
+  box("map-avenue", 0, 1.95, 0.12, 0.22, 0.85, 0.04,
+    material("map-path", new Color3(0.6, 0.5, 0.35)), estateMap);
+  for (const [mx, mz] of [[-0.8, 1.9], [0.8, 1.9], [-0.55, 2.95], [0.55, 2.95]] as const) {
+    sphere("map-tree", mx, mz, 0.12, 0.3, hedgeMat, estateMap).scaling.z = 0.2;
+  }
+  sphere("map-compass", 0.92, 2.95, 0.13, 0.3, gold, estateMap).scaling.z = 0.2;
+  const keyRing = torus("key-ring", 18.9, cy + 1.06, 3.15, 0.34, 0.05, gold);
+  keyRing.rotation.x = Math.PI / 2;
+  for (let key = 0; key < 3; key++) {
+    box("cabinet-key", 19.08 + key * 0.09, cy + 1.05, 3.3 + key * 0.05, 0.05, 0.03, 0.34, gold)
+      .rotation.y = key * 0.4;
+  }
   makeHouseRooms();
 }
 
