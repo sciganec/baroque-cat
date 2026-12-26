@@ -1792,7 +1792,7 @@ function makeInterior(): void {
   }
   // Dining room: chandelier, epergne, decanter, sideboard silver.
   const chand = new TransformNode("dining-chandelier", scene);
-  chand.position.set(-18.5, 0, -2.2);
+  chand.position.set(-18.5, 0.75, -2.2);
   cylinder("chand-chain", 0, 4.35, 0, 0.05, 1.3, gold, chand, 8);
   for (let seg = 0; seg < 16; seg++) {
     const a = seg / 16 * Math.PI * 2;
