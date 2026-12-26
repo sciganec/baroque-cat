@@ -122,13 +122,15 @@ that slot.
 
 - The Marquis is a procedural placeholder, not the final canonical
   model; there is no skeletal animation or autonomous NPC behaviour yet.
-- Only the central salon-library interior exists; wings, orangery and
-  stables are exterior shells (the orangery interior is visible
-  through glass but not enterable).
+- The house interior is complete (two storeys, two wings, separate
+  rooms, glass dollhouse walls indoors); orangery and stables are
+  still shells (the orangery interior is visible through glass but
+  not enterable).
 - Collision is a hand-rolled AABB/circle solver for the player;
   Havok currently runs the service-yard crate and ground, not a full
   character controller.
-- No world editor, seasons, weather, sound or multiplayer yet — see
+- No world editor, sound or multiplayer yet; seasons are recolors
+  and particles, not full weather — see
   the roadmap stages 5–8.
 - Offline readiness must be verified with the production bundle on the
   target machine. Initial dependency installation requires network access.
@@ -147,10 +149,10 @@ that slot.
 
 See [../docs/MARQUIS_ESTATE_TEST_PLAN.md](../docs/MARQUIS_ESTATE_TEST_PLAN.md) from this directory for manual runtime, physics, navigation, build and offline test cases.
 
-## Current state (release v1.1, 2026-12-26)
+## Current state (release v1.2, 2026-12-26)
 
 By default the estate is a **live broadcast of the Marquis's life**
-(«НАЖИВО»): he walks his day autonomously through 13 scenes and the
+(«НАЖИВО»): he walks his day autonomously through 16 scenes and the
 viewer watches from third person, with estate travel to any scene.
 WASD takeover remains available but is not the default concept.
 Everything follows the canon dossier; there is no surreal/delirium layer.
@@ -158,8 +160,14 @@ Everything follows the canon dossier; there is no surreal/delirium layer.
 Day route: Під'їзна алея → Зимовий сад → Фонтан → Шаховий газон
 (giant lawn chess pieces, ivory vs ebony) → Великий салон →
 Шаховий кабінет → Музичний салон → Сонячна пляма → Бібліотека. Earl Grey →
-Кухня → Діамантова кімната → Різдвяний салон → Повернення.
-All eight dossier rooms are present, with detailed cabinet chess
+Кухня → Їдальня → Діамантова кімната → Галерея → Різдвяний салон →
+Спальня (upstairs) → Повернення.
+The house is two-storey with two wings and separate rooms
+(see `HOUSE_PROGRAM.md` for the canon supplement): all eight
+dossier rooms plus dining room, gallery, bedroom, wardrobe,
+cabinet, guest room and vestibule. When the Marquis is inside,
+walls fade to glass (dollhouse view); from the avenue the facade
+stays solid. Seasons turn with the broadcast. Detailed cabinet chess
 (64 inlaid squares, turned pieces, animated knight), a grand piano
 with individual keys and sheet music, library ladder and globe,
 velvet curtains and a mantel clock. The facade has a columned
