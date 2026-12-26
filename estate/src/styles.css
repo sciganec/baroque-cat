@@ -180,3 +180,56 @@ kbd {
 }
 .fade.on { opacity: 1; }
 @media (max-width: 700px) { .travel { right: 12px; top: auto; bottom: 300px; } }
+
+/* Phones & tablets: broadcast UI under the thumb */
+body.observing .joystick, body.observing .interact { display: none !important; }
+@media (pointer: coarse), (max-width: 900px) {
+  .topbar {
+    padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+  }
+  .brand strong { font-size: 20px; }
+  .eyebrow { font-size: 8px; letter-spacing: .18em; }
+  .status { display: none; }
+  .livetime { font-size: 12px; }
+  .livebadge { padding: 6px 12px; font-size: 10px; }
+  .actions {
+    top: auto; left: 0; right: 0;
+    bottom: calc(64px + env(safe-area-inset-bottom));
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 14px;
+    scrollbar-width: none; -webkit-overflow-scrolling: touch;
+  }
+  .actions::-webkit-scrollbar { display: none; }
+  .actions button {
+    flex: 0 0 auto; min-height: 44px; padding: 10px 16px;
+    font-size: 13px; border-radius: 999px; text-align: center;
+  }
+  .actions button:hover { transform: none; }
+  .dayline {
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    padding: 12px 16px; gap: 14px;
+  }
+  .dayline button { width: 12px; height: 12px; }
+  .dayline button.active { width: 30px; }
+  .toast {
+    left: 14px; right: 14px; max-width: none;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    padding: 14px 18px;
+  }
+  .toast strong { font-size: 17px; }
+  .toast span { font-size: 13px; }
+  .prompt { bottom: calc(126px + env(safe-area-inset-bottom)); max-width: 92vw; white-space: normal; text-align: center; }
+  .help { display: none; }
+  .travel {
+    left: 14px; right: 14px; top: auto;
+    bottom: calc(126px + env(safe-area-inset-bottom));
+    max-height: 52vh;
+  }
+  .travel button { min-height: 46px; font-size: 15px; padding: 12px 14px; }
+  .joystick { bottom: calc(190px + env(safe-area-inset-bottom)); }
+  .interact { bottom: calc(206px + env(safe-area-inset-bottom)); }
+}
+@media (min-width: 701px) and (max-width: 1100px) and (pointer: coarse) {
+  .brand strong { font-size: 24px; }
+  .toast { right: auto; max-width: 420px; }
+  .travel { left: auto; right: 16px; width: 320px; }
+}

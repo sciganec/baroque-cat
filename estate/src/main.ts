@@ -84,12 +84,27 @@ canvas.style.height = "100%";
 canvas.style.touchAction = "none";
 
 const engine = new Engine(canvas, true, {
+
   preserveDrawingBuffer: false,
   stencil: true,
   antialias: true,
   powerPreference: "high-performance",
 }, true);
 engine.setHardwareScalingLevel(Math.min(window.devicePixelRatio || 1, 1.5));
+
+// Automatic device profile: phones and tablets get a lighter, framed
+// broadcast; desktops keep the full finish.
+const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+const isSmallScreen = Math.min(window.innerWidth, window.innerHeight) < 820;
+const isMobileProfile = isCoarse || isSmallScreen;
+if (isMobileProfile) {
+  engine.setHardwareScalingLevel(Math.max(1, Math.min(window.devicePixelRatio || 1, 2) * 0.72));
+  document.body.classList.add("mobile-profile");
+}
+function portraitRadiusFactor(): number {
+  const aspect = window.innerWidth / Math.max(1, window.innerHeight);
+  return aspect < 0.8 ? 1.5 : aspect < 1.15 ? 1.22 : 1;
+}
 
 const scene = new Scene(engine);
 scene.clearColor = new Color4(0.62, 0.74, 0.88, 1);
@@ -1121,17 +1136,17 @@ const pipeline = new DefaultRenderingPipeline("estatePipeline", true, scene, [ca
 pipeline.bloomEnabled = true;
 pipeline.bloomThreshold = 0.72;
 pipeline.bloomWeight = 0.24;
-pipeline.bloomKernel = 48;
+pipeline.bloomKernel = isMobileProfile ? 24 : 48;
 pipeline.imageProcessingEnabled = true;
 pipeline.imageProcessing.vignetteEnabled = true;
 pipeline.imageProcessing.vignetteWeight = 1.15;
 pipeline.imageProcessing.vignetteColor = new Color4(0.05, 0.03, 0.02, 0);
 pipeline.imageProcessing.contrast = 1.10;
 pipeline.imageProcessing.exposure = 0.93;
-pipeline.grainEnabled = true;
+pipeline.grainEnabled = !isMobileProfile;
 pipeline.grain.intensity = 3.5;
 pipeline.grain.animated = true;
-pipeline.chromaticAberrationEnabled = true;
+pipeline.chromaticAberrationEnabled = !isMobileProfile;
 pipeline.chromaticAberration.aberrationAmount = 6;
 
 type CameraMode = "third" | "first" | "overview";
@@ -1356,6 +1371,7 @@ function syncObserveButton(): void {
 }
 function setObserver(on: boolean): void {
   observerMode = on;
+  document.body.classList.toggle("observing", on);
   syncObserveButton();
   if (on) {
     cameraMode = "third";
@@ -1385,7 +1401,7 @@ function jumpToScene(i: number): void {
     dwellLeft = scene.dwell;
     sceneAnnounced = false;
     camera.target.set(x, 1.35, z);
-    camera.radius = scene.radius;
+    camera.radius = scene.radius * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -1449,6 +1465,7 @@ function observerMove(dt: number): Vector3 {
 canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now() / 1000; });
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
 syncObserveButton();
+document.body.classList.add("observing");
 {
   const dayline = document.getElementById("dayline");
   if (dayline) {
@@ -1625,7 +1642,7 @@ function updatePlayer(dt: number): void {
     } else {
       camera.alpha += dt * 0.034;
     }
-    const wantRadius = DAY_SCENES[sceneIndex].radius;
+    const wantRadius = DAY_SCENES[sceneIndex].radius * portraitRadiusFactor();
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
   }
@@ -1755,7 +1772,7 @@ engine.runRenderLoop(() => {
   scene.render();
 });
 
-window.addEventListener("resize", () => engine.resize());
+window.addEventListener("resize", () => { engine.resize(); });
 
 // Havok after rendering starts: a physics failure must not hide the estate.
 void (async () => {
