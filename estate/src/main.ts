@@ -1699,7 +1699,7 @@ function toggleOverview(): void {
   cameraMode = cameraMode === "overview" ? "third" : "overview";
   if (cameraMode === "overview") {
     camera.target.set(0, 4, 0);
-    camera.radius = portraitFactor() > 1 ? 58 * portraitFactor() : 58;
+    camera.radius = window.innerWidth < window.innerHeight ? 92 : 58;
     camera.beta = 0.95;
     showToast("Огляд маєтку", "Maison de Kotsky з висоти: палац, сад, оранжерея, стайня. WASD рухає огляд, O — назад до Маркіза.");
   } else {
