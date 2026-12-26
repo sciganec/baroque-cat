@@ -1339,6 +1339,29 @@ function makeInterior(): void {
     sphere("cushion-gem", 0.15 + cushion * 0.42, 1.2, -0.28, 0.13, diamondMat, bench).scaling.y = 1.4;
   }
   circles.push({ x: 11.8, z: 4.6, r: 1.0 });
+  // Hanging copper pans, bread oven and the Marquis's own bowl.
+  const copperMat = material("copper-pan", new Color3(0.72, 0.38, 0.20));
+  cylinder("pan-rail", -13.6, 3.6, 0.2, 0.06, 4.4, gold, undefined, 10).rotation.x = Math.PI / 2;
+  for (let pan = 0; pan < 5; pan++) {
+    const pz = -1.5 + pan * 0.85;
+    cylinder("pan-hook", -13.6, 3.42, pz, 0.03, 0.36, gold, undefined, 6);
+    cylinder("copper-pan", -13.6, 2.95, pz, 0.62 - (pan % 2) * 0.12, 0.09, copperMat, undefined, 20)
+      .rotation.z = Math.PI / 2;
+    box("pan-handle", -13.6, 3.32, pz, 0.05, 0.3, 0.09, ebonyMat());
+  }
+  box("bread-oven", -13.7, 1.1, -3.4, 1.7, 2.2, 2.0, limestone, undefined, true);
+  const ovenMouth = cylinder("oven-mouth", -12.8, 1.15, -3.4, 1.05, 0.18,
+    material("oven-dark", new Color3(0.08, 0.05, 0.04), new Color3(0.35, 0.12, 0.02)), undefined, 20);
+  ovenMouth.rotation.z = Math.PI / 2;
+  torus("oven-arch", -12.78, 1.15, -3.4, 1.12, 0.09, gold).rotation.y = Math.PI / 2;
+  for (let loaf = 0; loaf < 3; loaf++) {
+    sphere("bread-loaf", -12.55, 0.32, -4.15 + loaf * 0.72, 0.52,
+      material("bread", new Color3(0.78, 0.55, 0.30))).scaling.set(1.25, 0.62, 0.8);
+  }
+  cylinder("marquis-bowl", -10.9, 0.14, 3.1, 0.72, 0.26, porcelain, undefined, 20);
+  torus("bowl-rim", -10.9, 0.28, 3.1, 0.72, 0.045, gold).rotation.x = Math.PI / 2;
+  cylinder("bowl-milk", -10.9, 0.26, 3.1, 0.6, 0.04,
+    material("milk", new Color3(0.97, 0.95, 0.90)), undefined, 20);
   makeKitchen();
   makeDiamondRoom();
   // Library ladder leaning on the shelves, a globe, velvet curtains.
