@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#17130f" />
+    <title>Maison de Kotsky — Marquis Estate</title>
+    <script type="module" crossorigin src="./assets/index-BWjmbZHL.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/babylon-5-hyvTNzxF.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-4-BeH6pNIJ.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-1-BNSByMb1.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-6-BetKX0ci.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-0-CDwOO1u6.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-2-BBz4ih4_.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-3-Cp0kMU8q.js">
+    <link rel="modulepreload" crossorigin href="./assets/babylon-7-_1f38kSm.js">
+    <link rel="modulepreload" crossorigin href="./assets/havok-2Nsq598f.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-DDDQaqwM.css">
+  </head>
+  <body>
+    <div id="app">
+      <canvas id="renderCanvas" aria-label="3D-світ маєтку Maison de Kotsky"></canvas>
+      <div class="topbar">
+        <div class="brand">
+          <span class="eyebrow">MAISON DE KOTSKY · PER FELINAM AD ASTRA</span>
+          <strong>Marquis Estate</strong>
+        </div>
+        <div class="status" id="engineStatus">Ініціалізація 3D-світу…</div>
+      </div>
+
+      <div class="actions" role="group" aria-label="Дії">
+        <button id="btnDelirium" type="button">Деліріум: увімк.</button>
+        <button id="btnGrow" type="button">Виростити ще (G)</button>
+        <button id="btnLook" type="button">Вигляд (L)</button>
+        <button id="btnEvening" type="button">Вечір / день</button>
+        <button id="btnCamera" type="button">Камера</button>
+        <button id="btnOverview" type="button">Огляд маєтку</button>
+      </div>
+
+      <div class="prompt" id="prompt" aria-live="polite"></div>
+
+      <div class="toast" id="toast" aria-live="polite">
+        <strong id="toastTitle"></strong>
+        <span id="toastText"></span>
+      </div>
+
+      <div class="joystick" id="joystick" aria-label="Рух">
+        <div class="joystick-knob" id="joystickKnob"></div>
+      </div>
+      <button class="interact" id="btnInteract" type="button">E</button>
+
+      <div class="help">
+        <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> хода</span>
+        <span><kbd>Миша</kbd> огляд</span>
+        <span><kbd>E</kbd> взаємодія</span>
+        <span><kbd>V</kbd> від першої особи</span>
+        <span><kbd>O</kbd> огляд маєтку</span>
+        <span><kbd>N</kbd> вечір</span>
+        <span><kbd>G</kbd> виростити ще</span>
+        <span><kbd>L</kbd> вигляд</span>
+        <span><kbd>M</kbd> рух машинерії</span>
+        <span><kbd>Shift</kbd> рись</span>
+        <span><kbd>Space</kbd> стрибок</span>
+        <span><kbd>R</kbd> спочатку</span>
+      </div>
+      <div class="error" id="errorPanel" hidden></div>
+    </div>
+  </body>
+</html>

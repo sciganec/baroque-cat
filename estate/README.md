@@ -4,6 +4,10 @@ A local-first browser 3D world for Maison de Kotsky, the estate of
 Marquis Kotsky («маркіз Коцький»). This package is intentionally
 independent of the root Python/Streamlit application.
 
+**Live online:** https://sciganec.github.io/baroque-cat/estate-live/
+(the built site committed in [`../estate-live/`](../estate-live/) and served
+by GitHub Pages from `main`; rebuild and refresh that folder to republish).
+
 Canon source of truth: [`../docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md`](../docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md).
 Roadmap: [`../docs/MARQUIS_ESTATE_ROADMAP.md`](../docs/MARQUIS_ESTATE_ROADMAP.md).
 
