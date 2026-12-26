@@ -419,6 +419,23 @@ function makeFountain(x: number, z: number): void {
   cylinder("fountain-upper-bowl", x, 2.25, z, 2.8, 0.35, lightStone, undefined, 32);
   cylinder("fountain-finial", x, 2.8, z, 0.45, 0.9, gold);
   sphere("fountain-finial-top", x, 3.35, z, 0.5, gold);
+  torus("fountain-rim", x, 0.72, z, 7.0, 0.16, gold).rotation.x = Math.PI / 2;
+  torus("fountain-upper-rim", x, 2.44, z, 2.8, 0.10, gold).rotation.x = Math.PI / 2;
+  for (let spout = 0; spout < 8; spout++) {
+    const a = spout / 8 * Math.PI * 2;
+    sphere("fountain-spout", x + Math.cos(a) * 1.35, 2.1, z + Math.sin(a) * 1.35, 0.16, gold);
+    const jet = cylinder("water-jet", x + Math.cos(a) * 1.95, 1.55, z + Math.sin(a) * 1.95,
+      0.07, 1.5, waterMat, undefined, 8);
+    jet.rotation.z = Math.cos(a) * 0.5;
+    jet.rotation.x = -Math.sin(a) * 0.5;
+    fountainWaters.push(jet);
+  }
+  for (let lily = 0; lily < 6; lily++) {
+    const a = lily / 6 * Math.PI * 2 + 0.4;
+    cylinder("lily-pad", x + Math.cos(a) * 2.2, 0.79, z + Math.sin(a) * 2.2, 0.55, 0.04, hedgeMat, undefined, 14);
+    sphere("lily-bloom", x + Math.cos(a) * 2.2, 0.90, z + Math.sin(a) * 2.2, 0.18,
+      material("lily-pink", new Color3(0.96, 0.72, 0.82)));
+  }
   circles.push({ x, z, r: 3.7 });
 }
 
@@ -1021,6 +1038,17 @@ function makeInterior(): void {
   const floor = box("salon-floor", 0, 0.06, 0, 29.4, 0.12, 12.4, parquetMat);
   floor.receiveShadows = true;
   box("salon-rug", 0, 0.145, 0.4, 13, 0.05, 7.5, rugMat);
+  box("rug-border-n", 0, 0.175, 0.4 - 3.55, 12.6, 0.02, 0.28, gold);
+  box("rug-border-s", 0, 0.175, 0.4 + 3.55, 12.6, 0.02, 0.28, gold);
+  box("rug-border-w", -6.3, 0.175, 0.4, 0.28, 0.02, 7.1, gold);
+  box("rug-border-e", 6.3, 0.175, 0.4, 0.28, 0.02, 7.1, gold);
+  const medallion = cylinder("rug-medallion", 0, 0.175, 0.4, 2.6, 0.02, gold, undefined, 32);
+  medallion.scaling.z = 0.62;
+  for (const px of [-11, -5.5, 5.5, 11]) {
+    box("wall-panel", px, 4.1, -6.05, 3.6, 4.6, 0.08, wainscot);
+    box("wall-panel-trim-t", px, 6.42, -6.0, 3.7, 0.1, 0.06, gold);
+    box("wall-panel-trim-b", px, 1.78, -6.0, 3.7, 0.1, 0.06, gold);
+  }
   box("salon-ceiling", 0, 7.6, 0, 29.4, 0.3, 12.4, interiorWall);
   // Inner wall skin + wainscot so the room reads finished from inside.
   box("inner-back", 0, 3.8, 6.14, 29.4, 7.6, 0.12, interiorWall);
