@@ -609,11 +609,14 @@ function makePalace(): void {
   // Portico entablature and triangular pediment over the central columns.
   box("portico-beam", 0, 5.65, -9.2, 15.5, 0.85, 1.5, lightStone);
   box("portico-frieze", 0, 5.25, -9.95, 15.5, 0.22, 0.1, gold);
-  const pediment = cylinder("pediment-triangle", 0, 6.85, -9.2, 3.4, 15.5, limestone, undefined, 3);
-  pediment.rotation.z = Math.PI / 2;
-  pediment.rotation.y = Math.PI / 2;
-  pediment.scaling.set(1, 1, 0.42);
-  const crest = plane("pediment-crest", 0, 6.9, -10.15, 2.0, 2.0, armsMat);
+  for (const side of [-1, 1]) {
+    const slope = box("pediment-slope", side * 3.85, 6.95, -9.2, 8.3, 0.42, 1.7, limestone);
+    slope.rotation.z = side * -0.185;
+    const slopeTrim = box("pediment-trim", side * 3.85, 6.78, -10.02, 8.3, 0.16, 0.1, gold);
+    slopeTrim.rotation.z = side * -0.185;
+  }
+  box("pediment-apex", 0, 7.72, -9.2, 0.7, 0.5, 1.7, lightStone);
+  const crest = plane("pediment-crest", 0, 6.55, -10.02, 1.7, 1.7, armsMat);
   crest.rotation.y = Math.PI;
   for (const x of [-7.4, 7.4]) cone("portico-finial", x, 6.55, -9.2, 0.55, 1.0, gold);
   // Balustrade along the terrace, urns flanking the steps, red runner.
