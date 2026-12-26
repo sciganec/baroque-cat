@@ -34,7 +34,7 @@ interface DayScene {
 const DAY_SCENES: DayScene[] = [
   { title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 16, evening: false },
   { title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, start: 450, face: 0.4, radius: 13, hotspot: "orangery" },
-  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 12, hotspot: "fountain" },
+  { title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 15, hotspot: "fountain" },
   { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, start: 720, face: 0, radius: 6.5, hotspot: "armillary" },
   { cam: -0.7, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-3.6, 0.9], [-5.1, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 8.8, hotspot: "chess" },
@@ -2109,7 +2109,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.cam === undefined ? 1.24 : 1.13) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
