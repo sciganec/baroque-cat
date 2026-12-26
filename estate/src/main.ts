@@ -49,6 +49,7 @@ let sceneIndex = 0;
 let pathIndex = 0;
 let dwellLeft = DAY_SCENES[0].dwell;
 let sceneAnnounced = false;
+let displaySceneIndex = 0;
 let lastCameraTouch = -100;
 let stuckTime = 0;
 let lastObserverPos = { x: 0, z: -24 };
@@ -951,7 +952,7 @@ function makeMarquis(): void {
       material("eye-glint", new Color3(1, 1, 1), new Color3(0.9, 0.9, 0.9)), head);
     const tuft = cone("ear-tuft", side * 0.24, 0.72, -0.02, 0.07, 0.22, blackFur, head);
     tuft.rotation.z = -side * 0.3;
-    const epaulette = cylinder("epaulette", side * 0.44, 1.34, 0, 0.34, 0.07, gold, marquis);
+    const epaulette = cylinder("epaulette", side * 0.43, 1.33, 0, 0.25, 0.06, gold, marquis);
     epaulette.rotation.z = side * 0.25;
     for (let f = 0; f < 5; f++) {
       cylinder("epaulette-fringe", side * (0.52 + f * 0.015), 1.24, -0.12 + f * 0.06, 0.025, 0.16, gold, marquis);
@@ -1484,6 +1485,7 @@ function jumpToScene(i: number): void {
     pathIndex = scene.path.length;
     dwellLeft = scene.dwell;
     sceneAnnounced = false;
+    displaySceneIndex = i;
     camera.target.set(x, 1.35, z);
     camera.radius = scene.radius * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
@@ -1503,6 +1505,7 @@ function nextScene(): void {
 function arriveScene(scene: DayScene): void {
   if (sceneAnnounced) return;
   sceneAnnounced = true;
+  displaySceneIndex = sceneIndex;
   showToast(scene.title, scene.text);
   if (scene.hotspot) {
     hotspots.find((h) => h.id === scene.hotspot)?.action?.();
@@ -1655,7 +1658,7 @@ window.setInterval(() => {
   const now = new Date();
   const hh = String(now.getHours()).padStart(2, "0");
   const mm = String(now.getMinutes()).padStart(2, "0");
-  clock.textContent = `${DAY_SCENES[sceneIndex].title} · ${hh}:${mm}`;
+  clock.textContent = `${DAY_SCENES[displaySceneIndex].title} · ${hh}:${mm}`;
 }, 1000);
 
 // ---------------------------------------------------------------- movement
@@ -1779,7 +1782,7 @@ function updatePlayer(dt: number): void {
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
   const desired = new Vector3(marquis.position.x, eyeHeight + hopHeight, marquis.position.z);
-  camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 3.6)));
+  camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
     // so the camera never leaves the room through a wall.
@@ -1793,14 +1796,14 @@ function updatePlayer(dt: number): void {
     } else {
       // Front three-quarter framing: the viewer sees the Marquis's face,
       // jabot and monocle, with a slow cinematic sway around that angle.
-      const wantAlpha = Math.PI / 2 - heading + 0.65
+      const wantAlpha = -Math.PI / 2 - heading + 0.65
         + Math.sin(performance.now() / 1000 * 0.05) * 0.35;
       let diff = wantAlpha - camera.alpha;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
-    const wantRadius = DAY_SCENES[sceneIndex].radius * portraitRadiusFactor();
+    const wantRadius = Math.max(DAY_SCENES[sceneIndex].cam === undefined ? 12.5 : 0, DAY_SCENES[sceneIndex].radius * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += (1.13 - camera.beta) * Math.min(1, dt * 0.5);
   }
