@@ -233,3 +233,10 @@ body.observing .joystick, body.observing .interact { display: none !important; }
   .toast { right: auto; max-width: 420px; }
   .travel { left: auto; right: 16px; width: 320px; }
 }
+@media (pointer: coarse), (max-width: 900px) {
+  .actions { flex-wrap: wrap; justify-content: center; overflow-x: visible; }
+  .actions button { flex: 1 1 30%; min-width: 104px; }
+  .eyebrow { white-space: nowrap; font-size: 7.5px; }
+  .livetime { white-space: nowrap; font-size: 11px; }
+  .brand { min-width: 0; }
+}

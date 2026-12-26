@@ -1367,7 +1367,9 @@ function interact(): void {
 // from the third person. WASD takes over at any moment.
 function syncObserveButton(): void {
   const btn = document.getElementById("btnObserve");
-  if (btn) btn.textContent = observerMode ? "Спостерігати: увімк." : "Спостерігати";
+  if (btn) btn.textContent = isMobileProfile
+    ? (observerMode ? "Ефір: увімк." : "Ефір")
+    : (observerMode ? "Спостерігати: увімк." : "Спостерігати");
 }
 function setObserver(on: boolean): void {
   observerMode = on;
@@ -1466,6 +1468,16 @@ canvas.addEventListener("pointerdown", () => { lastCameraTouch = performance.now
 canvas.addEventListener("wheel", () => { lastCameraTouch = performance.now() / 1000; }, { passive: true });
 syncObserveButton();
 document.body.classList.add("observing");
+if (isMobileProfile) {
+  const short: Record<string, string> = {
+    btnScene: "Сцена далі", btnTravel: "Подорож", btnEvening: "Вечір",
+    btnCamera: "Камера", btnOverview: "Огляд",
+  };
+  for (const [id, label] of Object.entries(short)) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = label;
+  }
+}
 {
   const dayline = document.getElementById("dayline");
   if (dayline) {
