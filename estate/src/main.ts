@@ -1950,7 +1950,7 @@ function makeInterior(): void {
   // library partition. It wakes only while the broadcast is in the
   // grand salon or library; otherwise it rests as a still poster.
   const portrait = new TransformNode("living-portrait", scene);
-  portrait.position.set(4.28, 0, -3.6); portrait.rotation.y = Math.PI / 2;
+  portrait.position.set(4.28, 0, 1.7); portrait.rotation.y = Math.PI / 2;
   box("portrait-frame", 0, 2.75, 0, 1.72, 2.32, 0.14, gold, portrait);
   box("portrait-frame-inner", 0, 2.75, 0.05, 1.56, 2.16, 0.08, wood, portrait);
   sphere("portrait-crest", 0, 4.08, 0, 0.3, gold, portrait).scaling.y = 1.35;
