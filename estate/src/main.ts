@@ -1281,7 +1281,7 @@ function makeInterior(): void {
   makeFireplace();
   makeArmchair(11.2, -1.9, Math.PI / 2 + 0.35, velvet);
   makeArmchair(11.2, 1.9, Math.PI / 2 - 0.35, velvetGreen);
-  makeClepsydraAndTea(10.6, 0);
+  makeClepsydraAndTea(9.0, 0.8);
   makeChessTable(-7.5, -0.6);
   makeArmchair(-7.5, -2.9, Math.PI, velvet);
   makeArmchair(-7.5, 1.7, 0, velvetGreen);
@@ -1329,7 +1329,7 @@ function makeInterior(): void {
   sphere("harp-crown", -0.55, 2.42, 0, 0.24, gold, harp);
   circles.push({ x: -13.2, z: 1.8, r: 0.8 });
   const violinStand = new TransformNode("violin-stand", scene);
-  violinStand.position.set(-8.2, 0, -5.2);
+  violinStand.position.set(-13.9, 0, -5.2);
   violinStand.rotation.y = -0.5;
   cylinder("stand-pole", 0, 0.75, 0, 0.06, 1.5, ebonyMat(), violinStand, 8);
   for (let leg = 0; leg < 3; leg++) {
@@ -1556,7 +1556,7 @@ function makeInterior(): void {
     sphere("cart-wheel", dx, 0.14, dz, 0.26, ebonyMat(), cart);
   circles.push({ x: 6.2, z: -3.4, r: 0.85 });
   const manuscript = new TransformNode("manuscript-case", scene);
-  manuscript.position.set(10.6, 0, -4.6);
+  manuscript.position.set(9.3, 0, -4.6);
   manuscript.rotation.y = -0.35;
   box("case-pedestal", 0, 0.55, 0, 1.6, 1.1, 0.9, wood, manuscript);
   const openBook = box("manuscript-book", 0, 1.22, 0, 1.25, 0.09, 0.8, porcelain, manuscript);
@@ -2737,13 +2737,13 @@ const hotspots: Hotspot[] = [
     action: () => { knightMoved = !knightMoved; knightAnim = 0; },
   },
   {
-    id: "clepsydra", x: 10.6, z: 0, radius: 2.5,
+    id: "clepsydra", x: 8.6, z: 0.8, radius: 2.5,
     prompt: "E — перевернути клепсидру", title: "Клепсидра",
     text: "Пісок сиплеться сам. Час працює. Маркіз — ні.",
     action: () => { clepsydraTarget += Math.PI; },
   },
   {
-    id: "tea", x: 11.05, z: 0.9, radius: 2.2,
+    id: "tea", x: 9.45, z: 1.7, radius: 2.2,
     prompt: "E — Earl Grey", title: "Earl Grey",
     text: "Ложка була в чашці з першого кадру. Так і має бути.",
     action: () => { teaSteamOn = !teaSteamOn; },
