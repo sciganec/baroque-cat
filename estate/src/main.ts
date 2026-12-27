@@ -3484,7 +3484,7 @@ engine.runRenderLoop(() => {
         px > c.minX && px < c.maxX && pz > c.minZ && pz < c.maxZ);
       if (inWall) {
         const clear = camera.radius * (i - 1) / 12;
-        if (clear >= 2.4) camera.radius = Math.max(2.4, clear * 0.94);
+        if (clear >= 12) camera.radius = Math.max(12, clear * 0.94);
         break;
       }
     }
