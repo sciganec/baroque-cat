@@ -1673,7 +1673,7 @@ function makeInterior(): void {
 
   // Long salon sofa facing the fireplace axis.
   const sofa = new TransformNode("sofa", scene);
-  sofa.position.set(2.5, 0, -3.4);
+  sofa.position.set(3.1, 0, 0.6); sofa.rotation.y = -Math.PI / 2;
   box("sofa-seat", 0, 0.62, 0, 4.6, 0.55, 1.5, velvetGreen, sofa);
   box("sofa-back", 0, 1.45, 0.72, 4.6, 1.6, 0.4, velvetGreen, sofa);
   for (const side of [-1, 1]) {
@@ -2885,7 +2885,7 @@ function jumpToScene(i: number): void {
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
     camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.32; }
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.12; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3223,7 +3223,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.32)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.12)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
