@@ -1343,7 +1343,33 @@ function makeInterior(): void {
   box("violin-neck", 0, 2.15, 0, 0.09, 0.55, 0.07, ebonyMat(), violinStand);
   sphere("violin-scroll", 0, 2.48, 0, 0.13, wood, violinStand);
   cylinder("violin-bow", 0.42, 1.6, 0.1, 0.025, 1.5, woodLight, violinStand, 6).rotation.z = 0.12;
-  circles.push({ x: -8.2, z: -5.2, r: 0.55 });
+  circles.push({ x: -13.9, z: -5.2, r: 0.55 });
+  // Metronome and music stand in the music salon; reading lamp in library.
+  const metro = new TransformNode("metronome", scene);
+  metro.position.set(-10.1, 1.32, -4.7);
+  cone("metro-body", 0, 0.28, 0, 0.52, 0.58, wood, metro).scaling.z = 0.72;
+  box("metro-face", 0, 0.28, -0.17, 0.3, 0.44, 0.03, porcelain, metro);
+  const pendulum = box("metro-pendulum", 0, 0.3, -0.2, 0.035, 0.42, 0.02, gold, metro);
+  pendulum.rotation.z = 0.32;
+  sphere("metro-weight", 0.13, 0.42, -0.2, 0.09, gold, metro);
+  const stand = new TransformNode("music-stand", scene);
+  stand.position.set(-12.9, 0, -1.6);
+  stand.rotation.y = 0.6;
+  cylinder("stand-pole2", 0, 0.7, 0, 0.05, 1.4, ebonyMat(), stand, 8);
+  const sheet2 = box("stand-sheet", 0, 1.55, 0, 0.85, 0.62, 0.03, porcelain, stand);
+  sheet2.rotation.x = -0.42;
+  for (let line = 0; line < 4; line++) {
+    const staff = box("stand-staff", 0, 1.42 + line * 0.11, -0.035 - line * 0.045, 0.72, 0.018, 0.01, ebonyMat(), stand);
+    staff.rotation.x = -0.42;
+  }
+  circles.push({ x: -12.9, z: -1.6, r: 0.45 });
+  const lamp = new TransformNode("reading-lamp", scene);
+  lamp.position.set(5.1, 0, 4.9);
+  cylinder("lamp-base", 0, 0.06, 0, 0.5, 0.1, gold, lamp, 16);
+  cylinder("lamp-pole", 0, 0.85, 0, 0.06, 1.6, gold, lamp, 8);
+  cone("lamp-shade", 0, 1.78, 0, 0.78, 0.52, velvet, lamp).rotation.x = Math.PI;
+  sphere("lamp-bulb", 0, 1.62, 0, 0.2, lampGlow, lamp);
+  circles.push({ x: 5.1, z: 4.9, r: 0.4 });
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
   trophy.position.set(-7.2, 0, -5.55);
