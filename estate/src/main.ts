@@ -1963,7 +1963,8 @@ function makeInterior(): void {
   );
   const portraitMat = new StandardMaterial("living-portrait-mat", scene);
   portraitMat.diffuseTexture = portraitTex;
-  portraitMat.emissiveColor = new Color3(0.55, 0.55, 0.55);
+  portraitMat.emissiveTexture = portraitTex;
+  portraitMat.disableLighting = true;
   portraitMat.specularColor = new Color3(0, 0, 0);
   const portraitPlane = MeshBuilder.CreatePlane(
     "living-portrait-plane", { width: 1.44, height: 2.04 }, scene);
