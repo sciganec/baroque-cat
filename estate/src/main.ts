@@ -2103,7 +2103,7 @@ function makeHouseRooms(): void {
     [-12, 4.4, 0], [-7, 4.4, 0], [7, 4.4, 0], [12.5, 4.4, 0], [-18.5, 9.2, 3.4], [18.5, 9.2, 3.4]] as const) {
     const roomLight = new PointLight("room-light", new Vector3(lx, ly, lz), scene);
     roomLight.diffuse = new Color3(1, 0.85, 0.62);
-    roomLight.intensity = 0.55;
+    roomLight.intensity = 0.3;
     roomLight.range = 11;
   }
   // Dining room (west wing north): table for six, sideboard with porcelain.
