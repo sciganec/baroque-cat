@@ -37,7 +37,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.57, title: "Під'їзна алея", text: "Ранок у Maison de Kotsky. Маркіз виходить оглянути володіння — без поспіху, бо поспішати нікуди.", path: [[0, -24]], dwell: 5, start: 390, face: 0, radius: 34, beta: 1.38, evening: false },
   { cam: -1.57, title: "Зимовий сад", text: "Цитруси під склом, кам'яні скульптури й тиша. Літо, яке погодилося жити за розкладом дому.", path: [[12, -24], [24, -24], [30, -23]], dwell: 6, start: 450, face: 0.4, radius: 13, hotspot: "orangery" },
   { cam: -1.57, title: "Фонтан", text: "Вода повертається вгору лише для того, щоб красиво впасти. Як капітал — тільки навпаки.", path: [[26, -24], [23, -16], [23, 2], [23, 20.5], [20, 20.5]], dwell: 6, start: 540, face: 0.7, radius: 22, hotspot: "fountain" },
-  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 15, hotspot: "chess-lawn" },
+  { title: "Шаховий газон", text: "Партія розміром із сад. Маркіз уже бачить третій хід — і мовчить.", path: [[23, 31], [8, 31], [0, 31]], dwell: 6, start: 630, face: 0, radius: 21, hotspot: "chess-lawn" },
   { cam: -1.57, title: "Великий салон", text: "Одного дотику досить. Кільця рушають, діамант-зоря спалахує — світло вже повертається.", path: [[-12, 31], [-23, 31], [-23, 12], [-23, -14], [-8, -15], [0, -11], [0, -4], [0, 1.1]], dwell: 7, start: 720, face: 0, radius: 6.5, hotspot: "armillary" },
   { cam: -1.57, title: "Шаховий кабінет", text: "Кінь не йде прямо, як усі. Саме тому він і вирішує партію. «Найкращий хід іноді — жодного».", path: [[-4, -1], [-5.6, -0.2]], dwell: 6, start: 810, face: -1.2, radius: 4.4, hotspot: "chess" },
   { cam: -1.57, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9.5, -1], [-10.3, -2.9]], dwell: 6, start: 900, face: -0.8, radius: 4.2, hotspot: "piano" },
@@ -1169,7 +1169,7 @@ function makeKitchen(): void {
     flameMeshes.push(cone("stove-flame", -13.35, 1.68, dz, 0.22, 0.4, flameMat));
   }
   cylinder("stove-pipe", -14.3, 3.6, 2.8, 0.34, 3.6, copper);
-  cone("stove-hood", -13.9, 2.9, 2.8, 2.6, 1.4, copper).rotation.x = Math.PI;
+  cone("stove-hood", -13.9, 3.3, 2.8, 3.4, 1.8, copper).rotation.x = Math.PI;
   sphere("stove-kettle", -13.9, 1.95, 2.2, 0.62, copper);
   cylinder("kettle-spout", -13.55, 2.05, 2.2, 0.09, 0.5, copper).rotation.z = 0.8;
   // Marble work table with baguette, aged cheese, strawberries, peaches.
