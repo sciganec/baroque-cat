@@ -2007,9 +2007,20 @@ function makeInterior(): void {
   // Poster plane behind the video plane: the portrait is never a
   // black rectangle, even before the video can play.
   const posterMat = new StandardMaterial("living-portrait-poster-mat", scene);
-  posterMat.diffuseTexture = new Texture(LIVING_PORTRAIT_POSTER, scene);
-  posterMat.emissiveTexture = posterMat.diffuseTexture;
+  const posterTex = new DynamicTexture(
+    "living-portrait-poster-tex", { width: 480, height: 640 }, scene, true);
+  const posterImg = new Image();
+  posterImg.onload = () => {
+    const ctx = posterTex.getContext() as CanvasRenderingContext2D;
+    ctx.drawImage(posterImg, 0, 0, 480, 640);
+    posterTex.update();
+  };
+  posterImg.src = LIVING_PORTRAIT_POSTER;
+  posterMat.diffuseTexture = posterTex;
+  posterMat.emissiveTexture = posterTex;
   posterMat.disableLighting = true;
+  posterMat.backFaceCulling = false;
+  portraitMat.backFaceCulling = false;
   const posterPlane = MeshBuilder.CreatePlane(
     "living-portrait-poster", { width: 1.92, height: 2.64 }, scene);
   posterPlane.position.set(0, 2.9, 0.1);
@@ -2873,7 +2884,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.6 : 1) * portraitRadiusFactor();
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor();
     if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.32; }
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -3210,7 +3221,7 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.6 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.32)) - camera.beta) * Math.min(1, dt * 0.5);
   }
@@ -3427,7 +3438,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.05 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.28 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 2.2);
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
