@@ -1951,10 +1951,10 @@ function makeInterior(): void {
   // library partition. It wakes only while the broadcast is in the
   // grand salon or library; otherwise it rests as a still poster.
   const portrait = new TransformNode("living-portrait", scene);
-  portrait.position.set(4.28, 0, 1.7); portrait.rotation.y = Math.PI / 2;
-  box("portrait-frame", 0, 2.75, 0, 1.72, 2.32, 0.14, gold, portrait);
-  box("portrait-frame-inner", 0, 2.75, 0.05, 1.56, 2.16, 0.08, wood, portrait);
-  sphere("portrait-crest", 0, 4.08, 0, 0.3, gold, portrait).scaling.y = 1.35;
+  portrait.position.set(4.28, 0, 0.9); portrait.rotation.y = Math.PI / 2;
+  box("portrait-frame", 0, 2.9, 0, 2.25, 3.0, 0.14, gold, portrait);
+  box("portrait-frame-inner", 0, 2.9, 0.05, 2.05, 2.8, 0.08, wood, portrait);
+  sphere("portrait-crest", 0, 4.55, 0, 0.34, gold, portrait).scaling.y = 1.35;
   const portraitTex = new VideoTexture(
     "living-portrait-video",
     [LIVING_PORTRAIT_VIDEO],
@@ -1968,8 +1968,8 @@ function makeInterior(): void {
   portraitMat.disableLighting = true;
   portraitMat.specularColor = new Color3(0, 0, 0);
   const portraitPlane = MeshBuilder.CreatePlane(
-    "living-portrait-plane", { width: 1.44, height: 2.04 }, scene);
-  portraitPlane.position.set(0, 2.75, 0.11);
+    "living-portrait-plane", { width: 1.92, height: 2.64 }, scene);
+  portraitPlane.position.set(0, 2.9, 0.11);
   portraitPlane.parent = portrait;
   portraitPlane.material = portraitMat;
   portraitPlane.isVisible = false;
@@ -1985,8 +1985,8 @@ function makeInterior(): void {
   posterMat.emissiveTexture = posterMat.diffuseTexture;
   posterMat.disableLighting = true;
   const posterPlane = MeshBuilder.CreatePlane(
-    "living-portrait-poster", { width: 1.44, height: 2.04 }, scene);
-  posterPlane.position.set(0, 2.75, 0.1);
+    "living-portrait-poster", { width: 1.92, height: 2.64 }, scene);
+  posterPlane.position.set(0, 2.9, 0.1);
   posterPlane.parent = portrait;
   posterPlane.material = posterMat;
   makeHouseRooms();
@@ -3371,7 +3371,9 @@ engine.runRenderLoop(() => {
     const p = DAY_SCENES[sceneIndex].path;
     marquis.position.set(p[p.length - 1][0], 0, p[p.length - 1][1]);
   }
-  if (cameraMode !== "overview") {
+  const marquisIndoors = Math.abs(marquis.position.x) < 23
+    && marquis.position.z > -7.5 && marquis.position.z < 7.5;
+  if (cameraMode !== "overview" && !marquisIndoors) {
     // Inside geometry: lift the angle, never crush the distance —
     // a tree beside the lens must not turn the broadcast into a close-up.
     if (blockedAt(camera.position.x, camera.position.z, 0.05)) {
