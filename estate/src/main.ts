@@ -3400,7 +3400,7 @@ showToast("Maison de Kotsky",
 // the facade stays solid limestone.
 const wallMaterials: StandardMaterial[] = [];
 {
-  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|coat-of-arms)/;
+  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|coat-of-arms|door-|door$|palace|vestibule|runner|mirror|console|coat-stand|top-hat|cloak|umbrella|panel)/;
   const clones = new Map<StandardMaterial, StandardMaterial>();
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
