@@ -2920,7 +2920,7 @@ function jumpToScene(i: number): void {
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
     camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.05; }
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.22; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3234,6 +3234,13 @@ function updatePlayer(dt: number): void {
   }
   const eyeHeight = cameraMode === "first" ? 1.72 : 1.35;
   const desired = new Vector3(marquis.position.x, currentFloorY + eyeHeight + hopHeight, marquis.position.z);
+  // Indoor broadcast frames the room, not the cat: stable frontal shot
+  // anchored on the scene endpoint, so partitions never sweep the lens.
+  const frame = DAY_SCENES[sceneIndex];
+  if (observerMode && frame.cam !== undefined && frame.radius < 10) {
+    const [ex, ez] = frame.path[frame.path.length - 1];
+    desired.set(ex, (frame.floorY ?? 0) + 1.6, ez);
+  }
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
@@ -3258,7 +3265,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.05)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.22)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
