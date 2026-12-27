@@ -2915,7 +2915,7 @@ function jumpToScene(i: number): void {
     marquis.position.set(x, currentFloorY, z);
     heading = scene.face;
     pathIndex = scene.path.length;
-    dwellLeft = scene.dwell * 1.8;
+    dwellLeft = scene.dwell * 3;
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
@@ -2929,7 +2929,7 @@ function jumpToScene(i: number): void {
 function nextScene(): void {
   sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
   pathIndex = 0;
-  dwellLeft = DAY_SCENES[sceneIndex].dwell * 1.8;
+  dwellLeft = DAY_SCENES[sceneIndex].dwell * 3;
   sceneAnnounced = false;
   if (!observerMode) setObserver(true);
   syncDayline();
@@ -2985,7 +2985,7 @@ function observerMove(dt: number): Vector3 {
       if (sceneIndex === DAY_SCENES.length - 1) advanceSeason();
       sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
       pathIndex = 0;
-      dwellLeft = DAY_SCENES[sceneIndex].dwell * 1.8;
+      dwellLeft = DAY_SCENES[sceneIndex].dwell * 3;
       sceneAnnounced = false;
       syncDayline();
     }
@@ -3240,7 +3240,7 @@ function updatePlayer(dt: number): void {
     // so the camera never leaves the room through a wall.
     const camBase = DAY_SCENES[sceneIndex].cam;
     if (camBase !== undefined) {
-      const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.10;
+      const wantAlpha = camBase + Math.sin(performance.now() / 1000 * 0.07) * 0.02;
       let diff = wantAlpha - camera.alpha;
       while (diff > Math.PI) diff -= Math.PI * 2;
       while (diff < -Math.PI) diff += Math.PI * 2;
