@@ -1973,6 +1973,24 @@ function makeInterior(): void {
     material("guest-rug", new Color3(0.1, 0.42, 0.3)));
   box("guest-rug-inner", 18.6, gy + 0.09, -2.2, 3.0, 0.03, 2.2,
     material("guest-rug-inner", new Color3(0.85, 0.78, 0.62)));
+  // Christmas wreath and stockings over the fireplace.
+  const wreath = new TransformNode("wreath", scene);
+  wreath.position.set(14.55, 3.6, 0);
+  wreath.rotation.y = -Math.PI / 2;
+  torus("wreath-ring", 0, 0, 0, 1.15, 0.22,
+    material("wreath-green", new Color3(0.12, 0.38, 0.2)), wreath);
+  for (let berry = 0; berry < 10; berry++) {
+    const a = berry / 10 * Math.PI * 2;
+    sphere("wreath-berry", Math.cos(a) * 0.58, Math.sin(a) * 0.58, 0.14, 0.11,
+      material("berry-red", new Color3(0.72, 0.1, 0.14)), wreath);
+  }
+  box("wreath-bow-l", -0.16, -0.68, 0.12, 0.34, 0.2, 0.08, velvet, wreath).rotation.z = 0.5;
+  box("wreath-bow-r", 0.16, -0.68, 0.12, 0.34, 0.2, 0.08, velvet, wreath).rotation.z = -0.5;
+  for (const dz of [-0.9, 0, 0.9]) {
+    box("stocking", 14.5, 2.15, dz, 0.1, 0.85, 0.42, velvet);
+    box("stocking-cuff", 14.5, 2.62, dz, 0.12, 0.18, 0.48, porcelain);
+    box("stocking-toe", 14.5, 1.78, dz + 0.18, 0.1, 0.24, 0.55, velvet);
+  }
   // Living portrait: the armillary micro-scene in a gilded frame on the
   // library partition. It wakes only while the broadcast is in the
   // grand salon or library; otherwise it rests as a still poster.
