@@ -1279,8 +1279,8 @@ function makeInterior(): void {
   box("bay-window-frame-h", 0, 3.6, 6.1, 3.4, 0.14, 0.12, gold);
 
   makeFireplace();
-  makeArmchair(11.2, -1.9, Math.PI / 2 + 0.35, velvet);
-  makeArmchair(11.2, 1.9, Math.PI / 2 - 0.35, velvetGreen);
+  makeArmchair(10.7, 4.9, Math.PI + 0.3, velvet);
+  makeArmchair(14.0, -4.9, 0.3, velvetGreen);
   makeClepsydraAndTea(9.0, 0.8);
   makeChessTable(-7.5, -0.6);
   makeArmchair(-9.0, -0.6, Math.PI / 2, velvet);
