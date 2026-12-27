@@ -1285,7 +1285,7 @@ function makeInterior(): void {
   makeChessTable(-7.5, -0.6);
   makeArmchair(-9.0, -0.6, Math.PI / 2, velvet);
   makeArmchair(-6.0, 2.9, -Math.PI / 2, velvetGreen);
-  makePiano(-11.5, -3.6);
+  makePiano(-12.2, 3.4);
   // Tea trolley with porcelain service near the armchairs.
   const trolley = new TransformNode("tea-trolley", scene);
   trolley.position.set(4.45, 0, 4.9);
@@ -2522,7 +2522,7 @@ makeParticles();
     sphere("banner-diamond", side * 9.2, 3.9, -7.48, 0.22, gold).scaling.set(0.8, 1.4, 0.35);
   }
   const tree = new TransformNode("christmas-tree", scene);
-  tree.position.set(12.9, 0, -3.9);
+  tree.position.set(13.4, 0, 4.6);
   cylinder("tree-trunk", 0, 0.35, 0, 0.22, 0.7, wood, tree);
   const pine = material("pine-green", new Color3(0.08, 0.24, 0.13));
   for (let i = 0; i < 4; i++) cone("tree-tier", 0, 1.1 + i * 0.85, 0, 2.5 - i * 0.48, 1.5, pine, tree);
