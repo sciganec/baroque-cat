@@ -1681,7 +1681,7 @@ function makeInterior(): void {
     arm.rotation.x = Math.PI / 2;
   }
   for (const dx of [-1.4, 0, 1.4]) box("sofa-cushion", dx, 0.95, -0.1, 1.3, 0.24, 1.2, velvet, sofa);
-  addCollider(2.5, -3.4, 5.2, 1.9);
+  addCollider(3.1, 0.6, 1.9, 5.2);
 
   // Paintings and the house arms inside.
   const p1 = plane("painting-autumn", -14.5, 4.4, 2.6, 3.6, 2.4,
@@ -2196,6 +2196,7 @@ function makeHouseRooms(): void {
 
 // ---------------------------------------------------------------- the Marquis
 const marquis = new TransformNode("marquis", scene);
+marquis.scaling.setAll(0.78); // smaller in grand rooms: more air around him
 const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode; eyes?: Mesh[]; ears?: Mesh[]; tailSegs?: Mesh[] } = {};
 
 function makeMarquis(): void {
@@ -2918,7 +2919,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor();
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.45 : 1) * portraitRadiusFactor();
     if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.12; }
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -2949,13 +2950,13 @@ function arriveScene(scene: DayScene): void {
   }
 }
 // Navigation probe: is a point inside any collider (with body margin)?
-function blockedAt(x: number, z: number, margin = 0.48): boolean {
+function blockedAt(x: number, z: number, margin = 0.2): boolean {
   const m = margin;
   for (const c of colliders) {
     if (x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m) return true;
   }
   for (const c of circles) {
-    const dx = x - c.x, dz = z - c.z, rr = c.r + m;
+    const dx = x - c.x, dz = z - c.z, rr = c.r * 0.6 + m;
     if (dx * dx + dz * dz < rr * rr) return true;
   }
   return Math.abs(x) > 44.2 || Math.abs(z) > 44.2;
@@ -3004,7 +3005,7 @@ function observerMove(dt: number): Vector3 {
   const dx = tx - marquis.position.x;
   const dz = tz - marquis.position.z;
   const dist = Math.hypot(dx, dz);
-  if (dist < 0.9) {
+  if (dist < 1.3) {
     pathIndex += 1;
     bestTargetDist = Infinity;
     noProgressTime = 0;
@@ -3015,7 +3016,7 @@ function observerMove(dt: number): Vector3 {
     noProgressTime = 0;
   } else {
     noProgressTime += dt;
-    if (noProgressTime > 2.5) {
+    if (noProgressTime > 1.4) {
       const fade = document.getElementById("fade");
       if (fade) fade.classList.add("on");
       marquis.position.set(tx, currentFloorY, tz);
@@ -3035,7 +3036,7 @@ function observerMove(dt: number): Vector3 {
   }
   if (movedDist < dt * 0.5) {
     stuckTime += dt;
-    if (stuckTime > 1.1) {
+    if (stuckTime > 0.55) {
       stuckTime = 0;
       sidestepTime = 0.85;
       sidestepSign = -sidestepSign;
@@ -3255,7 +3256,7 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.0 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.45 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.12)) - camera.beta) * Math.min(1, dt * 0.5);
   }
@@ -3472,7 +3473,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.28 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.16 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 2.2);
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
