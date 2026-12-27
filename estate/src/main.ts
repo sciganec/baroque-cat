@@ -3482,7 +3482,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.07 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.32 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 9);
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
