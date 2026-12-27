@@ -3402,6 +3402,7 @@ showToast("Maison de Kotsky",
 // the facade stays solid limestone.
 const wallMaterials: StandardMaterial[] = [];
 const frontMaterials: StandardMaterial[] = [];
+const partitionMaterials: StandardMaterial[] = [];
 {
   const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|coat-of-arms|door-|door$|palace|vestibule|runner|mirror|console|coat-stand|top-hat|cloak|umbrella|panel|stair-)/;
   const frontName = /^(front-wall|wing-front|window|shutter|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|door-|palace|vestibule|runner|mirror|console|coat-stand|top-hat|cloak|umbrella|stair-)/;
@@ -3409,13 +3410,14 @@ const frontMaterials: StandardMaterial[] = [];
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
     const front = frontName.test(mesh.name);
-    const key = mesh.material.name + (front ? "-front" : "-back");
+    const partition = /^(room-partition|wing-partition|side-wall|wing-outer|inner-|wainscot|wall-panel|panel)/.test(mesh.name);
+    const key = mesh.material.name + (front ? "-front" : partition ? "-part" : "-back");
     let clone = clones.get(key);
     if (!clone) {
       clone = mesh.material.clone(key);
       clone.transparencyMode = StandardMaterial.MATERIAL_ALPHABLEND;
       clones.set(key, clone);
-      (front ? frontMaterials : wallMaterials).push(clone);
+      (front ? frontMaterials : partition ? partitionMaterials : wallMaterials).push(clone);
     }
     mesh.material = clone;
   }
@@ -3490,6 +3492,10 @@ engine.runRenderLoop(() => {
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 9);
   for (const m of frontMaterials) {
     m.alpha = insideHouse || cameraMode === "overview" ? 0 : 1;
+    m.disableDepthWrite = m.alpha <= 0.6;
+  }
+  for (const m of partitionMaterials) {
+    m.alpha = insideHouse || cameraMode === "overview" ? 0.22 : 1;
     m.disableDepthWrite = m.alpha <= 0.6;
   }
   for (const m of wallMaterials) {
