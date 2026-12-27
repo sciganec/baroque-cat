@@ -1288,7 +1288,7 @@ function makeInterior(): void {
   makePiano(-11.5, -3.6);
   // Tea trolley with porcelain service near the armchairs.
   const trolley = new TransformNode("tea-trolley", scene);
-  trolley.position.set(4.2, 0, 2.2);
+  trolley.position.set(4.45, 0, 4.9);
   trolley.rotation.y = -0.4;
   for (const ty of [0.45, 0.95]) box("trolley-shelf", 0, ty, 0, 1.5, 0.07, 0.95, wood, trolley);
   for (const dx of [-0.65, 0.65]) for (const dz of [-0.38, 0.38]) {
@@ -1566,7 +1566,7 @@ function makeInterior(): void {
   circles.push({ x: 33, z: -15.5, r: 1.5 });
   // Library: book cart, manuscript case, fireplace tools.
   const cart = new TransformNode("book-cart", scene);
-  cart.position.set(6.2, 0, -3.4);
+  cart.position.set(9.25, 0, -4.9);
   cart.rotation.y = 0.4;
   for (const shelfY of [0.45, 1.05]) {
     box("cart-shelf", 0, shelfY, 0, 1.5, 0.08, 0.8, wood, cart);
@@ -1636,14 +1636,14 @@ function makeInterior(): void {
   shiftBuilt(makeDiamondRoom, 6.5, 0);
   // Library ladder leaning on the shelves, a globe, velvet curtains.
   const ladder = new TransformNode("library-ladder", scene);
-  ladder.position.set(4.6, 0, -5.15);
+  ladder.position.set(4.6, 0, 5.55);
   ladder.rotation.x = 0.16;
   for (const side of [-1, 1]) box("ladder-rail", side * 0.42, 2.5, 0, 0.1, 5.0, 0.08, wood, ladder);
   for (let rung = 0; rung < 9; rung++) {
     cylinder("ladder-rung", 0, 0.45 + rung * 0.52, 0, 0.055, 0.84, woodLight, ladder, 10).rotation.z = Math.PI / 2;
   }
   const globeStand = new TransformNode("globe", scene);
-  globeStand.position.set(6.9, 0, 0.9);
+  globeStand.position.set(9.25, 0, 4.9);
   cylinder("globe-base", 0, 0.55, 0, 0.75, 1.1, wood, globeStand, 16);
   const globeBall = sphere("globe-ball", 0, 1.75, 0, 1.05,
     material("globe-sea", new Color3(0.16, 0.32, 0.48)), globeStand);
