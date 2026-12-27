@@ -2915,12 +2915,12 @@ function jumpToScene(i: number): void {
     marquis.position.set(x, currentFloorY, z);
     heading = scene.face;
     pathIndex = scene.path.length;
-    dwellLeft = scene.dwell;
+    dwellLeft = scene.dwell * 1.8;
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 0.92; }
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor();
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.05; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -2929,7 +2929,7 @@ function jumpToScene(i: number): void {
 function nextScene(): void {
   sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
   pathIndex = 0;
-  dwellLeft = DAY_SCENES[sceneIndex].dwell;
+  dwellLeft = DAY_SCENES[sceneIndex].dwell * 1.8;
   sceneAnnounced = false;
   if (!observerMode) setObserver(true);
   syncDayline();
@@ -2985,7 +2985,7 @@ function observerMove(dt: number): Vector3 {
       if (sceneIndex === DAY_SCENES.length - 1) advanceSeason();
       sceneIndex = (sceneIndex + 1) % DAY_SCENES.length;
       pathIndex = 0;
-      dwellLeft = DAY_SCENES[sceneIndex].dwell;
+      dwellLeft = DAY_SCENES[sceneIndex].dwell * 1.8;
       sceneAnnounced = false;
       syncDayline();
     }
@@ -3256,9 +3256,9 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 0.92)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.05)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
