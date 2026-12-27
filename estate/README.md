@@ -123,7 +123,7 @@ that slot.
 - The Marquis is a procedural placeholder, not the final canonical
   model; there is no skeletal animation or autonomous NPC behaviour yet.
 - The house interior is complete (two storeys, two wings, separate
-  rooms, glass dollhouse walls indoors); orangery and stables are
+  rooms, Sims-style cutaway indoors); orangery and stables are
   still shells (the orangery interior is visible through glass but
   not enterable).
 - Collision is a hand-rolled AABB/circle solver for the player;
@@ -149,10 +149,10 @@ that slot.
 
 See [../docs/MARQUIS_ESTATE_TEST_PLAN.md](../docs/MARQUIS_ESTATE_TEST_PLAN.md) from this directory for manual runtime, physics, navigation, build and offline test cases.
 
-## Current state (release v1.2, 2026-12-26)
+## Current state (release v1.3, 2026-12-27)
 
 By default the estate is a **live broadcast of the Marquis's life**
-(«НАЖИВО»): he walks his day autonomously through 16 scenes and the
+(«НАЖИВО»): he walks his day autonomously through 19 scenes and the
 viewer watches from third person, with estate travel to any scene.
 WASD takeover remains available but is not the default concept.
 Everything follows the canon dossier; there is no surreal/delirium layer.
@@ -166,7 +166,7 @@ The house is two-storey with two wings and separate rooms
 (see `HOUSE_PROGRAM.md` for the canon supplement): all eight
 dossier rooms plus dining room, gallery, bedroom, wardrobe,
 cabinet, guest room and vestibule. When the Marquis is inside,
-walls fade to glass (dollhouse view); from the avenue the facade
+front walls, roof, stairs and partitions are cut away (Sims-style cutaway, back walls solid); from the avenue the facade
 stays solid. Seasons turn with the broadcast. Detailed cabinet chess
 (64 inlaid squares, turned pieces, animated knight), a grand piano
 with individual keys and sheet music, library ladder and globe,

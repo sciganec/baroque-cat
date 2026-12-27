@@ -1,55 +1,51 @@
-# Marquis Estate — Release v1.2 (2026-12-26)
+# Marquis Estate — Release v1.3 (2026-12-27)
 
 Live: https://sciganec.github.io/baroque-cat/estate-live/
 
-Architecture and seasons release on top of v1.1, strictly per
-`docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md`, supplemented where the
-dossier is silent by `estate/HOUSE_PROGRAM.md` (the dossier itself
-is not rewritten). The dynamic live-broadcast regime is unchanged.
+Space and camera release on top of v1.2, strictly per
+`docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md` and `estate/HOUSE_PROGRAM.md`.
+The dynamic live-broadcast regime is unchanged; the cancelled
+real-clock schedule and the removed Delirium idea stay removed.
 
-## Highlights since v1.1
+## Highlights since v1.2
 
-- **Two-storey house with two wings.** The main block and both
-  wings are hollow and divided into separate rooms. Ground floor:
-  music salon, chess cabinet, double-height grand salon, library,
-  Christmas salon; west wing kitchen and dining room, east wing
-  diamond room and gallery. Upstairs: bedroom and wardrobe (west),
-  cabinet and guest room (east), library gallery balcony over the
-  grand salon. Supplemented rooms (dining room, gallery, bedroom,
-  wardrobe, cabinet, guest room, vestibule) are documented in
-  `estate/HOUSE_PROGRAM.md`. Day route grows to 16 scenes,
-  including dining room, gallery and the upstairs bedroom.
-- **Glass dollhouse walls.** When the Marquis is inside the house
-  (or in overview), walls, partitions, inner skins and slabs fade
-  to glass so the rooms can actually be seen; from the avenue the
-  facade stays solid limestone. Indoor broadcast framing widened.
-- **Seasons in the broadcast.** Spring petals, summer green,
-  autumn leaves (the Marquis's favourite), winter snow with snow
-  caps on hedges, lamps and roofs; the season advances as the day
-  route wraps and starts from the real month.
-- **Room dressing:** Christmas tree candle garland and presents;
-  tea trolley with porcelain service; harp and violin; chess
-  trophy cabinet and demo board; jeweler's bench with balance
-  scale and loupe; kitchen copper pans, bread oven and the
-  Marquis's milk bowl; writing desk with wax seal and telescope;
-  marble statue of the Marquis and royal-blue carriage; canary
-  cage and orchids in the winter garden; book cart and manuscript
-  case; vestibule mirror, console and coat stand with top hat;
-  gallery paintings (mountains, sea nocturne, still life), bench
-  and candelabra; bedroom rug, slippers, screen, nightstand book
-  and tea; dining chandelier, silver epergne, decanter and tureen.
-- **Facade framing:** the avenue camera now shows the whole
-  two-storey facade with both wings, portico and pediment.
+- **Sims-style cutaway replaces glass walls.** Studying leading
+  dollhouse applications showed glass gave sky and ghosts instead
+  of a room. Indoors, front walls, roof, ceilings, stairs,
+  curtains and house arms are hidden, partitions are cut away,
+  and back walls stay solid so furniture and the Marquis read
+  against them. From the avenue the facade stays solid.
+- **Room space and layout.** Furniture moved to back walls with
+  clear centres (library ladder/globe/book cart/tea trolley,
+  grand piano, Christmas tree, armchairs); room-anchored camera,
+  balanced distance and lens, softer room lights. Verified
+  spacious on the live deploy: grand salon, chess cabinet, music
+  salon, kitchen, dining room, diamond room, gallery, guest room.
+- **Living portrait.** The armillary micro-scene hangs in a
+  gilded frame on the grand salon back wall, upright, waking
+  while the broadcast is in the salon or library and resting as
+  a still poster otherwise. Embedded as data URIs because the
+  GitHub integration cannot push binary files.
+- **Route grows to 19 scenes:** wardrobe, cabinet and guest room
+  join the day route upstairs.
+- **Marquis at normal size** (scale 0.85); space is made by the
+  rooms and camera, not by shrinking the cat. Looser colliders
+  and faster unstuck recovery against sticking.
 
 ## Known limits
 
-- Marquis is a procedural placeholder until a bespoke canonical
-  glTF model replaces him; no salon guests yet.
-- Orangery and stables are still shells (orangery interior visible
-  through glass, not enterable).
-- Collision is hand-rolled 2D; upstairs manual movement can float
-  off a slab. Havok runs the service-yard crate, not a full
-  character controller.
-- Seasons are recolors and particles, not full weather geometry.
-- Pages build loads Babylon/Havok from CDN; local build is
-  self-contained.
+- Upper-floor framing is still imperfect: neighbouring furniture
+  and exterior trees can bleed into wardrobe/bedroom/cabinet
+  shots, and the cat can be partly hidden there.
+- Living-portrait poster is verified visible and upright; video
+  motion in the live broadcast is not yet verified.
+- Floor can still read bright/white in wing rooms; kitchen stove
+  is not clearly identifiable in broadcast frames.
+- Marquis is a procedural placeholder, not a bespoke glTF model;
+  no salon guests yet (google/GNM remains a possible offline
+  pipeline for human guests only, never the Marquis).
+- Collision is hand-rolled 2D; Havok is present but is not a
+  full character controller. Upstairs manual movement can float
+  off the slab.
+- Live Pages build loads Babylon/Havok from the esm.sh CDN; the
+  default local build is self-contained.
