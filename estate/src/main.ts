@@ -43,15 +43,15 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.57, title: "Музичний салон", text: "Бах, Вівальді, Гендель. Одна прелюдія — і салон знову має пропорції.", path: [[-9.5, -1], [-10.3, -2.9]], dwell: 6, start: 900, face: -0.8, radius: 4.2, hotspot: "piano" },
   { cam: -1.57, title: "Сонячна пляма", text: "Якщо сонячна пляма перемістилася на інше крісло, Маркіз може змінити всі плани. Розклад — орієнтир, не закон.", path: [[-4, -1], [-2.2, 2.6]], dwell: 7, start: 990, face: 2.6, radius: 5 },
   { cam: -1.57, title: "Бібліотека. Earl Grey", text: "Пісок сиплеться сам, ложка була в чашці з першого кадру. Час працює. Маркіз — ні.", path: [[4, -1], [8.4, -0.7]], dwell: 7, start: 1050, face: 1.3, radius: 4.8, hotspot: "clepsydra" },
-  { cam: -1.57, title: "Кухня", text: "Західне крило. Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1], [-4, -1], [-9.5, -1], [-15, -1], [-18.5, -1], [-17.6, 2.2]], dwell: 7, start: 1110, face: -1.9, radius: 3.6 },
-  { cam: -1.57, title: "Їдальня", text: "Стіл на шість персон, порцеляна в буфеті, свічки. Вечеря — окремо від плити, як належить.", path: [[-18.5, -0.2], [-17.4, -0.8]], dwell: 6, start: 1140, face: -1.57, radius: 3.6 },
-  { cam: -1.57, title: "Діамантова кімната", text: "Східне крило. Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-15, -1], [-4, -1], [4, -1], [10, -1], [15, -1], [16.9, 2.2]], dwell: 7, start: 1170, face: 0.8, radius: 3.6 },
-  { cam: -1.57, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [16.9, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 3.6 },
+  { cam: -1.57, title: "Кухня", text: "Західне крило. Багет, витриманий сир, полуниці й персики. Маркіз не готує — він схвалює.", path: [[4, -1], [-4, -1], [-9.5, -1], [-15, -1], [-18.5, -1], [-17.6, 2.2]], dwell: 7, start: 1110, face: -1.9, radius: 5.4 },
+  { cam: -1.57, title: "Їдальня", text: "Стіл на шість персон, порцеляна в буфеті, свічки. Вечеря — окремо від плити, як належить.", path: [[-18.5, -0.2], [-17.4, -0.8]], dwell: 6, start: 1140, face: -1.57, radius: 5.4 },
+  { cam: -1.57, title: "Діамантова кімната", text: "Східне крило. Діамант — внутрішня цінність і ясність. Він не блищить для інших; він просто не тьмяніє.", path: [[-15, -1], [-4, -1], [4, -1], [10, -1], [15, -1], [16.9, 2.2]], dwell: 7, start: 1170, face: 0.8, radius: 5.4 },
+  { cam: -1.57, title: "Галерея", text: "Портрети предків і герб дому. Патрон мистецтв потребує стін — і тиші між ними.", path: [[18.5, -0.2], [16.9, -2.4]], dwell: 6, start: 1200, face: 1.57, radius: 5.4 },
   { cam: -1.57, title: "Різдвяний салон", text: "Вечір. Ялинка величної постави, вогонь, оксамит і тиша. «Скромність — не завжди чеснота».", path: [[15, -1], [10, -1], [11.8, 0.6]], dwell: 9, start: 1230, face: 1.57, radius: 4.4, hotspot: "fireplace", evening: true },
-  { cam: -1.57, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 2.7, floorY: 5.2, evening: false },
-  { cam: -1.57, title: "Гостьова кімната", text: "Гості салону не сплять у салоні. Чиста постіль, вода в глечику, тиша.", path: [[16.8, -2.2]], dwell: 6, start: 1290, face: 1.57, radius: 2.7, floorY: 5.2, evening: false },
-  { cam: -1.57, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 2.7, floorY: 5.2, evening: true },
-  { cam: -1.57, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 2.7, floorY: 5.2, evening: false },
+  { cam: -1.57, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 5.4, floorY: 5.2, evening: false },
+  { cam: -1.57, title: "Гостьова кімната", text: "Гості салону не сплять у салоні. Чиста постіль, вода в глечику, тиша.", path: [[16.8, -2.2]], dwell: 6, start: 1290, face: 1.57, radius: 5.4, floorY: 5.2, evening: false },
+  { cam: -1.57, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 5.4, floorY: 5.2, evening: true },
+  { cam: -1.57, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 5.4, floorY: 5.2, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
@@ -2920,7 +2920,7 @@ function jumpToScene(i: number): void {
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
     camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.08; }
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.22; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3242,7 +3242,7 @@ function updatePlayer(dt: number): void {
     desired.set(ex, (frame.floorY ?? 0) + 1.25, ez + 1.2);
   }
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
-  const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 1.18 : 0.8;
+  const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 0.95 : 0.8;
   camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 3);
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
@@ -3267,7 +3267,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.08)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.22)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
@@ -3486,7 +3486,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.92 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 1 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 9);
   for (const m of frontMaterials) {
     m.alpha = insideHouse || cameraMode === "overview" ? 0 : 1;
