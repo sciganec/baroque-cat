@@ -57,6 +57,7 @@ const DAY_SCENES: DayScene[] = [
 let observerMode = true;
 let sceneIndex = 0;
 let livingPortraitVideo: HTMLVideoElement | null = null;
+let livingPortraitPlane: Mesh | null = null;
 let sceneAnnounced = false;
 let displaySceneIndex = 0;
 let lastCameraTouch = -100;
@@ -1971,6 +1972,8 @@ function makeInterior(): void {
   portraitPlane.position.set(0, 2.75, 0.11);
   portraitPlane.parent = portrait;
   portraitPlane.material = portraitMat;
+  portraitPlane.isVisible = false;
+  livingPortraitPlane = portraitPlane;
   livingPortraitVideo = portraitTex.video;
   livingPortraitVideo.muted = true;
   livingPortraitVideo.playsInline = true;
@@ -3409,6 +3412,10 @@ engine.runRenderLoop(() => {
     portraitPlaying = portraitAwake;
     if (portraitAwake) void livingPortraitVideo.play().catch(() => undefined);
     else livingPortraitVideo.pause();
+  }
+  if (livingPortraitPlane && livingPortraitVideo) {
+    livingPortraitPlane.isVisible = portraitPlaying
+      && !livingPortraitVideo.paused && livingPortraitVideo.currentTime > 0.05;
   }
   updateEnvironment(dt, t);
   scene.render();
