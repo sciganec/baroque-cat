@@ -1972,6 +1972,20 @@ function makeInterior(): void {
   portraitPlane.parent = portrait;
   portraitPlane.material = portraitMat;
   livingPortraitVideo = portraitTex.video;
+  livingPortraitVideo.muted = true;
+  livingPortraitVideo.playsInline = true;
+  livingPortraitVideo.preload = "auto";
+  // Poster plane behind the video plane: the portrait is never a
+  // black rectangle, even before the video can play.
+  const posterMat = new StandardMaterial("living-portrait-poster-mat", scene);
+  posterMat.diffuseTexture = new Texture(LIVING_PORTRAIT_POSTER, scene);
+  posterMat.emissiveTexture = posterMat.diffuseTexture;
+  posterMat.disableLighting = true;
+  const posterPlane = MeshBuilder.CreatePlane(
+    "living-portrait-poster", { width: 1.44, height: 2.04 }, scene);
+  posterPlane.position.set(0, 2.75, 0.1);
+  posterPlane.parent = portrait;
+  posterPlane.material = posterMat;
   makeHouseRooms();
 }
 
