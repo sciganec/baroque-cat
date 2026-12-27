@@ -51,7 +51,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.57, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Гостьова кімната", text: "Гості салону не сплять у салоні. Чиста постіль, вода в глечику, тиша.", path: [[16.8, -2.2]], dwell: 6, start: 1290, face: 1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 5.8, floorY: 5.2, beta: 1.35, evening: true },
-  { cam: -1.57, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-16.8, -2.2]], dwell: 6, start: 1350, face: -1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
+  { cam: -1.57, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-17.6, -0.6]], dwell: 6, start: 1350, face: -1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
