@@ -1973,6 +1973,22 @@ function makeInterior(): void {
     material("guest-rug", new Color3(0.1, 0.42, 0.3)));
   box("guest-rug-inner", 18.6, gy + 0.09, -2.2, 3.0, 0.03, 2.2,
     material("guest-rug-inner", new Color3(0.85, 0.78, 0.62)));
+  // Pendulum wall clock in the chess cabinet; cat bed by the kitchen stove.
+  const clock = new TransformNode("wall-clock", scene);
+  clock.position.set(-6.2, 3.9, -6.05);
+  cylinder("clock-face", 0, 0, 0, 1.05, 0.12, porcelain, clock, 24).rotation.x = Math.PI / 2;
+  torus("clock-rim", 0, 0, 0.07, 1.05, 0.06, gold, clock);
+  box("clock-hand-h", 0.1, 0.12, 0.09, 0.05, 0.34, 0.02, ebonyMat(), clock).rotation.z = -0.7;
+  box("clock-hand-m", -0.05, 0.2, 0.09, 0.04, 0.46, 0.02, ebonyMat(), clock).rotation.z = 0.25;
+  box("clock-case", 0, -0.95, -0.04, 0.62, 1.15, 0.16, wood, clock);
+  cylinder("clock-pendulum", 0, -0.95, 0.06, 0.04, 0.85, gold, clock, 8).rotation.z = 0.14;
+  sphere("clock-bob", 0.06, -1.38, 0.06, 0.24, gold, clock).scaling.z = 0.4;
+  const catBed = new TransformNode("cat-bed", scene);
+  catBed.position.set(-16.3, 0, 5.4);
+  cylinder("cat-bed-base", 0, 0.16, 0, 1.5, 0.32, velvet, catBed, 20);
+  torus("cat-bed-rim", 0, 0.34, 0, 1.45, 0.18, velvetGreen, catBed).rotation.x = Math.PI / 2;
+  cylinder("cat-bed-cushion", 0, 0.34, 0, 1.15, 0.14, porcelain, catBed, 20);
+  circles.push({ x: -16.3, z: 5.4, r: 0.85 });
   // Christmas wreath and stockings over the fireplace.
   const wreath = new TransformNode("wreath", scene);
   wreath.position.set(14.55, 3.6, 0);
