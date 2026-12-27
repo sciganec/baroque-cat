@@ -701,8 +701,8 @@ function makePalace(): void {
     box("wing-ceiling", cx, 9.85, 1, 6.8, 0.3, 10.8, interiorWall);
     // Room partition across the wing (door gap at the wing centre).
     for (const floorY of [0, 5.2]) {
-      box("wing-partition-w", cx - 2.1, floorY + 1.8, 0.6, 2.6, 3.6, 0.35, interiorWall, undefined, true);
-      box("wing-partition-e", cx + 2.1, floorY + 1.8, 0.6, 2.6, 3.6, 0.35, interiorWall, undefined, true);
+      box("wing-partition-w", cx - 2.1, floorY + 1.35, 0.6, 2.6, 2.7, 0.35, interiorWall, undefined, true);
+      box("wing-partition-e", cx + 2.1, floorY + 1.35, 0.6, 2.6, 2.7, 0.35, interiorWall, undefined, true);
       box("wing-partition-lintel", cx, floorY + 3.5, 0.6, 1.7, 0.35, 0.35, interiorWall);
     }
     // Windows both floors, front and outer side; floor band and cornice.
@@ -1997,8 +1997,8 @@ function makeHouseRooms(): void {
   // Main ground floor partitions with doors on the corridor axis z=-1:
   // music | chess | grand salon (double height) | library | Christmas.
   for (const px of [-9.5, -4, 4, 10]) {
-    box("room-partition-f", px, 1.8, -4.05, 0.35, 3.6, 4.3, interiorWall, undefined, true);
-    box("room-partition-b", px, 1.8, 3.05, 0.35, 3.6, 6.3, interiorWall, undefined, true);
+    box("room-partition-f", px, 1.35, -4.05, 0.35, 2.7, 4.3, interiorWall, undefined, true);
+    box("room-partition-b", px, 1.35, 3.05, 0.35, 2.7, 6.3, interiorWall, undefined, true);
     box("room-door-lintel", px, 3.5, -1, 0.35, 0.35, 1.8, interiorWall);
     box("room-door-frame", px, 3.38, -1, 0.5, 0.24, 2.05, gold);
     const leaf = box("room-door-leaf", px + 0.55, 1.65, -0.05, 0.09, 3.3, 1.55, wood);
@@ -2847,7 +2847,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.45 : 1) * portraitRadiusFactor();
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.15 : 1) * portraitRadiusFactor();
     if (scene.cam !== undefined) camera.alpha = scene.cam;
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -3184,7 +3184,7 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.45 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.15 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.02)) - camera.beta) * Math.min(1, dt * 0.5);
   }
@@ -3399,7 +3399,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.14 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.08 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 2.2);
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
