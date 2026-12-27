@@ -1372,7 +1372,7 @@ function makeInterior(): void {
   circles.push({ x: 5.1, z: 4.9, r: 0.4 });
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
-  trophy.position.set(-7.2, 0, -5.55);
+  trophy.position.set(-7.2, 0, 5.55); trophy.rotation.y = Math.PI;
   box("trophy-case", 0, 1.5, 0, 2.6, 3.0, 0.55, wood, trophy);
   box("trophy-glass", 0, 1.65, 0.3, 2.35, 2.5, 0.06, glass, trophy).isPickable = false;
   for (const shelfY of [0.75, 1.55, 2.35]) {
@@ -1384,9 +1384,9 @@ function makeInterior(): void {
       torus("trophy-rim", cx, shelfY + 0.68, 0.12, 0.42, 0.035, gold, trophy).rotation.x = Math.PI / 2;
     }
   }
-  circles.push({ x: -7.2, z: -5.55, r: 1.0 });
+  circles.push({ x: -7.2, z: 5.55, r: 1.0 });
   const demo = new TransformNode("demo-board", scene);
-  demo.position.set(-5.2, 3.4, -6.02);
+  demo.position.set(-5.2, 3.4, 6.02); demo.rotation.y = Math.PI;
   box("demo-frame", 0, 0, 0, 2.5, 2.5, 0.12, wood, demo);
   for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) {
     box("demo-square", -1.05 + i * 0.3, -1.05 + j * 0.3, 0.08, 0.29, 0.29, 0.03,
@@ -1688,8 +1688,8 @@ function makeInterior(): void {
     paintingMat("painting-autumn", "#7a4a22", "#2e2013", false));
   p1.rotation.y = Math.PI / 2;
   box("painting-frame-w", -14.58, 4.4, 2.6, 0.1, 2.65, 3.85, gold);
-  const armsIn = plane("arms-inside", 0, 5.9, -6.12, 2.2, 2.2, armsMat);
-  armsIn.rotation.y = 0;
+  const armsIn = plane("arms-inside", 2.6, 5.9, 6.12, 2.2, 2.2, armsMat);
+  armsIn.rotation.y = Math.PI;
 
   // Chandelier: brass ring, candles, crystal drops.
   const chandelier = new TransformNode("chandelier", scene);
@@ -1975,7 +1975,7 @@ function makeInterior(): void {
     material("guest-rug-inner", new Color3(0.85, 0.78, 0.62)));
   // Pendulum wall clock in the chess cabinet; cat bed by the kitchen stove.
   const clock = new TransformNode("wall-clock", scene);
-  clock.position.set(-6.2, 3.9, -6.05);
+  clock.position.set(-8.6, 3.9, 6.05); clock.rotation.y = Math.PI;
   cylinder("clock-face", 0, 0, 0, 1.05, 0.12, porcelain, clock, 24).rotation.x = Math.PI / 2;
   torus("clock-rim", 0, 0, 0.07, 1.05, 0.06, gold, clock);
   box("clock-hand-h", 0.1, 0.12, 0.09, 0.05, 0.34, 0.02, ebonyMat(), clock).rotation.z = -0.7;
@@ -3393,7 +3393,7 @@ showToast("Maison de Kotsky",
 // the facade stays solid limestone.
 const wallMaterials: StandardMaterial[] = [];
 {
-  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window)/;
+  const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|coat-of-arms)/;
   const clones = new Map<StandardMaterial, StandardMaterial>();
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
