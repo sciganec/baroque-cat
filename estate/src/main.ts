@@ -1283,8 +1283,8 @@ function makeInterior(): void {
   makeArmchair(11.2, 1.9, Math.PI / 2 - 0.35, velvetGreen);
   makeClepsydraAndTea(9.0, 0.8);
   makeChessTable(-7.5, -0.6);
-  makeArmchair(-7.5, -2.9, Math.PI, velvet);
-  makeArmchair(-7.5, 1.7, 0, velvetGreen);
+  makeArmchair(-9.0, -0.6, Math.PI / 2, velvet);
+  makeArmchair(-6.0, 2.9, -Math.PI / 2, velvetGreen);
   makePiano(-11.5, -3.6);
   // Tea trolley with porcelain service near the armchairs.
   const trolley = new TransformNode("tea-trolley", scene);
@@ -1673,7 +1673,7 @@ function makeInterior(): void {
 
   // Long salon sofa facing the fireplace axis.
   const sofa = new TransformNode("sofa", scene);
-  sofa.position.set(3.1, 0, 0.6); sofa.rotation.y = -Math.PI / 2;
+  sofa.position.set(1.6, 0, 5.1); sofa.rotation.y = Math.PI;
   box("sofa-seat", 0, 0.62, 0, 4.6, 0.55, 1.5, velvetGreen, sofa);
   box("sofa-back", 0, 1.45, 0.72, 4.6, 1.6, 0.4, velvetGreen, sofa);
   for (const side of [-1, 1]) {
@@ -1681,7 +1681,7 @@ function makeInterior(): void {
     arm.rotation.x = Math.PI / 2;
   }
   for (const dx of [-1.4, 0, 1.4]) box("sofa-cushion", dx, 0.95, -0.1, 1.3, 0.24, 1.2, velvet, sofa);
-  addCollider(3.1, 0.6, 1.9, 5.2);
+  addCollider(1.6, 5.1, 5.2, 1.9);
 
   // Paintings and the house arms inside.
   const p1 = plane("painting-autumn", -14.5, 4.4, 2.6, 3.6, 2.4,
@@ -2919,8 +2919,8 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.7 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.12; }
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor();
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 0.92; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3256,9 +3256,9 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.7 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.12)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 0.92)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
@@ -3473,7 +3473,7 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.1 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.07 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 2.2);
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
