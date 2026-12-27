@@ -2022,6 +2022,7 @@ function makeInterior(): void {
     { autoPlay: false, loop: true, muted: true,
       poster: LIVING_PORTRAIT_POSTER },
   );
+  portraitTex.vScale = -1;
   const portraitMat = new StandardMaterial("living-portrait-mat", scene);
   portraitMat.diffuseTexture = portraitTex;
   portraitMat.emissiveTexture = portraitTex;
@@ -2043,6 +2044,7 @@ function makeInterior(): void {
   const posterMat = new StandardMaterial("living-portrait-poster-mat", scene);
   const posterTex = new DynamicTexture(
     "living-portrait-poster-tex", { width: 480, height: 640 }, scene, true);
+  posterTex.vScale = -1;
   const posterImg = new Image();
   posterImg.onload = () => {
     const ctx = posterTex.getContext() as CanvasRenderingContext2D;
@@ -2919,7 +2921,7 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor();
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor();
     if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.22; }
     if (!observerMode) setObserver(true);
     syncDayline();
@@ -3242,7 +3244,7 @@ function updatePlayer(dt: number): void {
     desired.set(ex, (frame.floorY ?? 0) + 1.25, ez);
   }
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
-  const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 0.95 : 0.8;
+  const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 1.05 : 0.8;
   camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 3);
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
@@ -3265,7 +3267,7 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.95 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
     camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.22)) - camera.beta) * Math.min(1, dt * 0.5);
   }
