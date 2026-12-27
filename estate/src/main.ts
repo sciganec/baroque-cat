@@ -1169,6 +1169,9 @@ function makeKitchen(): void {
     flameMeshes.push(cone("stove-flame", -13.35, 1.68, dz, 0.22, 0.4, flameMat));
   }
   cylinder("stove-pipe", -14.3, 3.6, 2.8, 0.34, 3.6, copper);
+  cone("stove-hood", -13.9, 2.9, 2.8, 2.6, 1.4, copper).rotation.x = Math.PI;
+  sphere("stove-kettle", -13.9, 1.95, 2.2, 0.62, copper);
+  cylinder("kettle-spout", -13.55, 2.05, 2.2, 0.09, 0.5, copper).rotation.z = 0.8;
   // Marble work table with baguette, aged cheese, strawberries, peaches.
   box("kitchen-table-top", -11.6, 1.02, 2.8, 2.6, 0.14, 1.5, lightStone, undefined, true);
   for (const [dx, dz] of [[-1.15, -0.6], [1.15, -0.6], [-1.15, 0.6], [1.15, 0.6]] as const) {
