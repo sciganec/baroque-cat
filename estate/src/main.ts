@@ -2196,7 +2196,7 @@ function makeHouseRooms(): void {
 
 // ---------------------------------------------------------------- the Marquis
 const marquis = new TransformNode("marquis", scene);
-marquis.scaling.setAll(0.6); // smaller in grand rooms: more air around him
+marquis.scaling.setAll(0.85); // smaller in grand rooms: more air around him
 const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode; eyes?: Mesh[]; ears?: Mesh[]; tailSegs?: Mesh[] } = {};
 
 function makeMarquis(): void {
@@ -2920,7 +2920,7 @@ function jumpToScene(i: number): void {
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
     camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.42; }
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.08; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3267,7 +3267,7 @@ function updatePlayer(dt: number): void {
     const frameScene = DAY_SCENES[sceneIndex];
     const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.42)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.08)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
@@ -3401,17 +3401,21 @@ showToast("Maison de Kotsky",
 // glass so the broadcast can actually see the rooms; from the avenue
 // the facade stays solid limestone.
 const wallMaterials: StandardMaterial[] = [];
+const frontMaterials: StandardMaterial[] = [];
 {
   const wallName = /^(front-wall|back-wall|side-wall|wing-front|wing-back|wing-outer|wing-partition|room-partition|wing-slab|wing-ceiling|salon-ceiling|slab-|inner-|wainscot|wall-panel|room-door|window|shutter|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|coat-of-arms|door-|door$|palace|vestibule|runner|mirror|console|coat-stand|top-hat|cloak|umbrella|panel)/;
-  const clones = new Map<StandardMaterial, StandardMaterial>();
+  const frontName = /^(front-wall|wing-front|window|shutter|portico|pediment|central-pediment|column-|palace-door|door-architrave|house-banner|banner-|bay-window|main-roof|central-roof|east-roof|west-roof|dark-roof|roof-|dormer|chimney|cornice|main-band|wing-band|door-|palace|vestibule|runner|mirror|console|coat-stand|top-hat|cloak|umbrella)/;
+  const clones = new Map<string, StandardMaterial>();
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
-    let clone = clones.get(mesh.material);
+    const front = frontName.test(mesh.name);
+    const key = mesh.material.name + (front ? "-front" : "-back");
+    let clone = clones.get(key);
     if (!clone) {
-      clone = mesh.material.clone(mesh.material.name + "-wall");
+      clone = mesh.material.clone(key);
       clone.transparencyMode = StandardMaterial.MATERIAL_ALPHABLEND;
-      clones.set(mesh.material, clone);
-      wallMaterials.push(clone);
+      clones.set(key, clone);
+      (front ? frontMaterials : wallMaterials).push(clone);
     }
     mesh.material = clone;
   }
@@ -3482,8 +3486,12 @@ engine.runRenderLoop(() => {
   }
   const insideHouse = Math.abs(marquis.position.x) < 23
     && marquis.position.z > -7.5 && marquis.position.z < 7.5;
-  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.32 : 1;
+  const wantWallAlpha = insideHouse || cameraMode === "overview" ? 0.92 : 1;
   wallAlpha += (wantWallAlpha - wallAlpha) * Math.min(1, dt * 9);
+  for (const m of frontMaterials) {
+    m.alpha = insideHouse || cameraMode === "overview" ? 0 : 1;
+    m.disableDepthWrite = m.alpha <= 0.6;
+  }
   for (const m of wallMaterials) {
     m.alpha = wallAlpha;
     m.disableDepthWrite = wallAlpha <= 0.6;
