@@ -3242,6 +3242,8 @@ function updatePlayer(dt: number): void {
     desired.set(ex, (frame.floorY ?? 0) + 1.25, ez);
   }
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
+  const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 1.18 : 0.8;
+  camera.fov += (wantFov - camera.fov) * Math.min(1, dt * 3);
   if (observerMode && performance.now() / 1000 - lastCameraTouch > 7) {
     // Cinematic drift outdoors; framed oscillation inside the salon,
     // so the camera never leaves the room through a wall.
