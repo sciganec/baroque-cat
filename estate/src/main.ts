@@ -2919,8 +2919,8 @@ function jumpToScene(i: number): void {
     sceneAnnounced = false;
     displaySceneIndex = i;
     camera.target.set(x, currentFloorY + 1.35, z);
-    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor();
-    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.22; }
+    camera.radius = scene.radius * (scene.cam !== undefined && scene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor();
+    if (scene.cam !== undefined) { camera.alpha = scene.cam; camera.beta = scene.beta ?? 1.3; }
     if (!observerMode) setObserver(true);
     syncDayline();
     if (fade) fade.classList.remove("on");
@@ -3263,9 +3263,9 @@ function updatePlayer(dt: number): void {
       camera.alpha += diff * Math.min(1, dt * 0.45);
     }
     const frameScene = DAY_SCENES[sceneIndex];
-    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 2.2 : 1) * portraitRadiusFactor());
+    const wantRadius = Math.max(frameScene.cam === undefined ? 12.5 : 0, frameScene.radius * (frameScene.cam !== undefined && frameScene.radius < 10 ? 1.55 : 1) * portraitRadiusFactor());
     camera.radius += (wantRadius - camera.radius) * Math.min(1, dt * 0.5);
-    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.22)) - camera.beta) * Math.min(1, dt * 0.5);
+    camera.beta += ((frameScene.beta ?? (frameScene.cam === undefined ? 1.24 : 1.3)) - camera.beta) * Math.min(1, dt * 0.5);
   }
 }
 
