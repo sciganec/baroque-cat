@@ -2196,7 +2196,7 @@ function makeHouseRooms(): void {
 
 // ---------------------------------------------------------------- the Marquis
 const marquis = new TransformNode("marquis", scene);
-marquis.scaling.setAll(0.78); // smaller in grand rooms: more air around him
+marquis.scaling.setAll(0.6); // smaller in grand rooms: more air around him
 const marquisParts: { legL?: TransformNode; legR?: TransformNode; armL?: TransformNode; armR?: TransformNode; tail?: TransformNode; head?: TransformNode; eyes?: Mesh[]; ears?: Mesh[]; tailSegs?: Mesh[] } = {};
 
 function makeMarquis(): void {
@@ -2950,13 +2950,13 @@ function arriveScene(scene: DayScene): void {
   }
 }
 // Navigation probe: is a point inside any collider (with body margin)?
-function blockedAt(x: number, z: number, margin = 0.2): boolean {
+function blockedAt(x: number, z: number, margin = 0.02): boolean {
   const m = margin;
   for (const c of colliders) {
     if (x > c.minX - m && x < c.maxX + m && z > c.minZ - m && z < c.maxZ + m) return true;
   }
   for (const c of circles) {
-    const dx = x - c.x, dz = z - c.z, rr = c.r * 0.6 + m;
+    const dx = x - c.x, dz = z - c.z, rr = c.r * 0.42 + m;
     if (dx * dx + dz * dz < rr * rr) return true;
   }
   return Math.abs(x) > 44.2 || Math.abs(z) > 44.2;
