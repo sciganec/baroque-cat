@@ -597,6 +597,7 @@ function makeGrounds(): void {
   let treeIndex = 0;
   for (const x of [-38, -30, 30, 38]) {
     for (const z of [-30, -12, 10, 30, 43]) {
+      if (x === 30 && z < 0) continue;
       makeTree(x, z, 1.05 + (treeIndex % 3) * 0.12, treeIndex % 4 === 1);
       treeIndex++;
     }
