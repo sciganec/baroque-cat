@@ -1374,6 +1374,16 @@ function makeInterior(): void {
   cone("lamp-shade", 0, 1.78, 0, 0.78, 0.52, velvet, lamp).rotation.x = Math.PI;
   sphere("lamp-bulb", 0, 1.62, 0, 0.2, lampGlow, lamp);
   circles.push({ x: 5.1, z: 4.9, r: 0.4 });
+  // Library reading table at center, pair of armchairs facing it.
+  box("reading-table", 7, 0.78, 1.2, 2.6, 0.12, 1.3, wood);
+  for (const dx of [-1.15, 1.15]) for (const dz of [-0.5, 0.5])
+    box("reading-leg", 7 + dx, 0.38, 1.2 + dz, 0.12, 0.76, 0.12, wood);
+  box("open-book", 7, 0.88, 1.2, 0.8, 0.05, 0.55, porcelain).rotation.y = 0.2;
+  for (const dx of [-0.8, 0.8]) {
+    box("library-armchair", 7 + dx, 0.55, 2.6, 0.95, 1.1, 0.9, velvet);
+    box("library-armchair-back", 7 + dx, 1.05, 3.0, 0.95, 1.0, 0.22, velvet);
+  }
+  circles.push({ x: 7, z: 1.2, r: 1.1 });
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
   trophy.position.set(-7.2, 0, 5.55); trophy.rotation.y = Math.PI;
