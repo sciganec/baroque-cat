@@ -3285,7 +3285,7 @@ function updatePlayer(dt: number): void {
   const frame = DAY_SCENES[sceneIndex];
   if (observerMode && frame.cam !== undefined && frame.radius < 10) {
     const [ex, ez] = frame.path[frame.path.length - 1];
-    desired.set(ex, (frame.floorY ?? 0) + 1.25, ez);
+    desired.set((ex + marquis.position.x) / 2, (frame.floorY ?? 0) + 1.25, (ez + marquis.position.z) / 2);
   }
   camera.target.copyFrom(Vector3.Lerp(camera.target, desired, Math.min(1, dt * 6.5)));
   const wantFov = observerMode && frame.cam !== undefined && frame.radius < 10 ? 0.9 : 0.8;
