@@ -1384,6 +1384,9 @@ function makeInterior(): void {
     box("library-armchair-back", 7 + dx, 1.05, 3.0, 0.95, 1.0, 0.22, velvet);
   }
   circles.push({ x: 7, z: 1.2, r: 1.1 });
+  // Enfilade thresholds: gold strips on one axis through all doors.
+  for (const dx of [-9.5, -4, 4, 10, -15, 15])
+    box("enfilade-threshold", dx, 0.04, -1, 0.5, 0.08, 2.2, gold);
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
   trophy.position.set(-7.2, 0, 5.55); trophy.rotation.y = Math.PI;
