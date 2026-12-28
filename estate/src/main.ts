@@ -2905,7 +2905,29 @@ function setObserver(on: boolean): void {
     showToast("Керування", "Тепер ви ведете Маркіза: WASD, Shift — рись, Space — стрибок, E — взаємодія.");
   }
 }
+const planRooms: Array<[string, number, number]> = [
+  ["Музичний", 0, 1], ["Шаховий", 1, 1], ["Великий", 2, 1], ["Бібліотека", 3, 1], ["Різдвяний", 4, 1],
+  ["Їдальня", 0, 0], ["Кухня", 0, 2], ["Галерея", 4, 0], ["Діамантова", 4, 2],
+  ["Спальня", 0, 3], ["Гардеробна", 1, 3], ["Кабінет", 3, 3], ["Гостьова", 4, 3],
+];
+const planEl = document.createElement("div");
+planEl.id = "planmap";
+planEl.style.cssText = "position:fixed;left:10px;bottom:110px;z-index:5;display:grid;grid-template-columns:repeat(5,52px);gap:2px;font:10px Georgia,serif;color:#e8dcc0;opacity:.92";
+for (const [name, cx, cy] of planRooms) {
+  const cell = document.createElement("div");
+  cell.textContent = name;
+  cell.dataset.room = name;
+  cell.style.cssText = "grid-column:" + (cx + 1) + ";grid-row:" + (cy + 1) + ";background:rgba(30,22,14,.72);border:1px solid rgba(212,175,55,.5);border-radius:3px;padding:3px 2px;text-align:center";
+  planEl.appendChild(cell);
+}
+document.body.appendChild(planEl);
 function syncDayline(): void {
+  const title = DAY_SCENES[sceneIndex].title;
+  planEl.querySelectorAll<HTMLElement>("[data-room]").forEach((cell) => {
+    const on = title.startsWith(cell.dataset.room || "x");
+    cell.style.background = on ? "rgba(212,175,55,.9)" : "rgba(30,22,14,.72)";
+    cell.style.color = on ? "#241a0c" : "#e8dcc0";
+  });
   document.querySelectorAll<HTMLButtonElement>("#dayline button").forEach((btn, i) => {
     btn.classList.toggle("active", i === sceneIndex);
   });
