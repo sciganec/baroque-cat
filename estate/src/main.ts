@@ -3542,7 +3542,7 @@ engine.runRenderLoop(() => {
     m.disableDepthWrite = m.alpha <= 0.6;
   }
   for (const m of partitionMaterials) {
-    m.alpha = insideHouse || cameraMode === "overview" ? 0 : 1;
+    m.alpha = insideHouse || cameraMode === "overview" ? 0.35 : 1;
     m.disableDepthWrite = m.alpha <= 0.6;
   }
   for (const m of wallMaterials) {
