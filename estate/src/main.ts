@@ -1390,7 +1390,7 @@ function makeInterior(): void {
   // Kitchen-dining shared door threshold and vestibule stair.
   box("kitchen-dining-threshold", -18.5, 0.04, 0.6, 2.2, 0.08, 0.5, gold);
   for (let step = 0; step < 10; step++)
-    box("vestibule-stair", 2.9, 0.25 + step * 0.5, -4.5 + step * 0.55, 1.6, 0.5, 0.55, wood);
+    box("vestibule-steps", 2.9, 0.25 + step * 0.5, -4.5 + step * 0.55, 1.6, 0.5, 0.55, wood);
   box("vestibule-rail", 2.75, 2.2, -2.0, 0.08, 0.08, 5.6, gold).rotation.x = -0.72;
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
@@ -2930,7 +2930,7 @@ const planRooms: Array<[string, number, number]> = [
 ];
 const planEl = document.createElement("div");
 planEl.id = "planmap";
-planEl.style.cssText = "position:fixed;left:10px;bottom:110px;z-index:5;display:grid;grid-template-columns:repeat(5,52px);gap:2px;font:10px Georgia,serif;color:#e8dcc0;opacity:.92";
+planEl.style.cssText = "position:fixed;left:10px;bottom:110px;z-index:5;display:grid;grid-template-columns:repeat(5,46px);background:rgba(20,14,8,.85);padding:4px;border:1px solid rgba(212,175,55,.6);border-radius:6px;gap:2px;font:10px Georgia,serif;color:#e8dcc0;opacity:.92";
 for (const [name, cx, cy] of planRooms) {
   const cell = document.createElement("div");
   cell.textContent = name;
