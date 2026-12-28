@@ -1,4 +1,4 @@
-# Marquis Estate — Release v1.4 (2026-12-27)
+# Marquis Estate — Release v1.5 (2026-12-28)
 
 Live: https://sciganec.github.io/baroque-cat/estate-live/
 
