@@ -1,13 +1,25 @@
-# Marquis Estate — Release v1.3 (2026-12-27)
+# Marquis Estate — Release v1.4 (2026-12-27)
 
 Live: https://sciganec.github.io/baroque-cat/estate-live/
 
-Space and camera release on top of v1.2, strictly per
+Spatial-logic release on top of v1.3, strictly per
 `docs/MARQUIS_KOTSKY_DOSSIER_v1.0.md` and `estate/HOUSE_PROGRAM.md`.
 The dynamic live-broadcast regime is unchanged; the cancelled
 real-clock schedule and the removed Delirium idea stay removed.
 
-## Highlights since v1.2
+## Highlights since v1.3
+
+- **Spatial plan and roadmap** (`estate/SPATIAL_PLAN.md`): zoning
+  public to private plus service, room adjacency, enfilade
+  circulation, library rules from interior-design applications.
+- **Plan minimap** in the HUD with the current room highlighted.
+- **Library** reading table at centre with open book and a pair
+  of armchairs; **enfilade thresholds** on one axis through doors.
+- Outdoor camera never crushes close; fountain, winter garden,
+  Christmas salon, dining and music salon verified spacious;
+  kitchen stove hood identifiable; chess cat clear in front.
+
+## Earlier highlights
 
 - **Sims-style cutaway replaces glass walls.** Studying leading
   dollhouse applications showed glass gave sky and ghosts instead

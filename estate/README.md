@@ -149,7 +149,7 @@ that slot.
 
 See [../docs/MARQUIS_ESTATE_TEST_PLAN.md](../docs/MARQUIS_ESTATE_TEST_PLAN.md) from this directory for manual runtime, physics, navigation, build and offline test cases.
 
-## Current state (release v1.3, 2026-12-27)
+## Current state (release v1.4, 2026-12-27)
 
 By default the estate is a **live broadcast of the Marquis's life**
 («НАЖИВО»): he walks his day autonomously through 19 scenes and the
