@@ -51,7 +51,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.57, title: "Кабінет", text: "Капітал працює, поки маркіз п'є Earl Grey. Рахунки короткі, горизонт довгий.", path: [[16.8, 3.4]], dwell: 6, start: 1260, face: 1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Гостьова кімната", text: "Гості салону не сплять у салоні. Чиста постіль, вода в глечику, тиша.", path: [[16.8, -2.2]], dwell: 6, start: 1290, face: 1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Спальня", text: "Другий поверх західного крила. Балдахін, оксамит і тиша. День закінчується без наказу — як листя падає.", path: [[-16.8, 3.8]], dwell: 8, start: 1290, face: -1.2, radius: 5.8, floorY: 5.2, beta: 1.35, evening: true },
-  { cam: -1.57, title: "Гардеробна", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-17.6, -0.6]], dwell: 6, start: 1350, face: -1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
+  { cam: -1.57, title: "Гардероб", text: "Камзоли за палітрою дому: слонова кістка, старе золото, королівський синій, бордо, смарагд. Вибір — теж стратегія.", path: [[-17.6, -0.6]], dwell: 6, start: 1350, face: -1.57, radius: 5.8, floorY: 5.2, beta: 1.35, evening: false },
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
@@ -1390,8 +1390,8 @@ function makeInterior(): void {
   // Kitchen-dining shared door threshold and vestibule stair.
   box("kitchen-dining-threshold", -18.5, 0.04, 0.6, 2.2, 0.08, 0.5, gold);
   for (let step = 0; step < 10; step++)
-    box("vestibule-steps", 2.9, 0.25 + step * 0.5, -4.5 + step * 0.55, 1.6, 0.5, 0.55, wood);
-  box("vestibule-rail", 2.75, 2.2, -2.0, 0.08, 0.08, 5.6, gold).rotation.x = -0.72;
+    box("vestibule-steps", -3.0, 0.25 + step * 0.5, -4.5 + step * 0.55, 1.6, 0.5, 0.55, wood);
+  box("vestibule-rail", -3.85, 2.2, -2.0, 0.08, 0.08, 5.6, gold).rotation.x = -0.72;
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
   trophy.position.set(-7.2, 0, 5.55); trophy.rotation.y = Math.PI;
@@ -2924,13 +2924,13 @@ function setObserver(on: boolean): void {
   }
 }
 const planRooms: Array<[string, number, number]> = [
-  ["Музичний", 0, 1], ["Шаховий", 1, 1], ["Великий", 2, 1], ["Бібліотека", 3, 1], ["Різдвяний", 4, 1],
-  ["Їдальня", 0, 0], ["Кухня", 0, 2], ["Галерея", 4, 0], ["Діамантова", 4, 2],
-  ["Спальня", 0, 3], ["Гардеробна", 1, 3], ["Кабінет", 3, 3], ["Гостьова", 4, 3],
+  ["Музика", 0, 1], ["Шаховий", 1, 1], ["Великий", 2, 1], ["Бібліотека", 3, 1], ["Різдво", 4, 1],
+  ["Їдальня", 0, 0], ["Кухня", 0, 2], ["Галерея", 4, 0], ["Діамант", 4, 2],
+  ["Спальня", 0, 3], ["Гардероб", 1, 3], ["Кабінет", 3, 3], ["Гостьова", 4, 3],
 ];
 const planEl = document.createElement("div");
 planEl.id = "planmap";
-planEl.style.cssText = "position:fixed;left:10px;bottom:110px;z-index:5;display:grid;grid-template-columns:repeat(5,46px);background:rgba(20,14,8,.85);padding:4px;border:1px solid rgba(212,175,55,.6);border-radius:6px;gap:2px;font:10px Georgia,serif;color:#e8dcc0;opacity:.92";
+planEl.style.cssText = "position:fixed;left:10px;bottom:110px;z-index:5;display:grid;grid-template-columns:repeat(5,54px);background:rgba(20,14,8,.85);padding:4px;border:1px solid rgba(212,175,55,.6);border-radius:6px;gap:2px;font:10px Georgia,serif;color:#e8dcc0;opacity:.92";
 for (const [name, cx, cy] of planRooms) {
   const cell = document.createElement("div");
   cell.textContent = name;
