@@ -55,7 +55,7 @@ const DAY_SCENES: DayScene[] = [
   { cam: -1.57, title: "Повернення", text: "«Я не ідеальний. Я просто маркіз». Per Felinam ad Astra.", path: [[0, -12], [0, -24]], dwell: 4, start: 1320, face: 3.14, radius: 34, beta: 1.38 },
 ];
 let observerMode = true;
-let sceneIndex = 0;
+let sceneIndex = Math.min(18, Math.max(0, Number(new URLSearchParams(location.search).get('scene') ?? 0) || 0));
 let livingPortraitVideo: HTMLVideoElement | null = null;
 let livingPortraitPlane: Mesh | null = null;
 let sceneAnnounced = false;
@@ -2689,7 +2689,7 @@ try {
 } catch { /* local-first: a broken save must not break the estate */ }
 save.visits += 1;
 
-marquis.position.set(0, 0, -24); // the day always begins on the avenue
+{ const p = DAY_SCENES[sceneIndex].path; const e = p[p.length-1]; currentFloorY = DAY_SCENES[sceneIndex].floorY ?? 0; marquis.position.set(sceneIndex ? e[0] : 0, currentFloorY, sceneIndex ? e[1] : -24); }
 let heading = 0;
 marquis.rotation.y = heading;
 
