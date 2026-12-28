@@ -351,7 +351,7 @@ const armsMat = canvasTexture("coat-of-arms", 256, (ctx, s) => {
 
 // ---------------------------------------------------------------- lighting
 const hemi = new HemisphericLight("skyLight", new Vector3(0, 1, 0), scene);
-hemi.intensity = 0.95;
+hemi.intensity = 0.75;
 hemi.groundColor = new Color3(0.36, 0.31, 0.27);
 
 const sun = new DirectionalLight("sun", new Vector3(-0.5, -1, 0.35), scene);
@@ -3330,7 +3330,7 @@ function updateEnvironment(dt: number, t: number): void {
   scene.clearColor = Color4.FromColor3(lerpColor(
     new Color3(0.44, 0.61, 0.82), new Color3(0.05, 0.08, 0.17), d));
   scene.fogColor = lerpColor(new Color3(0.44, 0.61, 0.82), new Color3(0.05, 0.08, 0.17), d);
-  sun.intensity = lerp(0.12, 1.12, d);
+  sun.intensity = lerp(0.12, 0.95, d);
   sun.diffuse = lerpColor(new Color3(1, 0.96, 0.88), new Color3(0.55, 0.65, 0.95), d);
   hemi.intensity = lerp(0.32, 0.80, d);
   salonLight.intensity = lerp(1.6, 0.85, d);
