@@ -1387,6 +1387,11 @@ function makeInterior(): void {
   // Enfilade thresholds: gold strips on one axis through all doors.
   for (const dx of [-9.5, -4, 4, 10, -15, 15])
     box("enfilade-threshold", dx, 0.04, -1, 0.5, 0.08, 2.2, gold);
+  // Kitchen-dining shared door threshold and vestibule stair.
+  box("kitchen-dining-threshold", -18.5, 0.04, 0.6, 2.2, 0.08, 0.5, gold);
+  for (let step = 0; step < 10; step++)
+    box("vestibule-stair", 3.6, 0.25 + step * 0.5, -4.5 + step * 0.55, 1.6, 0.5, 0.55, wood);
+  box("vestibule-rail", 2.75, 2.2, -2.0, 0.08, 0.08, 5.6, gold).rotation.x = -0.72;
   // Trophy cabinet and demonstration board in the chess cabinet.
   const trophy = new TransformNode("trophy-cabinet", scene);
   trophy.position.set(-7.2, 0, 5.55); trophy.rotation.y = Math.PI;
