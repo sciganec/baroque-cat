@@ -3416,7 +3416,7 @@ const partitionMaterials: StandardMaterial[] = [];
   for (const mesh of scene.meshes) {
     if (!wallName.test(mesh.name) || !(mesh.material instanceof StandardMaterial)) continue;
     const front = frontName.test(mesh.name);
-    const partition = /^(room-partition|wing-partition|side-wall|wing-outer|inner-|wainscot|wall-panel|panel)/.test(mesh.name);
+    const partition = /^(back-wall|wing-back|room-partition|wing-partition|side-wall|wing-outer|inner-|wainscot|wall-panel|panel)/.test(mesh.name);
     const key = mesh.material.name + (front ? "-front" : partition ? "-part" : "-back");
     let clone = clones.get(key);
     if (!clone) {
