@@ -2957,10 +2957,11 @@ function jumpToScene(i: number): void {
     sceneIndex = i;
     const scene = DAY_SCENES[sceneIndex];
     const [x, z] = scene.path[scene.path.length - 1];
+    const sameFloor = (scene.floorY ?? 0) === currentFloorY;
     currentFloorY = scene.floorY ?? 0;
-    marquis.position.set(x, currentFloorY, z);
+    if (!sameFloor) marquis.position.set(x, currentFloorY, z);
     heading = scene.face;
-    pathIndex = scene.path.length;
+    pathIndex = sameFloor ? 0 : scene.path.length;
     dwellLeft = scene.dwell * 3;
     sceneAnnounced = false;
     displaySceneIndex = i;
